@@ -1,0 +1,236 @@
+@import "tailwindcss";
+
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-hand: 'Caveat', cursive;
+
+  /* Light Theme — Heavy Cold-Press Studio Paper */
+  --paper-bg: #dcdcd8;
+  --paper-curtain: #d2d2ce;
+  --paper-grid: rgba(20, 20, 20, 0.045);
+  --paper-crease-highlight: rgba(255, 255, 255, 0.24);
+  --paper-crease-shadow: rgba(20, 20, 18, 0.032);
+  --paper-vignette: rgba(34, 32, 26, 0.075);
+  --paper-fiber: #f4f3ee;
+  --paper-tear-shadow: rgba(15, 14, 12, 0.16);
+  --paper-edge-line: rgba(255, 255, 255, 0.55);
+  --surface-elevated: #ffffff;
+  --surface-stationery: #f9f8f4;
+  --surface-subtle: rgba(255, 255, 255, 0.72);
+  --ink-primary: #141414;
+  --ink-secondary: #666662;
+  --ink-muted: #8a8a84;
+  --border-hairline: rgba(20, 20, 20, 0.11);
+  --hardware-dark: #191919;
+  --hardware-border: #2c2c2c;
+  --accent-green: #22c55e;
+  --backdrop-dim: rgba(15, 15, 15, 0.42);
+}
+
+.dark-theme,
+html.dark {
+  /* Dark Theme — Deep Graphite Cold-Press Paper */
+  --paper-bg: #0e0e10;
+  --paper-curtain: #18181b;
+  --paper-grid: rgba(255, 255, 255, 0.036);
+  --paper-crease-highlight: rgba(255, 255, 255, 0.028);
+  --paper-crease-shadow: rgba(0, 0, 0, 0.22);
+  --paper-vignette: rgba(0, 0, 0, 0.36);
+  --paper-fiber: #2b2b31;
+  --paper-tear-shadow: rgba(0, 0, 0, 0.52);
+  --paper-edge-line: rgba(255, 255, 255, 0.08);
+  --surface-elevated: #18181b;
+  --surface-stationery: #1e1e22;
+  --surface-subtle: rgba(30, 30, 34, 0.84);
+  --ink-primary: #f3f3f0;
+  --ink-secondary: #9f9f9a;
+  --ink-muted: #71717a;
+  --border-hairline: rgba(255, 255, 255, 0.10);
+  --hardware-dark: #101012;
+  --hardware-border: #2a2a2f;
+  --accent-green: #22c55e;
+  --backdrop-dim: rgba(0, 0, 0, 0.72);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-sans);
+  background-color: var(--paper-bg);
+  color: var(--ink-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+  user-select: none;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  letter-spacing: 0.07em;
+}
+
+.font-handwriting {
+  font-family: var(--font-hand);
+}
+
+/* Tactile Cold-Press Paper Background + Soft Creases + Architectural Quadrant Guides */
+.paper-canvas {
+  background-color: var(--paper-bg);
+  background-image:
+    linear-gradient(to right, var(--paper-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--paper-grid) 1px, transparent 1px),
+    linear-gradient(
+      132deg,
+      var(--paper-crease-highlight) 0%,
+      transparent 34%,
+      var(--paper-crease-shadow) 49.5%,
+      transparent 51.5%,
+      var(--paper-crease-highlight) 72%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 115% 105% at 50% 44%,
+      transparent 48%,
+      var(--paper-vignette) 100%
+    );
+  background-size:
+    25vw 25vh,
+    25vw 25vh,
+    100% 100%,
+    100% 100%;
+  background-position:
+    center center,
+    center center,
+    0 0,
+    0 0;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+.paper-canvas-dense {
+  background-size:
+    120px 120px,
+    120px 120px,
+    100% 100%,
+    100% 100%;
+}
+
+/* Subtle Tiled SVG Cold-Press Paper Grain Overlay */
+.paper-grain {
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cfilter id='paperGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23paperGrain)' opacity='0.065'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 240px 240px;
+  mix-blend-mode: soft-light;
+  opacity: 0.9;
+}
+
+.dark-theme .paper-grain,
+html.dark .paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cfilter id='paperGrainDark'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23paperGrainDark)' opacity='0.075'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.85;
+}
+
+/* 3D Transform Utilities */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Hide scrollbars cleanly where custom HUD or stage scroll is used */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Lined Paper for Contact Stationery */
+.lined-stationery {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 35px,
+    rgba(120, 120, 112, 0.22) 35px,
+    rgba(120, 120, 112, 0.22) 36px
+  );
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-vinyl-spin {
+  animation: spinSlow 4.2s linear infinite;
+}
+
+.animate-vinyl-spin-fast {
+  animation: spinSlow 2.8s linear infinite;
+}
+
+@keyframes shimmerFoil {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.holographic-strip {
+  background: linear-gradient(
+    110deg,
+    #2a2a2a 15%,
+    #686868 32%,
+    #d4d4d4 45%,
+    #707070 58%,
+    #2a2a2a 80%
+  );
+  background-size: 200% 100%;
+  animation: shimmerFoil 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .paper-canvas {
+    transition: none;
+  }
+
+  .animate-vinyl-spin,
+  .animate-vinyl-spin-fast,
+  .holographic-strip {
+    animation: none;
+  }
+
+  .animate-pulse,
+  .animate-ping,
+  .animate-bounce {
+    animation: none !important;
+  }
+}
