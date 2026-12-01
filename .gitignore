@@ -1,6 +1,5 @@
 # Dependencies & Build Output
 node_modules/
-dist/
 
 # Graphify local output
 graphify-out/

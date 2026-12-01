@@ -5,6 +5,35 @@ import { ProjectItem } from '../types';
 import { ReactiveTitle } from './AmbientCanvas';
 import { soundFX } from '../utils/sound';
 
+export interface HomeStageProps {
+  initialProjectSlug?: string | null;
+  onProjectSlugChange?: (slug: string | null) => void;
+}
+
+export function slugifyProjectTitle(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
+
+export function getProjectSlug(p: ProjectItem): string {
+  return slugifyProjectTitle(p.title) || p.logoType;
+}
+
+function findProjectBySlug(slug: string | null | undefined): ProjectItem | null {
+  if (!slug) return null;
+  const normalized = slug.trim().toLowerCase();
+  if (!normalized) return null;
+  return (
+    PROJECTS.find(
+      (p) =>
+        p.logoType.toLowerCase() === normalized ||
+        slugifyProjectTitle(p.title) === normalized
+    ) ?? null
+  );
+}
+
 function wrapDelta(diff: number, total: number): number {
   let d = diff % total;
   if (d > total / 2) d -= total;
@@ -12,42 +41,89 @@ function wrapDelta(diff: number, total: number): number {
   return d;
 }
 
-const ProjectLogoMark: React.FC<{ type: ProjectItem['logoType']; accent: string }> = ({
-  type,
-  accent,
-}) => {
+function useIsDarkTheme(): boolean {
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof document === 'undefined') return false;
+    const root = document.documentElement;
+    return root.classList.contains('dark-theme') || root.classList.contains('dark');
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => {
+      setIsDark(root.classList.contains('dark-theme') || root.classList.contains('dark'));
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
+  return isDark;
+}
+
+function useViewportSize(): { width: number; height: number } {
+  const [size, setSize] = useState<{ width: number; height: number }>(() => ({
+    width: typeof window !== 'undefined' ? window.innerWidth : 1280,
+    height: typeof window !== 'undefined' ? window.innerHeight : 800,
+  }));
+
+  useEffect(() => {
+    const onResize = () => {
+      setSize({ width: window.innerWidth, height: window.innerHeight });
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  return size;
+}
+
+const ProjectLogoMark: React.FC<{
+  type: ProjectItem['logoType'];
+  accent: string;
+  secondaryAccent?: string;
+  onDarkSurface?: boolean;
+}> = ({ type, accent, secondaryAccent, onDarkSurface = false }) => {
+  // Ensure dark-ink accents (e.g. #171717, #1E293B, #18181B) remain legible on dark surfaces
+  const isVeryDarkAccent =
+    accent.toLowerCase() === '#171717' ||
+    accent.toLowerCase() === '#1e293b' ||
+    accent.toLowerCase() === '#18181b';
+  const markAccent = onDarkSurface && isVeryDarkAccent && secondaryAccent ? secondaryAccent : accent;
+
   switch (type) {
     case 'clay':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9">
-          <circle cx="15" cy="20" r="9" fill={accent} />
+        <svg viewBox="0 0 40 40" className="w-11 h-11 lg:w-12 lg:h-12">
+          <circle cx="15" cy="20" r="9" fill={markAccent} />
           <path d="M21 11 A9 9 0 1 1 21 29 Z" fill="currentColor" />
         </svg>
       );
     case 'vana':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9" fill="none">
+        <svg viewBox="0 0 40 40" className="w-11 h-11 lg:w-12 lg:h-12" fill="none">
           <path
             d="M9 12L20 30L31 12"
             stroke="currentColor"
-            strokeWidth="3.5"
+            strokeWidth="3.2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx="20" cy="13" r="3.5" fill={accent} />
+          <circle cx="20" cy="13" r="3.5" fill={markAccent} />
         </svg>
       );
     case 'linear':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9">
-          <circle cx="20" cy="20" r="12" fill="none" stroke="currentColor" strokeWidth="2.6" />
-          <line x1="11" y1="26" x2="26" y2="11" stroke={accent} strokeWidth="2.8" />
-          <line x1="15" y1="29" x2="29" y2="15" stroke="currentColor" strokeWidth="2.2" />
+        <svg viewBox="0 0 40 40" className="w-11 h-11 lg:w-12 lg:h-12">
+          <circle cx="20" cy="20" r="12" fill="none" stroke="currentColor" strokeWidth="2.4" />
+          <line x1="11" y1="26" x2="26" y2="11" stroke={markAccent} strokeWidth="2.8" />
+          <line x1="15" y1="29" x2="29" y2="15" stroke="currentColor" strokeWidth="2.1" />
         </svg>
       );
     case 'raycast':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9">
+        <svg viewBox="0 0 40 40" className="w-11 h-11 lg:w-12 lg:h-12">
           <rect
             x="12"
             y="12"
@@ -55,15 +131,15 @@ const ProjectLogoMark: React.FC<{ type: ProjectItem['logoType']; accent: string 
             height="16"
             rx="3"
             transform="rotate(45 20 20)"
-            fill={accent}
+            fill={markAccent}
           />
-          <circle cx="20" cy="20" r="3.5" fill="#fff" />
+          <circle cx="20" cy="20" r="3.5" fill="#F4F4F5" />
         </svg>
       );
     case 'daylight':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9">
-          <circle cx="20" cy="20" r="8" fill={accent} />
+        <svg viewBox="0 0 40 40" className="w-11 h-11 lg:w-12 lg:h-12">
+          <circle cx="20" cy="20" r="8" fill={markAccent} />
           {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
             <line
               key={deg}
@@ -81,13 +157,13 @@ const ProjectLogoMark: React.FC<{ type: ProjectItem['logoType']; accent: string 
       );
     case 'vercel':
       return (
-        <svg viewBox="0 0 40 40" className="w-8 h-8">
+        <svg viewBox="0 0 40 40" className="w-10 h-10 lg:w-11 lg:h-11">
           <polygon points="20,8 33,30 7,30" fill="currentColor" />
         </svg>
       );
     case 'cosmos':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9" fill="none">
+        <svg viewBox="0 0 40 40" className="w-11 h-11 lg:w-12 lg:h-12" fill="none">
           <ellipse
             cx="20"
             cy="20"
@@ -95,7 +171,7 @@ const ProjectLogoMark: React.FC<{ type: ProjectItem['logoType']; accent: string 
             ry="6"
             transform="rotate(-30 20 20)"
             stroke="currentColor"
-            strokeWidth="2.3"
+            strokeWidth="2.2"
           />
           <ellipse
             cx="20"
@@ -103,25 +179,25 @@ const ProjectLogoMark: React.FC<{ type: ProjectItem['logoType']; accent: string 
             rx="13"
             ry="6"
             transform="rotate(30 20 20)"
-            stroke={accent}
-            strokeWidth="2.3"
+            stroke={markAccent}
+            strokeWidth="2.2"
           />
           <circle cx="20" cy="20" r="2.8" fill="currentColor" />
         </svg>
       );
     case 'chronicle':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9">
+        <svg viewBox="0 0 40 40" className="w-11 h-11 lg:w-12 lg:h-12">
           <rect x="9" y="10" width="14" height="20" rx="3" fill="currentColor" />
-          <rect x="17" y="10" width="14" height="20" rx="3" fill={accent} opacity="0.88" />
+          <rect x="17" y="10" width="14" height="20" rx="3" fill={markAccent} opacity="0.88" />
         </svg>
       );
     case 'fey':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9" fill="none">
+        <svg viewBox="0 0 40 40" className="w-11 h-11 lg:w-12 lg:h-12" fill="none">
           <path
             d="M9 26L16 18L22 22L31 12"
-            stroke={accent}
+            stroke={markAccent}
             strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -131,7 +207,7 @@ const ProjectLogoMark: React.FC<{ type: ProjectItem['logoType']; accent: string 
       );
     case 'nothing':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9">
+        <svg viewBox="0 0 40 40" className="w-11 h-11 lg:w-12 lg:h-12">
           {[12, 20, 28].map((x) =>
             [12, 20, 28].map((y) => (
               <circle
@@ -139,7 +215,7 @@ const ProjectLogoMark: React.FC<{ type: ProjectItem['logoType']; accent: string 
                 cx={x}
                 cy={y}
                 r="2.3"
-                fill={x === 28 && y === 12 ? accent : 'currentColor'}
+                fill={x === 28 && y === 12 ? markAccent : 'currentColor'}
               />
             ))
           )}
@@ -147,7 +223,7 @@ const ProjectLogoMark: React.FC<{ type: ProjectItem['logoType']; accent: string 
       );
     default:
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9" fill="none">
+        <svg viewBox="0 0 40 40" className="w-11 h-11 lg:w-12 lg:h-12" fill="none">
           <rect
             x="9"
             y="9"
@@ -155,53 +231,73 @@ const ProjectLogoMark: React.FC<{ type: ProjectItem['logoType']; accent: string 
             height="22"
             rx="6"
             stroke="currentColor"
-            strokeWidth="2.5"
+            strokeWidth="2.4"
           />
-          <circle cx="20" cy="20" r="5" fill={accent} />
+          <circle cx="20" cy="20" r="5" fill={markAccent} />
         </svg>
       );
   }
 };
 
-const ProjectArtworkCard: React.FC<{ project: ProjectItem; active: boolean }> = ({
-  project,
-  active,
-}) => {
+const ProjectArtworkCard: React.FC<{
+  project: ProjectItem;
+  active: boolean;
+  isDarkTheme: boolean;
+}> = ({ project, active, isDarkTheme }) => {
+  const darkSurface = Boolean(project.cardDark) || isDarkTheme;
+  const surfaceBg = project.cardDark
+    ? `radial-gradient(120% 110% at 85% 15%, ${project.accent}40 0%, #18181B 62%, #111114 100%)`
+    : isDarkTheme
+      ? `radial-gradient(120% 110% at 85% 15%, ${project.accent}2E 0%, #1E1E22 62%, #18181B 100%)`
+      : `radial-gradient(120% 110% at 85% 15%, ${project.secondaryAccent}88 0%, #F7F6F2 65%, #EAE8E1 100%)`;
+
   return (
     <div
-      className="relative w-full h-full rounded-[22px] overflow-hidden border border-black/10 dark:border-white/15 shadow-[0_18px_42px_rgba(0,0,0,0.14)] select-none"
+      className="relative w-full h-full rounded-[20px] overflow-hidden select-none"
       style={{
-        background: project.cardDark
-          ? `radial-gradient(120% 110% at 85% 15%, ${project.accent}44 0%, #161618 62%, #0F0F10 100%)`
-          : `radial-gradient(120% 110% at 85% 15%, ${project.secondaryAccent}88 0%, #F7F6F2 65%, #EAE8E1 100%)`,
-        color: project.cardDark ? '#F5F5F3' : '#161616',
+        background: surfaceBg,
+        color: darkSurface ? '#F4F4F5' : '#161616',
+        border: darkSurface
+          ? '1px solid rgba(255, 255, 255, 0.10)'
+          : '1px solid rgba(20, 20, 20, 0.10)',
+        boxShadow: darkSurface
+          ? '0 22px 48px rgba(0, 0, 0, 0.45)'
+          : '0 18px 42px rgba(0, 0, 0, 0.12)',
       }}
     >
       {/* Subtle top HUD bar inside preview card */}
-      <div className="absolute top-3 left-3.5 right-3.5 flex items-center justify-between text-[9.5px] font-mono-tech uppercase opacity-70 z-10">
+      <div className="absolute top-3.5 left-4 right-4 flex items-center justify-between text-[9.5px] font-mono-tech uppercase opacity-75 z-10">
         <span>{project.indexLabel}</span>
-        <span className="px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10">
+        <span
+          className={`px-1.5 py-0.5 rounded-sm ${
+            darkSurface ? 'bg-white/10 text-white/90' : 'bg-black/8 text-black/80'
+          }`}
+        >
           {project.year}
         </span>
       </div>
 
       {/* Generative / UI Layout per previewStyle */}
       {project.previewStyle === 'mesh' && (
-        <div className="absolute inset-0 flex items-center justify-center p-5 pt-8">
+        <div className="absolute inset-0 flex items-center justify-center p-5 pt-9">
           <div
-            className="w-32 h-32 rounded-full blur-xl opacity-75 transition-transform duration-700"
+            className="w-36 h-36 rounded-full blur-xl opacity-75 transition-transform duration-700"
             style={{
               background: `conic-gradient(from 45deg, ${project.accent}, ${project.secondaryAccent}, ${project.accent})`,
               transform: active ? 'scale(1.12) rotate(25deg)' : 'scale(0.92)',
             }}
           />
-          <div className="absolute inset-x-4 bottom-3.5 p-3 rounded-xl backdrop-blur-md bg-black/25 text-white border border-white/15 flex items-center justify-between">
-            <div>
-              <div className="text-[12px] font-semibold leading-tight">{project.title}</div>
-              <div className="text-[9.5px] font-mono-tech opacity-75">{project.client}</div>
+          <div className="absolute inset-x-4 bottom-4 p-3 rounded-xl backdrop-blur-md bg-black/35 text-white border border-white/12 flex items-center justify-between">
+            <div className="min-w-0 pr-2">
+              <div className="text-[12.5px] font-semibold leading-tight truncate">
+                {project.title}
+              </div>
+              <div className="text-[9.5px] font-mono-tech opacity-75 truncate">
+                {project.client}
+              </div>
             </div>
             <div
-              className="w-6 h-6 rounded-full flex items-center justify-center"
+              className="w-6 h-6 shrink-0 rounded-sm flex items-center justify-center"
               style={{ backgroundColor: project.accent }}
             >
               <ArrowUpRight size={12} />
@@ -212,15 +308,15 @@ const ProjectArtworkCard: React.FC<{ project: ProjectItem; active: boolean }> = 
 
       {project.previewStyle === 'orbital' && (
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-36 h-36 rounded-full border border-current/15 flex items-center justify-center">
-            <div className="w-24 h-24 rounded-full border border-dashed border-current/30 flex items-center justify-center">
+          <div className="w-40 h-40 rounded-full border border-current/15 flex items-center justify-center">
+            <div className="w-26 h-26 rounded-full border border-dashed border-current/30 flex items-center justify-center">
               <div
                 className="w-10 h-10 rounded-full shadow-lg"
                 style={{ backgroundColor: project.accent }}
               />
             </div>
           </div>
-          <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between text-[11px] font-medium">
+          <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-[11px] font-medium">
             <span>{project.title}</span>
             <span className="font-mono-tech text-[9px] opacity-65">{project.tags[0]}</span>
           </div>
@@ -228,20 +324,20 @@ const ProjectArtworkCard: React.FC<{ project: ProjectItem; active: boolean }> = 
       )}
 
       {project.previewStyle === 'grid-ui' && (
-        <div className="absolute inset-0 pt-9 px-4 pb-3.5 flex flex-col justify-between">
-          <div className="grid grid-cols-3 gap-2 flex-1">
-            <div className="col-span-2 rounded-xl bg-current/8 border border-current/10 p-2.5 flex flex-col justify-between">
+        <div className="absolute inset-0 pt-10 px-4 pb-4 flex flex-col justify-between">
+          <div className="grid grid-cols-3 gap-2.5 flex-1">
+            <div className="col-span-2 rounded-xl bg-current/8 border border-current/10 p-3 flex flex-col justify-between">
               <div
-                className="w-6 h-1.5 rounded-full"
+                className="w-7 h-1.5 rounded-full"
                 style={{ backgroundColor: project.accent }}
               />
-              <div className="text-[13px] font-semibold tracking-tight">{project.title}</div>
+              <div className="text-[14px] font-semibold tracking-tight">{project.title}</div>
             </div>
-            <div className="rounded-xl bg-current/5 border border-current/10 p-2 flex flex-col justify-end">
+            <div className="rounded-xl bg-current/5 border border-current/10 p-2.5 flex flex-col justify-end">
               <span className="font-mono-tech text-[9px] opacity-65">60FPS</span>
             </div>
           </div>
-          <div className="mt-2 flex items-center justify-between text-[10px] font-mono-tech opacity-75">
+          <div className="mt-2.5 flex items-center justify-between text-[10px] font-mono-tech opacity-75">
             <span>{project.role}</span>
             <span>→</span>
           </div>
@@ -249,13 +345,13 @@ const ProjectArtworkCard: React.FC<{ project: ProjectItem; active: boolean }> = 
       )}
 
       {project.previewStyle === 'terminal' && (
-        <div className="absolute inset-0 pt-9 px-4 pb-3.5 flex flex-col">
-          <div className="flex-1 rounded-xl bg-black/55 border border-white/10 p-3 font-mono-tech text-[9.5px] text-emerald-300 flex flex-col justify-between">
+        <div className="absolute inset-0 pt-10 px-4 pb-4 flex flex-col">
+          <div className="flex-1 rounded-xl bg-[#111114]/90 border border-white/10 p-3.5 font-mono-tech text-[9.5px] text-emerald-300 flex flex-col justify-between">
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-rose-400" />
               <span className="w-2 h-2 rounded-full bg-amber-400" />
               <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              <span className="ml-1 text-white/60">{project.title.toLowerCase()}.sh</span>
+              <span className="ml-1 text-white/60">{slugifyProjectTitle(project.title)}.sh</span>
             </div>
             <div className="space-y-1 text-white/85">
               <div>&gt; init shader_pipeline</div>
@@ -266,12 +362,12 @@ const ProjectArtworkCard: React.FC<{ project: ProjectItem; active: boolean }> = 
       )}
 
       {project.previewStyle === 'editorial' && (
-        <div className="absolute inset-0 pt-9 px-4 pb-3.5 flex flex-col justify-between">
-          <div className="border-t border-b border-current/15 py-2.5">
-            <div className="text-[18px] font-semibold tracking-tight leading-none">
+        <div className="absolute inset-0 pt-10 px-4 pb-4 flex flex-col justify-between">
+          <div className="border-t border-b border-current/15 py-3">
+            <div className="text-[19px] font-semibold tracking-tight leading-none">
               {project.title}
             </div>
-            <div className="mt-1.5 text-[10px] opacity-70 line-clamp-2">{project.summary}</div>
+            <div className="mt-2 text-[10.5px] opacity-70 line-clamp-2">{project.summary}</div>
           </div>
           <div className="flex items-center justify-between font-mono-tech text-[9px] uppercase opacity-70">
             <span>ARCHIVE EDITION</span>
@@ -284,7 +380,7 @@ const ProjectArtworkCard: React.FC<{ project: ProjectItem; active: boolean }> = 
       )}
 
       {project.previewStyle === 'hardware' && (
-        <div className="absolute inset-0 pt-9 px-4 pb-3.5 flex items-center justify-between gap-3">
+        <div className="absolute inset-0 pt-10 px-4 pb-4 flex items-center justify-between gap-3">
           <div className="flex-1 h-full rounded-xl bg-current/8 border border-current/12 p-3 flex flex-col justify-between">
             <div className="flex items-center gap-1.5">
               <span
@@ -293,9 +389,9 @@ const ProjectArtworkCard: React.FC<{ project: ProjectItem; active: boolean }> = 
               />
               <span className="font-mono-tech text-[9px] opacity-70">UNIT 01</span>
             </div>
-            <div className="text-[13px] font-semibold">{project.title}</div>
+            <div className="text-[14px] font-semibold">{project.title}</div>
           </div>
-          <div className="w-16 h-16 rounded-full border-4 border-current/20 flex items-center justify-center">
+          <div className="w-16 h-16 shrink-0 rounded-full border-4 border-current/20 flex items-center justify-center">
             <div
               className="w-6 h-6 rounded-full"
               style={{ backgroundColor: project.accent }}
@@ -307,20 +403,66 @@ const ProjectArtworkCard: React.FC<{ project: ProjectItem; active: boolean }> = 
   );
 };
 
-export const HomeStage: React.FC = () => {
-  const total = PROJECTS.length; // 17
-  const targetPosRef = useRef(0);
-  const currentPosRef = useRef(0);
-  const [renderPos, setRenderPos] = useState(0);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
-  const lastSoundIndexRef = useRef(0);
+export const HomeStage: React.FC<HomeStageProps> = ({
+  initialProjectSlug = null,
+  onProjectSlugChange,
+}) => {
+  const total = PROJECTS.length;
+  const isDarkTheme = useIsDarkTheme();
+  const viewport = useViewportSize();
+  const isMobile = viewport.width <= 768;
 
-  // Drag / touch tracking
+  const initialMatched = findProjectBySlug(initialProjectSlug);
+  const initialIndex = initialMatched
+    ? PROJECTS.findIndex((p) => p.id === initialMatched.id)
+    : 0;
+
+  const targetPosRef = useRef(initialIndex >= 0 ? initialIndex : 0);
+  const currentPosRef = useRef(initialIndex >= 0 ? initialIndex : 0);
+  const [renderPos, setRenderPos] = useState(initialIndex >= 0 ? initialIndex : 0);
+  const [activeIndex, setActiveIndex] = useState(initialIndex >= 0 ? initialIndex : 0);
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(initialMatched);
+  const lastSoundIndexRef = useRef(initialIndex >= 0 ? initialIndex : 0);
+
+  // Drag / touch tracking for desktop arc
   const dragStartY = useRef<number | null>(null);
   const dragStartTarget = useRef(0);
+  const didDragRef = useRef(false);
 
-  // Smooth spring/momentum animation loop
+  const openCaseStudy = useCallback(
+    (project: ProjectItem) => {
+      setSelectedProject(project);
+      onProjectSlugChange?.(getProjectSlug(project));
+    },
+    [onProjectSlugChange]
+  );
+
+  const closeCaseStudy = useCallback(() => {
+    setSelectedProject(null);
+    onProjectSlugChange?.(null);
+  }, [onProjectSlugChange]);
+
+  // Sync external deep-link / popstate changes cleanly without triggering loops
+  useEffect(() => {
+    if (!initialProjectSlug) {
+      setSelectedProject(null);
+      return;
+    }
+    const matched = findProjectBySlug(initialProjectSlug);
+    if (matched) {
+      setSelectedProject(matched);
+      const idx = PROJECTS.findIndex((p) => p.id === matched.id);
+      if (idx >= 0) {
+        targetPosRef.current = idx;
+        currentPosRef.current = idx;
+        lastSoundIndexRef.current = idx;
+        setRenderPos(idx);
+        setActiveIndex(idx);
+      }
+    }
+  }, [initialProjectSlug]);
+
+  // Smooth spring/momentum animation loop for dual-arc
   useEffect(() => {
     let raf = 0;
     const animate = () => {
@@ -337,7 +479,6 @@ export const HomeStage: React.FC = () => {
           soundFX.tick(580, 0.018, 0.016);
         }
       } else {
-        // Gently snap target toward nearest integer when idle
         const snapDiff = Math.round(targetPosRef.current) - targetPosRef.current;
         if (Math.abs(snapDiff) > 0.001 && dragStartY.current === null) {
           targetPosRef.current += snapDiff * 0.08;
@@ -356,15 +497,18 @@ export const HomeStage: React.FC = () => {
   // Wheel & Arrow keys
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
-      if (selectedProject) return;
+      if (selectedProject || isMobile) return;
       e.preventDefault();
-      const delta = e.deltaY * 0.0042;
-      targetPosRef.current += Math.max(-1.35, Math.min(1.35, delta));
+      const delta = e.deltaY * 0.0038;
+      targetPosRef.current += Math.max(-1.2, Math.min(1.2, delta));
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (selectedProject) {
-        if (e.key === 'Escape') setSelectedProject(null);
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeCaseStudy();
+        }
         return;
       }
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
@@ -382,191 +526,339 @@ export const HomeStage: React.FC = () => {
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [selectedProject, stepBy]);
+  }, [selectedProject, isMobile, stepBy, closeCaseStudy]);
 
   const activeProject = PROJECTS[activeIndex] || PROJECTS[0];
+  const formattedIndex =
+    activeProject.indexLabel ||
+    `N°${String(activeIndex + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+
+  // Expanded Dual-Arc Geometry
+  const angleStepRad = (34 * Math.PI) / 180;
+  const leftRadiusY = Math.max(480, Math.min(720, viewport.height * 0.78));
+  const leftRadiusX = viewport.width >= 1280 ? 520 : viewport.width >= 1024 ? 420 : 300;
+  const leftBaseX = viewport.width >= 1280 ? 56 : viewport.width >= 1024 ? 36 : 20;
+
+  const rightRadiusY = Math.max(390, Math.min(580, viewport.height * 0.60));
+  const rightRadiusX = viewport.width >= 1280 ? 320 : viewport.width >= 1024 ? 250 : 180;
+  const rightBaseX = viewport.width >= 1280 ? 64 : viewport.width >= 1024 ? 42 : 22;
 
   return (
     <section
       className="relative w-full h-full overflow-hidden select-none flex items-center justify-center"
       onPointerDown={(e) => {
-        if (selectedProject) return;
+        if (selectedProject || isMobile) return;
         dragStartY.current = e.clientY;
         dragStartTarget.current = targetPosRef.current;
+        didDragRef.current = false;
       }}
       onPointerMove={(e) => {
-        if (dragStartY.current === null || selectedProject) return;
+        if (dragStartY.current === null || selectedProject || isMobile) return;
         const dy = dragStartY.current - e.clientY;
-        targetPosRef.current = dragStartTarget.current + dy / 135;
+        if (Math.abs(dy) > 6) didDragRef.current = true;
+        targetPosRef.current = dragStartTarget.current + dy / 145;
       }}
       onPointerUp={() => {
+        if (dragStartY.current === null) return;
         dragStartY.current = null;
         targetPosRef.current = Math.round(targetPosRef.current);
       }}
+      onPointerCancel={() => {
+        dragStartY.current = null;
+      }}
     >
-      {/* Subtle architectural center crosshair */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-30">
+      {/* Subtle architectural center crosshair (desktop) */}
+      <div className="pointer-events-none hidden min-[769px]:flex absolute inset-0 items-center justify-center opacity-20">
         <div className="w-[460px] h-[460px] rounded-full border border-dashed border-[var(--border-hairline)]" />
       </div>
 
-      {/* LEFT ARC: Large Rounded Project Preview Cards */}
-      <div className="hidden md:block absolute left-0 top-1/2 -translate-y-1/2 w-[340px] lg:w-[420px] h-full pointer-events-none">
+      {/* DESKTOP (> 768px): LEFT ARC — 1 centered hero card + steeply tilted prev/next at viewport edges */}
+      <div className="hidden min-[769px]:block absolute left-0 top-1/2 -translate-y-1/2 w-[380px] lg:w-[440px] h-full pointer-events-none">
         {PROJECTS.map((proj, idx) => {
           const rel = wrapDelta(idx - renderPos, total);
-          if (Math.abs(rel) > 3.3) return null;
+          if (Math.abs(rel) > 1.85) return null;
 
-          // Curved left arc geometry: x bows inward at rel=0, curves left as |rel| grows
-          const y = rel * 192;
-          const x = 36 + (1 - Math.min(1, Math.pow(Math.abs(rel) / 2.6, 1.55))) * 56;
-          const rot = rel * -6.5;
-          const scale = Math.max(0.72, 1 - Math.abs(rel) * 0.095);
-          const opacity = Math.max(0, 1 - Math.max(0, Math.abs(rel) - 1.6) * 0.65);
+          const angle = rel * angleStepRad;
+          const y = Math.sin(angle) * leftRadiusY;
+          const x = leftBaseX - (1 - Math.cos(angle)) * leftRadiusX;
+          const rot = rel * -22;
+          const scale = Math.max(0.76, 1 - Math.abs(rel) * 0.14);
+          const opacity = Math.max(
+            0,
+            Math.min(1, 1 - Math.max(0, Math.abs(rel) - 0.95) * 1.15)
+          );
           const isCenter = Math.abs(rel) < 0.45;
 
           return (
             <div
               key={proj.id}
               onClick={() => {
+                if (didDragRef.current) return;
                 soundFX.tick(640);
                 if (isCenter) {
-                  setSelectedProject(proj);
+                  openCaseStudy(proj);
                 } else {
                   targetPosRef.current += rel;
                 }
               }}
-              className="pointer-events-auto absolute top-1/2 left-0 w-[225px] lg:w-[285px] xl:w-[315px] h-[156px] lg:h-[192px] xl:h-[208px] -mt-[78px] lg:-mt-[96px] xl:-mt-[104px] cursor-pointer will-change-transform transition-shadow"
+              className="pointer-events-auto absolute top-1/2 left-0 w-[205px] lg:w-[275px] xl:w-[348px] h-[142px] lg:h-[188px] xl:h-[234px] -mt-[71px] lg:-mt-[94px] xl:-mt-[117px] cursor-pointer will-change-transform"
               style={{
                 transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
                 opacity,
                 zIndex: Math.round(20 - Math.abs(rel) * 4),
               }}
             >
-              <ProjectArtworkCard project={proj} active={isCenter} />
+              <ProjectArtworkCard
+                project={proj}
+                active={isCenter}
+                isDarkTheme={isDarkTheme}
+              />
             </div>
           );
         })}
       </div>
 
-      {/* RIGHT ARC: Rotated Square Brand Logo Cards (rotating along opposite vertical arc!) */}
-      <div className="hidden md:block absolute right-0 top-1/2 -translate-y-1/2 w-[240px] lg:w-[280px] h-full pointer-events-none">
+      {/* DESKTOP (> 768px): RIGHT ARC — Larger clean square logo tiles spaced far apart */}
+      <div className="hidden min-[769px]:block absolute right-0 top-1/2 -translate-y-1/2 w-[220px] lg:w-[280px] h-full pointer-events-none">
         {PROJECTS.map((proj, idx) => {
-          // Opposite vertical direction (-rel) so left and right arcs counter-rotate in sync!
           const rel = wrapDelta(idx - renderPos, total);
-          if (Math.abs(rel) > 3.6) return null;
+          if (Math.abs(rel) > 1.85) return null;
 
-          const y = -rel * 136;
-          const x = -44 - (1 - Math.min(1, Math.pow(Math.abs(rel) / 2.8, 1.5))) * 54;
-          const rot = 8 + rel * 11;
-          const scale = Math.max(0.68, 1 - Math.abs(rel) * 0.1);
-          const opacity = Math.max(0, 1 - Math.max(0, Math.abs(rel) - 2.0) * 0.6);
+          const angle = rel * angleStepRad;
+          const y = -Math.sin(angle) * rightRadiusY;
+          const x = -rightBaseX + (1 - Math.cos(angle)) * rightRadiusX;
+          const rot = rel * -20;
+          const scale = Math.max(0.76, 1 - Math.abs(rel) * 0.14);
+          const opacity = Math.max(
+            0,
+            Math.min(1, 1 - Math.max(0, Math.abs(rel) - 0.95) * 1.15)
+          );
           const isCenter = Math.abs(rel) < 0.45;
+          const tileOnDark = Boolean(proj.cardDark) || isDarkTheme;
 
           return (
             <button
               key={proj.id}
               type="button"
               onClick={() => {
+                if (didDragRef.current) return;
                 soundFX.tick(680);
-                targetPosRef.current += rel;
+                if (isCenter) {
+                  openCaseStudy(proj);
+                } else {
+                  targetPosRef.current += rel;
+                }
               }}
               title={proj.title}
-              className={`pointer-events-auto absolute top-1/2 right-0 w-[78px] lg:w-[92px] h-[78px] lg:h-[92px] -mt-[39px] lg:-mt-[46px] rounded-[20px] lg:rounded-[22px] flex items-center justify-center border shadow-[0_12px_30px_rgba(0,0,0,0.10)] cursor-pointer will-change-transform transition-colors ${
-                proj.cardDark
-                  ? 'bg-[#1B1B1D] text-white border-white/12'
-                  : 'bg-[var(--surface-elevated)] text-[var(--ink-primary)] border-[var(--border-hairline)]'
-              } ${isCenter ? 'ring-2 ring-[var(--ink-primary)]/25' : ''}`}
+              aria-label={`Select ${proj.title}`}
+              className="pointer-events-auto absolute top-1/2 right-0 w-[84px] lg:w-[108px] xl:w-[126px] h-[84px] lg:h-[108px] xl:h-[126px] -mt-[42px] lg:-mt-[54px] xl:-mt-[63px] rounded-[20px] lg:rounded-[24px] xl:rounded-[28px] flex items-center justify-center cursor-pointer will-change-transform transition-shadow"
               style={{
+                backgroundColor: tileOnDark
+                  ? isCenter
+                    ? '#1E1E22'
+                    : '#18181B'
+                  : '#FFFFFF',
+                color: tileOnDark ? '#F4F4F5' : '#141414',
+                border: tileOnDark
+                  ? isCenter
+                    ? '1px solid rgba(255, 255, 255, 0.24)'
+                    : '1px solid rgba(255, 255, 255, 0.10)'
+                  : isCenter
+                    ? '1px solid rgba(20, 20, 20, 0.24)'
+                    : '1px solid rgba(20, 20, 20, 0.10)',
+                boxShadow: tileOnDark
+                  ? '0 16px 36px rgba(0, 0, 0, 0.40)'
+                  : '0 14px 32px rgba(0, 0, 0, 0.08)',
                 transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
                 opacity,
                 zIndex: Math.round(20 - Math.abs(rel) * 4),
               }}
             >
-              <ProjectLogoMark type={proj.logoType} accent={proj.accent} />
+              <ProjectLogoMark
+                type={proj.logoType}
+                accent={proj.accent}
+                secondaryAccent={proj.secondaryAccent}
+                onDarkSurface={tileOnDark}
+              />
             </button>
           );
         })}
       </div>
 
-      {/* CENTER STAGE: Project Index, Reactive Display Title, Metadata Pills, & View Project CTA */}
-      <div className="relative z-20 max-w-[440px] px-6 flex flex-col items-center text-center">
-        {/* Compact mobile preview card above title on narrow screens */}
-        <div
-          onClick={() => setSelectedProject(activeProject)}
-          className="md:hidden w-[260px] h-[165px] mb-6 cursor-pointer"
-        >
-          <ProjectArtworkCard project={activeProject} active />
+      {/* DESKTOP (> 768px): DECLUTTERED CENTER STAGE */}
+      <div className="hidden min-[769px]:flex relative z-20 max-w-[360px] lg:max-w-[430px] px-6 flex-col items-center text-center">
+        {/* Index Indicator */}
+        <div className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[var(--ink-secondary)] mb-3.5">
+          {formattedIndex}
         </div>
 
-        {/* Centered Index (N°01 / 17) */}
-        <div className="font-mono-tech text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-secondary)] mb-3">
-          {activeProject.indexLabel}
-        </div>
-
-        {/* Centered Display Title with hover character perturbation */}
+        {/* Display Title with hover character perturbation */}
         <ReactiveTitle
           text={activeProject.title}
-          className="text-[42px] sm:text-[56px] font-semibold tracking-[-0.035em] leading-[1.04] text-[var(--ink-primary)]"
+          className="text-[44px] lg:text-[56px] xl:text-[62px] font-semibold tracking-[-0.035em] leading-[1.04] text-[var(--ink-primary)]"
         />
 
-        {/* Metadata Pills */}
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
-          <span className="font-mono-tech text-[10px] uppercase px-2.5 py-1 rounded-full bg-[var(--surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-secondary)]">
+        {/* At most 2 compact mono metadata pills (ROLE / STACK and YEAR) */}
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+          <span
+            className="font-mono-tech text-[10px] uppercase tracking-[0.12em] px-2.5 py-1 rounded-sm border"
+            style={{
+              backgroundColor: isDarkTheme ? '#18181B' : 'rgba(255, 255, 255, 0.78)',
+              borderColor: isDarkTheme
+                ? 'rgba(255, 255, 255, 0.10)'
+                : 'rgba(20, 20, 20, 0.11)',
+              color: 'var(--ink-secondary)',
+            }}
+          >
+            {activeProject.role}
+          </span>
+          <span
+            className="font-mono-tech text-[10px] uppercase tracking-[0.12em] px-2.5 py-1 rounded-sm border"
+            style={{
+              backgroundColor: isDarkTheme ? '#18181B' : 'rgba(255, 255, 255, 0.78)',
+              borderColor: isDarkTheme
+                ? 'rgba(255, 255, 255, 0.10)'
+                : 'rgba(20, 20, 20, 0.11)',
+              color: 'var(--ink-secondary)',
+            }}
+          >
             {activeProject.year}
           </span>
-          {activeProject.tags.map((tag) => (
-            <span
-              key={tag}
-              className="font-mono-tech text-[10px] uppercase px-2.5 py-1 rounded-full bg-[var(--surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-secondary)]"
-            >
-              {tag}
-            </span>
-          ))}
-          {activeProject.isNew && (
-            <span className="font-mono-tech text-[10px] uppercase px-2.5 py-1 rounded-full bg-[var(--ink-primary)] text-[var(--surface-elevated)] font-medium">
-              NEW
-            </span>
-          )}
         </div>
 
-        {/* Primary CTA: View project */}
-        <div className="mt-7 flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => stepBy(-1)}
-            aria-label="Previous project"
-            className="w-9 h-9 rounded-full bg-[var(--surface-elevated)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] active:scale-95 transition cursor-pointer"
-          >
-            <ArrowLeft size={14} />
-          </button>
-
+        {/* Crisp rectangular hairline View case study CTA */}
+        <div className="mt-7">
           <button
             type="button"
             onClick={() => {
               soundFX.tick(520);
-              setSelectedProject(activeProject);
+              openCaseStudy(activeProject);
             }}
-            className="group inline-flex items-center gap-2 h-10 px-5 rounded-full bg-[#191919] dark:bg-[#F3F3F0] text-white dark:text-[#141414] text-[13.5px] font-medium shadow-[0_8px_24px_rgba(0,0,0,0.16)] hover:scale-[1.03] active:scale-[0.98] transition-all cursor-pointer"
+            className="group inline-flex items-center gap-2 h-10 px-5 rounded-sm text-[13px] font-medium tracking-[-0.01em] transition-all cursor-pointer active:scale-[0.98]"
+            style={{
+              backgroundColor: isDarkTheme ? '#1E1E22' : '#FFFFFF',
+              color: isDarkTheme ? '#F4F4F5' : '#141414',
+              border: isDarkTheme
+                ? '1px solid rgba(255, 255, 255, 0.16)'
+                : '1px solid rgba(20, 20, 20, 0.18)',
+            }}
           >
-            <span>View project</span>
+            <span>View case study</span>
             <ArrowUpRight
               size={14}
               className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />
           </button>
-
-          <button
-            type="button"
-            onClick={() => stepBy(1)}
-            aria-label="Next project"
-            className="w-9 h-9 rounded-full bg-[var(--surface-elevated)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] active:scale-95 transition cursor-pointer"
-          >
-            <ArrowRight size={14} />
-          </button>
         </div>
+      </div>
 
-        {/* Subtle bottom scroll cue */}
-        <div className="mt-8 font-mono-tech text-[9.5px] uppercase tracking-widest text-[var(--ink-muted)]">
-          SCROLL OR ↑↓ TO BROWSE 17 ARCHIVE WORKS
+      {/* MOBILE (<= 768px): Vertical touch-friendly project cards with clean top clearance */}
+      <div className="min-[769px]:hidden relative w-full h-full overflow-y-auto overflow-x-hidden no-scrollbar">
+        {/* Subtle top fade mask under floating navbar */}
+        <div
+          className="pointer-events-none sticky top-0 left-0 right-0 h-20 z-10 -mb-20"
+          style={{
+            background:
+              'linear-gradient(to bottom, var(--paper-bg) 45%, rgba(0, 0, 0, 0) 100%)',
+          }}
+        />
+
+        <div className="relative z-0 max-w-[540px] mx-auto px-4 pt-24 pb-12 flex flex-col gap-5">
+          <div className="flex items-center justify-between px-1 font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--ink-secondary)]">
+            <span>SELECTED WORKS</span>
+            <span>{String(total).padStart(2, '0')} ARCHIVE</span>
+          </div>
+
+          {PROJECTS.map((proj) => (
+            <article
+              key={proj.id}
+              onClick={() => {
+                soundFX.tick(620);
+                openCaseStudy(proj);
+              }}
+              className="rounded-xl p-3.5 transition-transform active:scale-[0.99] cursor-pointer"
+              style={{
+                backgroundColor: isDarkTheme ? '#18181B' : 'rgba(255, 255, 255, 0.85)',
+                border: isDarkTheme
+                  ? '1px solid rgba(255, 255, 255, 0.10)'
+                  : '1px solid rgba(20, 20, 20, 0.10)',
+              }}
+            >
+              <div className="w-full h-[184px] sm:h-[210px] mb-3.5">
+                <ProjectArtworkCard
+                  project={proj}
+                  active={false}
+                  isDarkTheme={isDarkTheme}
+                />
+              </div>
+
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
+                    {proj.indexLabel}
+                  </div>
+                  <h2 className="mt-1 text-[20px] font-semibold tracking-tight text-[var(--ink-primary)] leading-tight">
+                    {proj.title}
+                  </h2>
+                </div>
+
+                <div
+                  className="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center"
+                  style={{
+                    backgroundColor:
+                      Boolean(proj.cardDark) || isDarkTheme ? '#1E1E22' : '#F7F6F2',
+                    color: Boolean(proj.cardDark) || isDarkTheme ? '#F4F4F5' : '#141414',
+                    border:
+                      Boolean(proj.cardDark) || isDarkTheme
+                        ? '1px solid rgba(255, 255, 255, 0.10)'
+                        : '1px solid rgba(20, 20, 20, 0.10)',
+                  }}
+                >
+                  <div className="scale-75">
+                    <ProjectLogoMark
+                      type={proj.logoType}
+                      accent={proj.accent}
+                      secondaryAccent={proj.secondaryAccent}
+                      onDarkSurface={Boolean(proj.cardDark) || isDarkTheme}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span
+                    className="font-mono-tech text-[9.5px] uppercase tracking-[0.1em] px-2 py-0.5 rounded-sm border"
+                    style={{
+                      backgroundColor: isDarkTheme ? '#1E1E22' : 'rgba(0, 0, 0, 0.03)',
+                      borderColor: isDarkTheme
+                        ? 'rgba(255, 255, 255, 0.10)'
+                        : 'rgba(20, 20, 20, 0.10)',
+                      color: 'var(--ink-secondary)',
+                    }}
+                  >
+                    {proj.role}
+                  </span>
+                  <span
+                    className="font-mono-tech text-[9.5px] uppercase tracking-[0.1em] px-2 py-0.5 rounded-sm border"
+                    style={{
+                      backgroundColor: isDarkTheme ? '#1E1E22' : 'rgba(0, 0, 0, 0.03)',
+                      borderColor: isDarkTheme
+                        ? 'rgba(255, 255, 255, 0.10)'
+                        : 'rgba(20, 20, 20, 0.10)',
+                      color: 'var(--ink-secondary)',
+                    }}
+                  >
+                    {proj.year}
+                  </span>
+                </div>
+
+                <span className="inline-flex items-center gap-1 font-mono-tech text-[10px] uppercase tracking-[0.1em] text-[var(--ink-primary)]">
+                  View case study <ArrowUpRight size={12} />
+                </span>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
 
@@ -575,10 +867,18 @@ export const HomeStage: React.FC = () => {
         <div
           className="fixed inset-0 z-[75] flex items-center justify-center p-4 sm:p-6"
           style={{ backgroundColor: 'var(--backdrop-dim)' }}
-          onClick={() => setSelectedProject(null)}
+          onClick={closeCaseStudy}
         >
           <div
-            className="relative w-full max-w-[660px] rounded-[26px] bg-[var(--surface-elevated)] border border-[var(--border-hairline)] shadow-[0_30px_90px_rgba(0,0,0,0.3)] overflow-hidden p-6 sm:p-8"
+            className="relative w-full max-w-[660px] max-h-[90vh] overflow-y-auto no-scrollbar rounded-[20px] p-5 sm:p-8"
+            style={{
+              backgroundColor: isDarkTheme ? '#18181B' : '#FFFFFF',
+              color: isDarkTheme ? '#F4F4F5' : '#141414',
+              border: isDarkTheme
+                ? '1px solid rgba(255, 255, 255, 0.10)'
+                : '1px solid rgba(20, 20, 20, 0.10)',
+              boxShadow: '0 30px 90px rgba(0, 0, 0, 0.35)',
+            }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-5">
@@ -589,22 +889,41 @@ export const HomeStage: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedProject(null)}
-                className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-[var(--ink-primary)] hover:scale-105 transition cursor-pointer"
+                onClick={closeCaseStudy}
+                aria-label="Close case study"
+                className="w-8 h-8 rounded-sm flex items-center justify-center text-[var(--ink-primary)] hover:opacity-80 transition cursor-pointer"
+                style={{
+                  backgroundColor: isDarkTheme ? '#1E1E22' : 'rgba(20, 20, 20, 0.05)',
+                  border: isDarkTheme
+                    ? '1px solid rgba(255, 255, 255, 0.10)'
+                    : '1px solid rgba(20, 20, 20, 0.08)',
+                }}
               >
                 <X size={15} />
               </button>
             </div>
 
-            <div className="h-[220px] sm:h-[250px] mb-6">
-              <ProjectArtworkCard project={selectedProject} active />
+            <div className="h-[200px] sm:h-[250px] mb-6">
+              <ProjectArtworkCard
+                project={selectedProject}
+                active
+                isDarkTheme={isDarkTheme}
+              />
             </div>
 
             <div className="flex flex-wrap items-baseline justify-between gap-3 mb-3">
-              <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-tight text-[var(--ink-primary)]">
+              <h2 className="text-[26px] sm:text-[34px] font-semibold tracking-tight text-[var(--ink-primary)]">
                 {selectedProject.title}
               </h2>
-              <span className="font-mono-tech text-[11px] uppercase px-3 py-1 rounded-full bg-black/5 dark:bg-white/10 text-[var(--ink-secondary)]">
+              <span
+                className="font-mono-tech text-[10.5px] uppercase px-2.5 py-1 rounded-sm text-[var(--ink-secondary)]"
+                style={{
+                  backgroundColor: isDarkTheme ? '#1E1E22' : 'rgba(20, 20, 20, 0.05)',
+                  border: isDarkTheme
+                    ? '1px solid rgba(255, 255, 255, 0.10)'
+                    : '1px solid rgba(20, 20, 20, 0.08)',
+                }}
+              >
                 {selectedProject.metrics}
               </span>
             </div>
@@ -613,7 +932,7 @@ export const HomeStage: React.FC = () => {
               {selectedProject.summary}
             </p>
 
-            <div className="grid grid-cols-3 gap-3 py-4 border-t border-b border-[var(--border-hairline)] mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 py-4 border-t border-b border-[var(--border-hairline)] mb-6">
               <div>
                 <div className="font-mono-tech text-[9.5px] uppercase text-[var(--ink-muted)]">
                   CLIENT
@@ -645,8 +964,13 @@ export const HomeStage: React.FC = () => {
                 type="button"
                 onClick={() => {
                   const prevIdx = (selectedProject.id - 2 + total) % total;
-                  setSelectedProject(PROJECTS[prevIdx]);
+                  const prevProj = PROJECTS[prevIdx];
                   targetPosRef.current = prevIdx;
+                  currentPosRef.current = prevIdx;
+                  lastSoundIndexRef.current = prevIdx;
+                  setRenderPos(prevIdx);
+                  setActiveIndex(prevIdx);
+                  openCaseStudy(prevProj);
                 }}
                 className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] uppercase text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
               >
@@ -656,8 +980,13 @@ export const HomeStage: React.FC = () => {
                 type="button"
                 onClick={() => {
                   const nextIdx = selectedProject.id % total;
-                  setSelectedProject(PROJECTS[nextIdx]);
+                  const nextProj = PROJECTS[nextIdx];
                   targetPosRef.current = nextIdx;
+                  currentPosRef.current = nextIdx;
+                  lastSoundIndexRef.current = nextIdx;
+                  setRenderPos(nextIdx);
+                  setActiveIndex(nextIdx);
+                  openCaseStudy(nextProj);
                 }}
                 className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] uppercase text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
               >
