@@ -22,6 +22,32 @@ const RE_TOPICS = [
   'Just saying hi',
 ] as const;
 
+const BARCODE_BARS: Array<{ x: number; w: number }> = (() => {
+  const widths = [
+    2, 1, 1, 2, 3, 1, 1, 2, 1, 3, 1, 1, 2, 1, 2, 2, 1, 1, 3, 1, 2, 1, 1, 2, 1,
+    3, 1, 2, 1, 1, 2, 1, 3, 1, 1, 2, 2, 1, 2, 1, 1, 3, 1, 2, 1, 1, 2,
+  ];
+  const gaps = [
+    1, 2, 1, 1, 2, 1, 2, 1, 1, 2, 2, 1, 1, 2, 1, 1, 2, 1, 2, 1, 1, 2, 1, 1, 2,
+    1, 2, 1, 1, 2, 1, 2, 1, 1, 2, 1, 1, 2, 1, 2, 1, 1, 2, 1, 2, 1, 1,
+  ];
+  const bars: Array<{ x: number; w: number }> = [];
+  let cursor = 2;
+  for (let i = 0; i < widths.length; i++) {
+    bars.push({ x: cursor, w: widths[i] });
+    cursor += widths[i] + gaps[i];
+  }
+  return bars;
+})();
+
+const SERRATED_POINTS = Array.from({ length: 24 }, (_, i) => {
+  const x0 = i * 11;
+  const xMid = x0 + 5.5;
+  return `${x0},0 ${xMid},7`;
+})
+  .concat(['264,0'])
+  .join(' ');
+
 type TopicOption = (typeof RE_TOPICS)[number];
 type DeliveryState = 'idle' | 'sending' | 'sent' | 'fallback' | 'error';
 
@@ -74,6 +100,7 @@ export const ContactSheet: React.FC = () => {
   // Copy & delivery state
   const [emailCopied, setEmailCopied] = useState(false);
   const [letterCopied, setLetterCopied] = useState(false);
+  const [receiptHovered, setReceiptHovered] = useState(false);
   const [deliveryState, setDeliveryState] = useState<DeliveryState>('idle');
   const [statusDetail, setStatusDetail] = useState<string>('');
   const [validationError, setValidationError] = useState<string>('');
@@ -332,100 +359,193 @@ export const ContactSheet: React.FC = () => {
         className="pointer-events-none fixed top-0 left-0 right-0 h-28 z-30 bg-gradient-to-b from-[var(--paper-bg)] via-[var(--paper-bg)]/85 to-transparent"
       />
 
-      <div className="relative max-w-[740px] mx-auto pt-3 min-[769px]:pt-4">
+      <div className="relative max-w-[740px] mx-auto pt-6 min-[769px]:pt-5">
         {/* ===================================================================
             TOP-RIGHT PAPER-CLIPPED THERMAL RECEIPT (`HEET MEHTA : STATUS SLIP`)
-            Strictly below floating navbar; stacked cleanly on <= 768px
+            True 2-layer paperclip z-index:
+              z-[5]  back wire behind letter top edge & receipt
+              z-10   letter sheet (<article>)
+              z-20   thermal receipt + vector barcode + serrated bottom edge
+              z-30   front wire over receipt
         =================================================================== */}
-        <aside
-          aria-label="Status Slip"
-          className="relative z-20 w-full max-w-[264px] ml-auto mb-6 min-[769px]:mb-0 min-[769px]:absolute min-[769px]:top-0 min-[769px]:right-4 rotate-[1deg] min-[769px]:rotate-[1.8deg] hover:rotate-0 transition-transform duration-300"
-        >
-          {/* Realistic Metallic SVG Paperclip gripping the top edge */}
-          <svg
+        <div className="relative w-full max-w-[264px] ml-auto mb-6 min-[769px]:mb-0 min-[769px]:contents">
+          {/* Layer 1 (z-[5]): Paperclip Back Wire — genuinely behind letter top edge & receipt */}
+          <div
             aria-hidden="true"
-            viewBox="0 0 36 74"
-            className="absolute -top-5 left-6 w-6 h-12 min-[769px]:w-7 min-[769px]:h-14 z-30 drop-shadow-xs pointer-events-none"
-            fill="none"
+            className={`pointer-events-none absolute top-0 left-0 w-full max-w-[264px] h-20 z-[5] min-[769px]:top-1.5 min-[769px]:right-4 min-[769px]:left-auto origin-top transition-transform duration-300 ${
+              receiptHovered ? 'rotate-0' : 'rotate-[1deg] min-[769px]:rotate-[1.8deg]'
+            }`}
           >
-            <path
-              d="M10 22 V56 C10 64 26 64 26 56 V14 C26 5 6 5 6 14 V48"
-              stroke="#525252"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-            />
-            <path
-              d="M10 22 V56 C10 64 26 64 26 56 V14"
-              stroke="#D4D4D4"
-              strokeWidth="1.15"
-              strokeLinecap="round"
-            />
-          </svg>
-
-          <div className="bg-[#F2EFE7] text-[#181816] border border-black/15 shadow-[0_14px_30px_rgba(0,0,0,0.11)] dark:bg-[#1E1E22] dark:text-[#F3F3F0] dark:border-[rgba(255,255,255,0.10)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.52)] px-4 pt-5 pb-3.5 font-mono-tech">
-            <div className="flex items-center justify-between gap-2 text-[10px] font-semibold tracking-wider border-b border-dashed border-neutral-400/80 dark:border-white/15 pb-2">
-              <span className="truncate">HEET MEHTA : STATUS SLIP</span>
-              <span className="text-[9px] text-neutral-500 dark:text-neutral-400 shrink-0">#IST</span>
-            </div>
-
-            <div className="py-2.5 space-y-1.5 text-[9.5px] leading-snug text-neutral-600 dark:text-neutral-400">
-              <div className="flex items-center justify-between gap-2">
-                <span className="shrink-0">STATUS:</span>
-                <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400 text-right">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                  <span>OPEN TO INTERNSHIPS</span>
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="shrink-0">BATCH:</span>
-                <span className="text-neutral-900 dark:text-neutral-100 font-medium text-right">
-                  NST TURING + IITM BS
-                </span>
-              </div>
-              <div className="pt-1 border-t border-dotted border-black/15 dark:border-white/10">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="shrink-0">LATEST PUSH</span>
-                  <span className="text-neutral-500 dark:text-neutral-400">MAIN · 2H AGO</span>
-                </div>
-                <div className="mt-0.5 text-[9px] text-neutral-800 dark:text-neutral-200 truncate">
-                  feat(desk): tactile craft + 3d pass
-                </div>
-              </div>
-            </div>
+            <svg
+              viewBox="0 0 34 74"
+              className="absolute -top-6 left-6 w-[34px] h-[74px]"
+              fill="none"
+            >
+              <path
+                d="M 24 26 V 13 C 24 4, 7 4, 7 13 V 60 C 7 68, 25 68, 25 60 V 36"
+                className="stroke-[#565652] dark:stroke-[#72727A]"
+                strokeWidth="3.1"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 24 23 V 13 C 24 4.5, 7.5 4.5, 7.5 13 V 56"
+                className="stroke-[#DEDED8]/85 dark:stroke-[#D4D4D8]/65"
+                strokeWidth="1"
+                strokeLinecap="round"
+              />
+            </svg>
           </div>
 
-          {/* Serrated Thermal Receipt Bottom Edge */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 264 10"
-            preserveAspectRatio="none"
-            className="w-full h-2.5 block -mt-[1px] drop-shadow-[0_4px_4px_rgba(0,0,0,0.06)]"
+          {/* Layer 3 (z-20): Thermal Receipt Card + Vertical Vector Barcode + Crisp Serrated Bottom */}
+          <aside
+            aria-label="Status Slip"
+            onMouseEnter={() => setReceiptHovered(true)}
+            onMouseLeave={() => setReceiptHovered(false)}
+            className={`relative z-20 w-full max-w-[264px] min-[769px]:absolute min-[769px]:top-1.5 min-[769px]:right-4 origin-top transition-transform duration-300 ${
+              receiptHovered ? 'rotate-0' : 'rotate-[1deg] min-[769px]:rotate-[1.8deg]'
+            }`}
           >
-            <polygon
-              className="fill-[#F2EFE7] dark:fill-[#1E1E22]"
-              points="0,0 11,10 22,0 33,10 44,0 55,10 66,0 77,10 88,0 99,10 110,0 121,10 132,0 143,10 154,0 165,10 176,0 187,10 198,0 209,10 220,0 231,10 242,0 253,10 264,0"
-            />
-          </svg>
-        </aside>
+            <div className="relative overflow-hidden bg-[#EFECE4] text-[#181816] border-t border-x border-black/14 shadow-[0_14px_30px_rgba(0,0,0,0.10)] dark:bg-[#1E1E22] dark:text-[#F3F3F0] dark:border-white/[0.10] dark:shadow-[0_18px_40px_rgba(0,0,0,0.52)] px-4 pt-5 pb-3 font-mono-tech">
+              <div
+                aria-hidden="true"
+                className="paper-grain absolute inset-0 z-0 opacity-60"
+              />
+
+              <div className="relative z-10">
+                <div className="flex items-center justify-between gap-2 text-[10px] font-semibold tracking-wider border-b border-dashed border-neutral-400/80 dark:border-white/15 pb-2">
+                  <span className="truncate">HEET MEHTA : STATUS SLIP</span>
+                  <span className="text-[9px] text-neutral-500 dark:text-neutral-400 shrink-0">
+                    #IST
+                  </span>
+                </div>
+
+                <div className="py-2.5 space-y-1.5 text-[9.5px] leading-snug text-neutral-600 dark:text-neutral-400">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="shrink-0">STATUS:</span>
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400 text-right">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                      <span>OPEN TO INTERNSHIPS</span>
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="shrink-0">BATCH:</span>
+                    <span className="text-neutral-900 dark:text-neutral-100 font-medium text-right">
+                      NST TURING + IITM BS
+                    </span>
+                  </div>
+                  <div className="pt-1 border-t border-dotted border-black/15 dark:border-white/10">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="shrink-0">LATEST PUSH</span>
+                      <span className="text-neutral-500 dark:text-neutral-400">
+                        MAIN · 2H AGO
+                      </span>
+                    </div>
+                    <div className="mt-0.5 text-[9px] text-neutral-800 dark:text-neutral-200 truncate">
+                      feat(desk): tactile craft + 3d pass
+                    </div>
+                  </div>
+                </div>
+
+                {/* Vertical Vector Barcode Strip */}
+                <div className="pt-2 border-t border-dashed border-neutral-400/70 dark:border-white/15">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 212 24"
+                    shapeRendering="crispEdges"
+                    className="w-full h-5 text-neutral-900/85 dark:text-neutral-100/85"
+                  >
+                    {BARCODE_BARS.map((bar, idx) => (
+                      <rect
+                        key={idx}
+                        x={bar.x}
+                        y={0}
+                        width={bar.w}
+                        height={24}
+                        fill="currentColor"
+                      />
+                    ))}
+                  </svg>
+                  <div className="mt-1 flex items-center justify-between text-[8px] tracking-[0.22em] text-neutral-500 dark:text-neutral-400">
+                    <span>HM-2026-IST</span>
+                    <span>VERIFIED</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Crisp Serrated Thermal Receipt Bottom Edge */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 264 8"
+              preserveAspectRatio="none"
+              className="w-full h-2 block -mt-[0.5px] drop-shadow-[0_4px_6px_rgba(0,0,0,0.07)]"
+            >
+              <polygon
+                className="fill-[#EFECE4] dark:fill-[#1E1E22]"
+                points={SERRATED_POINTS}
+              />
+              <polyline
+                fill="none"
+                className="stroke-black/14 dark:stroke-white/10"
+                strokeWidth="0.9"
+                points={SERRATED_POINTS}
+              />
+            </svg>
+          </aside>
+
+          {/* Layer 4 (z-30): Paperclip Front Wire — over the thermal receipt */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-0 left-0 w-full max-w-[264px] h-20 z-30 min-[769px]:top-1.5 min-[769px]:right-4 min-[769px]:left-auto origin-top transition-transform duration-300 ${
+              receiptHovered ? 'rotate-0' : 'rotate-[1deg] min-[769px]:rotate-[1.8deg]'
+            }`}
+          >
+            <svg
+              viewBox="0 0 34 74"
+              className="absolute -top-6 left-6 w-[34px] h-[74px] drop-shadow-[0_2px_3px_rgba(0,0,0,0.26)]"
+              fill="none"
+            >
+              <path
+                d="M 24 22 V 56 C 24 64, 12 64, 12 56 V 28"
+                className="stroke-[#565652] dark:stroke-[#72727A]"
+                strokeWidth="3.1"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 23.4 22 V 56 C 23.4 63, 12.6 63, 12.6 56 V 28"
+                className="stroke-[#E8E8E2] dark:stroke-[#E4E4E7]"
+                strokeWidth="1.05"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
+        </div>
 
         {/* ===================================================================
-            MAIN LINED STATIONERY EDITORIAL LETTER SHEET
+            MAIN LINED STATIONERY EDITORIAL LETTER SHEET (Layer 2: z-10)
+            Warm paper tone (~5% lighter than desk canvas) + paper grain + soft edge shadow
         =================================================================== */}
-        <article className="relative rounded-sm bg-[#FAF8F2] text-[#161614] border border-black/14 shadow-[0_24px_65px_rgba(0,0,0,0.11)] dark:bg-[#18181B] dark:text-[#F3F3F0] dark:border-[rgba(255,255,255,0.10)] dark:shadow-[0_28px_80px_rgba(0,0,0,0.62)] p-5 sm:p-10 md:p-11">
+        <article className="relative z-10 overflow-hidden rounded-sm bg-[#EAE8E1] text-[#161614] border border-black/[0.11] shadow-[0_1px_2px_rgba(0,0,0,0.06),0_14px_34px_-10px_rgba(0,0,0,0.13),0_2px_6px_rgba(0,0,0,0.04)] dark:bg-[#17171A] dark:text-[#F3F3F0] dark:border-white/[0.09] dark:shadow-[0_2px_6px_rgba(0,0,0,0.45),0_20px_50px_-10px_rgba(0,0,0,0.65)] p-5 sm:p-10 md:p-11">
+          {/* Subtle Cold-Press Paper Grain inside Letter Stationery */}
+          <div
+            aria-hidden="true"
+            className="paper-grain absolute inset-0 z-0 opacity-85"
+          />
+
           {/* Subtle Architectural Corner Registration Marks */}
           <span
             aria-hidden="true"
-            className="pointer-events-none hidden sm:block absolute top-3 left-3 w-2.5 h-2.5 border-t border-l border-black/20 dark:border-white/15"
+            className="pointer-events-none hidden sm:block absolute top-3 left-3 z-10 w-2.5 h-2.5 border-t border-l border-black/20 dark:border-white/15"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none hidden sm:block absolute bottom-3 right-3 w-2.5 h-2.5 border-b border-r border-black/20 dark:border-white/15"
+            className="pointer-events-none hidden sm:block absolute bottom-3 right-3 z-10 w-2.5 h-2.5 border-b border-r border-black/20 dark:border-white/15"
           />
 
           {/* Letterhead Header Block */}
-          <header className="min-[769px]:pr-64 pb-6 border-b border-black/12 dark:border-[rgba(255,255,255,0.10)]">
+          <header className="relative z-10 min-[769px]:pr-64 pb-6 border-b border-black/12 dark:border-[rgba(255,255,255,0.10)]">
             <div className="flex flex-wrap items-center gap-3">
-              <div className="w-8 h-8 rounded-sm bg-[#141414] text-[#FAF8F2] dark:bg-[#1E1E22] dark:text-[#F3F3F0] dark:border dark:border-[rgba(255,255,255,0.14)] flex items-center justify-center font-mono-tech text-[11px] font-semibold tracking-tight shrink-0">
+              <div className="w-8 h-8 rounded-sm bg-[#141414] text-[#EAE8E1] dark:bg-[#1E1E22] dark:text-[#F3F3F0] dark:border dark:border-[rgba(255,255,255,0.14)] flex items-center justify-center font-mono-tech text-[11px] font-semibold tracking-tight shrink-0">
                 HM
               </div>
               <div className="min-w-0">
@@ -460,7 +580,7 @@ export const ContactSheet: React.FC = () => {
           </header>
 
           {deliveryState === 'sent' || deliveryState === 'fallback' ? (
-            <div className="py-10 sm:py-12 space-y-6">
+            <div className="relative z-10 py-10 sm:py-12 space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm border border-black/20 dark:border-[rgba(255,255,255,0.14)] bg-black/[0.03] dark:bg-[#1E1E22] font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-neutral-800 dark:text-neutral-200">
                 {deliveryState === 'sent' ? (
                   <>
@@ -499,7 +619,7 @@ export const ContactSheet: React.FC = () => {
                     <a
                       href={buildMailtoHref()}
                       onClick={() => soundFX.tick(720)}
-                      className="inline-flex items-center gap-2 h-10 px-5 rounded-sm bg-[#141414] text-[#FAF8F2] dark:bg-[#F3F3F0] dark:text-[#141414] font-mono-tech text-[11px] uppercase tracking-wider font-medium hover:opacity-90 transition cursor-pointer"
+                      className="inline-flex items-center gap-2 h-10 px-5 rounded-sm bg-[#141414] text-[#EAE8E1] dark:bg-[#F3F3F0] dark:text-[#141414] font-mono-tech text-[11px] uppercase tracking-wider font-medium hover:opacity-90 transition cursor-pointer"
                     >
                       <ExternalLink size={13} />
                       <span>Open Mail App</span>
@@ -546,7 +666,7 @@ export const ContactSheet: React.FC = () => {
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-sm bg-[#141414] text-[#FAF8F2] dark:bg-[#F3F3F0] dark:text-[#141414] font-mono-tech text-[10.5px] uppercase cursor-pointer"
+                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-sm bg-[#141414] text-[#EAE8E1] dark:bg-[#F3F3F0] dark:text-[#141414] font-mono-tech text-[10.5px] uppercase cursor-pointer"
                   >
                     <RotateCcw size={11.5} />
                     <span>Write Another</span>
@@ -555,7 +675,7 @@ export const ContactSheet: React.FC = () => {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+            <form onSubmit={handleSubmit} noValidate className="relative z-10 mt-6 space-y-5">
               {/* Inline Mono Letter Fields */}
               <div className="space-y-3.5 font-mono-tech text-[11.5px] sm:text-[12px]">
                 {/* DATE */}
@@ -680,7 +800,7 @@ export const ContactSheet: React.FC = () => {
                       <a
                         href={buildMailtoHref()}
                         onClick={() => soundFX.tick(700)}
-                        className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-sm bg-[#141414] text-[#FAF8F2] dark:bg-[#F3F3F0] dark:text-[#141414] font-mono-tech text-[10px] uppercase cursor-pointer"
+                        className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-sm bg-[#141414] text-[#EAE8E1] dark:bg-[#F3F3F0] dark:text-[#141414] font-mono-tech text-[10px] uppercase cursor-pointer"
                       >
                         <ExternalLink size={10.5} />
                         <span>Mailto</span>
@@ -782,7 +902,7 @@ export const ContactSheet: React.FC = () => {
                   <button
                     type="submit"
                     disabled={deliveryState === 'sending'}
-                    className="group w-full md:w-auto inline-flex items-center justify-center gap-2.5 h-11 px-7 rounded-none bg-[#141414] text-[#FAF8F2] dark:bg-[#F3F3F0] dark:text-[#141414] font-mono-tech text-[11.5px] font-semibold uppercase tracking-[0.12em] border border-[#141414] dark:border-[#F3F3F0] shadow-[0_10px_24px_rgba(0,0,0,0.16)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)] hover:opacity-90 active:scale-[0.99] disabled:opacity-60 transition-all cursor-pointer shrink-0"
+                    className="group w-full md:w-auto inline-flex items-center justify-center gap-2.5 h-11 px-7 rounded-none bg-[#141414] text-[#EAE8E1] dark:bg-[#F3F3F0] dark:text-[#141414] font-mono-tech text-[11.5px] font-semibold uppercase tracking-[0.12em] border border-[#141414] dark:border-[#F3F3F0] shadow-[0_10px_24px_rgba(0,0,0,0.16)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)] hover:opacity-90 active:scale-[0.99] disabled:opacity-60 transition-all cursor-pointer shrink-0"
                   >
                     <span>{deliveryState === 'sending' ? 'Sending…' : 'Send it'}</span>
                     <Send

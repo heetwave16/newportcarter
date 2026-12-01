@@ -9,10 +9,14 @@
   /* Light Theme — Heavy Cold-Press Studio Paper */
   --paper-bg: #dcdcd8;
   --paper-curtain: #d2d2ce;
-  --paper-grid: rgba(20, 20, 20, 0.045);
+  --paper-fold-shadow: rgba(0, 0, 0, 0.06);
+  --paper-fold-highlight: rgba(255, 255, 255, 0.35);
+  --paper-fold-bevel: rgba(255, 255, 255, 0.08);
   --paper-crease-highlight: rgba(255, 255, 255, 0.24);
   --paper-crease-shadow: rgba(20, 20, 18, 0.032);
-  --paper-vignette: rgba(34, 32, 26, 0.075);
+  --paper-mottle-light: rgba(255, 253, 246, 0.22);
+  --paper-mottle-dark: rgba(108, 102, 90, 0.048);
+  --paper-vignette: rgba(34, 32, 26, 0.09);
   --paper-fiber: #f4f3ee;
   --paper-tear-shadow: rgba(15, 14, 12, 0.16);
   --paper-edge-line: rgba(255, 255, 255, 0.55);
@@ -34,10 +38,14 @@ html.dark {
   /* Dark Theme — Deep Graphite Cold-Press Paper */
   --paper-bg: #0e0e10;
   --paper-curtain: #18181b;
-  --paper-grid: rgba(255, 255, 255, 0.036);
+  --paper-fold-shadow: rgba(0, 0, 0, 0.34);
+  --paper-fold-highlight: rgba(255, 255, 255, 0.055);
+  --paper-fold-bevel: rgba(255, 255, 255, 0.015);
   --paper-crease-highlight: rgba(255, 255, 255, 0.028);
   --paper-crease-shadow: rgba(0, 0, 0, 0.22);
-  --paper-vignette: rgba(0, 0, 0, 0.36);
+  --paper-mottle-light: rgba(255, 255, 255, 0.022);
+  --paper-mottle-dark: rgba(0, 0, 0, 0.24);
+  --paper-vignette: rgba(0, 0, 0, 0.42);
   --paper-fiber: #2b2b31;
   --paper-tear-shadow: rgba(0, 0, 0, 0.52);
   --paper-edge-line: rgba(255, 255, 255, 0.08);
@@ -83,12 +91,28 @@ body,
   font-family: var(--font-hand);
 }
 
-/* Tactile Cold-Press Paper Background + Soft Creases + Architectural Quadrant Guides */
+/* Tactile Cold-Press Paper Background + Paired Folded Creases + Mottled Paper Vignette */
 .paper-canvas {
   background-color: var(--paper-bg);
   background-image:
-    linear-gradient(to right, var(--paper-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--paper-grid) 1px, transparent 1px),
+    linear-gradient(
+      to right,
+      var(--paper-fold-shadow) 0px,
+      var(--paper-fold-shadow) 1px,
+      var(--paper-fold-highlight) 1px,
+      var(--paper-fold-highlight) 2px,
+      var(--paper-fold-bevel) 2px,
+      transparent 12px
+    ),
+    linear-gradient(
+      to bottom,
+      var(--paper-fold-shadow) 0px,
+      var(--paper-fold-shadow) 1px,
+      var(--paper-fold-highlight) 1px,
+      var(--paper-fold-highlight) 2px,
+      var(--paper-fold-bevel) 2px,
+      transparent 12px
+    ),
     linear-gradient(
       132deg,
       var(--paper-crease-highlight) 0%,
@@ -99,18 +123,39 @@ body,
       transparent 100%
     ),
     radial-gradient(
+      ellipse 68% 58% at 22% 28%,
+      var(--paper-mottle-light) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 62% 70% at 78% 68%,
+      var(--paper-mottle-dark) 0%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 52% 46% at 64% 18%,
+      var(--paper-mottle-light) 0%,
+      transparent 68%
+    ),
+    radial-gradient(
       ellipse 115% 105% at 50% 44%,
-      transparent 48%,
+      transparent 45%,
       var(--paper-vignette) 100%
     );
   background-size:
     25vw 25vh,
     25vw 25vh,
     100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
     100% 100%;
   background-position:
     center center,
     center center,
+    0 0,
+    0 0,
+    0 0,
     0 0,
     0 0;
   transition: background-color 0.22s ease, color 0.22s ease;
@@ -120,6 +165,9 @@ body,
   background-size:
     120px 120px,
     120px 120px,
+    100% 100%,
+    100% 100%,
+    100% 100%,
     100% 100%,
     100% 100%;
 }

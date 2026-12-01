@@ -239,7 +239,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
     setActiveBookletIndex(targetIdx);
     setIsOpen(true);
 
-    if (match?.sectionId) {
+      if (match?.sectionId) {
       setActiveSectionId(match.sectionId);
       setHighlightedSectionId(match.sectionId);
       const timer = window.setTimeout(() => {
@@ -248,8 +248,12 @@ export const WritingStage: React.FC<WritingStageProps> = ({
           `#sec-${match.sectionId}`
         ) as HTMLElement | null;
         if (container && el) {
+          const top =
+            el.getBoundingClientRect().top -
+            container.getBoundingClientRect().top +
+            container.scrollTop;
           container.scrollTo({
-            top: Math.max(0, el.offsetTop - 104),
+            top: Math.max(0, top - 64),
             behavior: 'smooth',
           });
         }
@@ -282,11 +286,11 @@ export const WritingStage: React.FC<WritingStageProps> = ({
   const handleSheetScroll = () => {
     const container = scrollSheetRef.current;
     if (!container) return;
-    const scrollTop = container.scrollTop;
+    const containerTop = container.getBoundingClientRect().top;
     let current = activeBooklet.sections[0].id;
     for (const sec of activeBooklet.sections) {
       const el = container.querySelector(`#sec-${sec.id}`) as HTMLElement | null;
-      if (el && el.offsetTop - 190 <= scrollTop) {
+      if (el && el.getBoundingClientRect().top - containerTop <= 150) {
         current = sec.id;
       }
     }
@@ -299,7 +303,11 @@ export const WritingStage: React.FC<WritingStageProps> = ({
     const el = container.querySelector(`#sec-${id}`) as HTMLElement | null;
     if (el) {
       soundFX.tick(640);
-      container.scrollTo({ top: Math.max(0, el.offsetTop - 104), behavior: 'smooth' });
+      const top =
+        el.getBoundingClientRect().top -
+        container.getBoundingClientRect().top +
+        container.scrollTop;
+      container.scrollTo({ top: Math.max(0, top - 64), behavior: 'smooth' });
       setActiveSectionId(id);
       setHighlightedSectionId(id);
       onSlugChange?.(id);
@@ -378,64 +386,139 @@ export const WritingStage: React.FC<WritingStageProps> = ({
             </div>
           </div>
 
-          {/* Sheet 1 (Innermost peeking paper sheet with READ ISSUE hint) */}
+          {/* Sheet 1 (Innermost peeking paper sheet with real printed mini-text exposed through notch & fan) */}
           <div
-            className="absolute inset-y-1 right-0 w-full rounded-r-[18px] rounded-l-[6px] bg-[#FFFFFF] dark:bg-[#1B1B1F] border border-black/10 dark:border-white/10 shadow-[0_10px_22px_rgba(0,0,0,0.09)] dark:shadow-[0_10px_22px_rgba(0,0,0,0.38)] origin-left transition-transform duration-350 ease-out"
+            className="absolute inset-y-1 right-0 w-full rounded-r-[18px] rounded-l-[6px] bg-[#FAF9F4] dark:bg-[#1B1B1F] border border-black/10 dark:border-white/10 shadow-[0_10px_22px_rgba(0,0,0,0.09)] dark:shadow-[0_10px_22px_rgba(0,0,0,0.38)] origin-left transition-transform duration-350 ease-out overflow-hidden"
             style={{
               transform: hovered
                 ? 'translateZ(-7px) translateX(8px) rotateY(4deg)'
                 : 'translateZ(-3px) translateX(2px)',
             }}
           >
+            {/* Top-right fanned header */}
             <div className="p-6 text-right font-mono-tech text-[9px] text-neutral-400 dark:text-neutral-500">
               READ ISSUE {activeBooklet.number} →
             </div>
+
+            {/* Real printed editorial mini-text positioned behind the right-edge die-cut thumb notch */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-[132px] text-right select-none"
+            >
+              <div className="font-mono-tech text-[6.5px] uppercase tracking-[0.14em] text-neutral-500/80 dark:text-neutral-400/75">
+                §{activeBooklet.sections[0]?.number ?? '01'} · P.01
+              </div>
+              <div className="mt-0.5 font-sans text-[7px] font-medium leading-[1.3] text-neutral-700/85 dark:text-neutral-300/80 line-clamp-2">
+                {activeBooklet.sections[0]?.heading}
+              </div>
+              <p className="mt-1 font-sans text-[6px] leading-[1.35] text-neutral-500/80 dark:text-neutral-400/75 line-clamp-4">
+                {activeBooklet.sections[0]?.paragraphs[0]}
+              </p>
+            </div>
+
+            {/* Subtle ruled editorial footer lines visible on fan */}
+            <div className="pointer-events-none absolute bottom-6 right-6 left-10 flex items-center justify-between font-mono-tech text-[7px] uppercase tracking-widest text-neutral-400/70 dark:text-neutral-500/70">
+              <span>{activeBooklet.author}</span>
+              <span>{activeBooklet.sections.length} SEC</span>
+            </div>
           </div>
 
-          {/* Front Zine Cover */}
+          {/* Front Zine Cover (wrapped so drop-shadow follows the die-cut thumb notch silhouette) */}
           <div
-            className="relative z-10 w-full h-full rounded-r-[20px] rounded-l-[6px] bg-[#FAF9F5] dark:bg-[#1E1E22] text-[#141414] dark:text-[#F3F3F0] border border-black/12 dark:border-white/10 shadow-[0_28px_60px_rgba(0,0,0,0.18)] dark:shadow-[0_28px_60px_rgba(0,0,0,0.55)] p-7 sm:p-8 flex flex-col justify-between origin-left transition-transform duration-350 ease-out"
+            className="relative z-10 w-full h-full origin-left transition-transform duration-350 ease-out drop-shadow-[0_24px_42px_rgba(0,0,0,0.16)] dark:drop-shadow-[0_24px_46px_rgba(0,0,0,0.55)]"
             style={{
               transform: hovered ? 'rotateY(-11deg)' : 'rotateY(0deg)',
             }}
           >
-            {/* Bookbinding Spine Crease along left edge */}
-            <div className="pointer-events-none absolute inset-y-0 left-3 w-[1.5px] bg-black/8 dark:bg-white/10" />
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/10 dark:from-black/45 to-transparent rounded-l-[6px]" />
+            <div
+              className="relative w-full h-full rounded-r-[20px] rounded-l-[6px] bg-[#FAF9F5] dark:bg-[#1E1E22] text-[#141414] dark:text-[#F3F3F0] border border-black/12 dark:border-white/10 p-7 sm:p-8 flex flex-col justify-between overflow-hidden"
+              style={{
+                maskImage:
+                  'radial-gradient(circle 19px at 100% 50%, transparent 18.25px, black 19.25px)',
+                WebkitMaskImage:
+                  'radial-gradient(circle 19px at 100% 50%, transparent 18.25px, black 19.25px)',
+              }}
+            >
+              {/* Bookbinding Spine Crease along left edge */}
+              <div className="pointer-events-none absolute inset-y-0 left-3 w-[1.5px] bg-black/8 dark:bg-white/10" />
+              <div className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/10 dark:from-black/45 to-transparent rounded-l-[6px]" />
 
-            {/* Top metadata */}
-            <div className="pl-2 flex items-center justify-between font-mono-tech text-[10px] uppercase text-neutral-500 dark:text-neutral-400">
-              <span>{activeBooklet.category}</span>
-              <span>{activeBooklet.readTime}</span>
-            </div>
-
-            {/* Oversized Issue Number Typography */}
-            <div className="pl-2 my-auto">
-              <div className="text-[92px] sm:text-[108px] font-semibold tracking-[-0.05em] leading-[0.88] text-neutral-900 dark:text-neutral-100">
-                {activeBooklet.number}
+              {/* Top metadata */}
+              <div className="pl-2 flex items-center justify-between font-mono-tech text-[10px] uppercase text-neutral-500 dark:text-neutral-400">
+                <span>{activeBooklet.category}</span>
+                <span>{activeBooklet.readTime}</span>
               </div>
-              <h2 className="mt-4 text-[23px] sm:text-[26px] font-semibold tracking-tight leading-snug text-neutral-900 dark:text-neutral-100">
-                {activeBooklet.title}
-              </h2>
-              <p className="mt-2 text-[13px] leading-relaxed text-neutral-500 dark:text-neutral-400 line-clamp-2">
-                {activeBooklet.subtitle}
-              </p>
+
+              {/* Oversized Issue Number Typography */}
+              <div className="pl-2 pr-3 my-auto">
+                <div className="text-[92px] sm:text-[108px] font-semibold tracking-[-0.05em] leading-[0.88] text-neutral-900 dark:text-neutral-100">
+                  {activeBooklet.number}
+                </div>
+                <h2 className="mt-4 text-[23px] sm:text-[26px] font-semibold tracking-tight leading-snug text-neutral-900 dark:text-neutral-100">
+                  {activeBooklet.title}
+                </h2>
+                <p className="mt-2 text-[13px] leading-relaxed text-neutral-500 dark:text-neutral-400 line-clamp-2">
+                  {activeBooklet.subtitle}
+                </p>
+              </div>
+
+              {/* Bottom Cover Footer */}
+              <div className="pl-2 pt-4 border-t border-neutral-200 dark:border-white/10 flex items-center justify-between">
+                <span className="font-mono-tech text-[10px] uppercase text-neutral-500 dark:text-neutral-400">
+                  {activeBooklet.date}
+                </span>
+                <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase text-neutral-900 dark:text-neutral-100 font-medium">
+                  <BookOpen size={12} />
+                  OPEN SHEET
+                </span>
+              </div>
             </div>
 
-            {/* Bottom Cover Footer */}
-            <div className="pl-2 pt-4 border-t border-neutral-200 dark:border-white/10 flex items-center justify-between">
-              <span className="font-mono-tech text-[10px] uppercase text-neutral-500 dark:text-neutral-400">
-                {activeBooklet.date}
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase text-neutral-900 dark:text-neutral-100 font-medium">
-                <BookOpen size={12} />
-                OPEN SHEET
-              </span>
-            </div>
+            {/* Subtle die-cut paper edge hairline along the right-edge semi-circular thumb notch */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 21 42"
+              className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-[21px] h-[42px] text-black/16 dark:text-white/15"
+              fill="none"
+            >
+              <path
+                d="M 20.5 2 A 19 19 0 0 0 20.5 40"
+                stroke="currentColor"
+                strokeWidth="1"
+              />
+            </svg>
           </div>
         </div>
 
-        <div className="mt-6 flex items-center gap-4 font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[var(--ink-secondary)] text-center">
+        {/* Tiny ○ pagination dot centered below the booklet */}
+        <div
+          className="mt-4 flex items-center justify-center gap-2"
+          aria-label="Booklet pagination"
+        >
+          {BOOKLETS.map((b, idx) => {
+            const active = idx === activeBookletIndex;
+            return (
+              <button
+                key={b.slug}
+                type="button"
+                onClick={() => selectBooklet(idx)}
+                aria-label={`Select issue ${b.number}: ${b.shortLabel}`}
+                aria-current={active ? 'true' : undefined}
+                className="p-0.5 flex items-center justify-center cursor-pointer focus:outline-none"
+              >
+                <span
+                  className={`block rounded-full transition-all duration-200 ${
+                    active
+                      ? 'w-[7px] h-[7px] border border-neutral-900/80 dark:border-neutral-100/85 bg-transparent'
+                      : 'w-[5px] h-[5px] border border-neutral-400/55 dark:border-neutral-500/55 hover:border-neutral-700 dark:hover:border-neutral-300 bg-transparent'
+                  }`}
+                />
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-3 flex items-center gap-4 font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[var(--ink-secondary)] text-center">
           <button
             type="button"
             onClick={() => selectBooklet(activeBookletIndex - 1)}
@@ -459,76 +542,84 @@ export const WritingStage: React.FC<WritingStageProps> = ({
       </div>
 
       {/* ===================================================================
-          SCROLLABLE PAPER ARTICLE SHEET + MARGIN TOC + PINNED RIGHT ×
+          SCROLLABLE PAPER ARTICLE SHEET + MARGIN TOC + DETACHED MARGIN ×
       =================================================================== */}
       <div
-        className={`fixed inset-0 z-[72] transition-all duration-450 ease-out ${
+        ref={scrollSheetRef}
+        onScroll={handleSheetScroll}
+        onWheel={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) closeArticle();
+        }}
+        className={`fixed inset-0 z-[72] overflow-y-auto overflow-x-hidden bg-[#D5D4CE]/94 dark:bg-[#0B0B0E]/94 backdrop-blur-[2px] transition-all duration-450 ease-out ${
           isOpen
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-12 pointer-events-none'
         }`}
-        style={{ backgroundColor: 'var(--backdrop-dim)' }}
       >
-        <div
-          ref={scrollSheetRef}
-          onScroll={handleSheetScroll}
-          onWheel={(e) => e.stopPropagation()}
-          className="relative w-full h-full overflow-y-auto overflow-x-hidden bg-[#FAF9F5] dark:bg-[#18181B] text-[#151515] dark:text-[#F3F3F0] select-text"
+        {/* Detached Square × Close Button floating in the grey margin outside the white article sheet & below GlobalChrome utility bar */}
+        <button
+          type="button"
+          onClick={closeArticle}
+          aria-label="Close reading sheet"
+          className="fixed top-20 right-3.5 sm:top-24 sm:right-6 lg:right-8 z-[80] w-9 h-9 rounded-sm bg-[#F1EFE8] dark:bg-[#1E1E22] hover:bg-neutral-900 dark:hover:bg-[#F3F3F0] text-neutral-900 dark:text-neutral-100 hover:text-white dark:hover:text-[#141414] border border-black/14 dark:border-white/12 shadow-[0_6px_18px_rgba(0,0,0,0.10)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex items-center justify-center transition-colors cursor-pointer"
         >
-          {/* Subtle Paper Grain Overlay inside Reading Sheet */}
-          <div className="paper-grain fixed inset-0 pointer-events-none z-0 opacity-75" />
+          <X size={16} />
+        </button>
 
-          {/* Pinned Right × Close Button */}
-          <button
-            type="button"
-            onClick={closeArticle}
-            aria-label="Close reading sheet"
-            className="fixed top-6 right-6 sm:right-10 z-[80] w-10 h-10 rounded-sm bg-[#F1EFE8] dark:bg-[#1E1E22] hover:bg-neutral-900 dark:hover:bg-[#F3F3F0] text-neutral-900 dark:text-neutral-100 hover:text-white dark:hover:text-[#141414] border border-black/12 dark:border-white/10 shadow-sm flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <X size={17} />
-          </button>
+        {/* Outer Grey Margin Framing */}
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeArticle();
+          }}
+          className="min-h-full w-full pt-[128px] pb-10 px-3 sm:pt-24 sm:pb-12 sm:pl-8 sm:pr-20 lg:px-20 flex justify-center items-start"
+        >
+          {/* Bounded White Article Sheet sitting inside the grey margin */}
+          <div className="relative w-full max-w-[1040px] rounded-sm bg-[#FAF9F5] dark:bg-[#18181B] text-[#151515] dark:text-[#F3F3F0] border border-black/10 dark:border-white/10 shadow-[0_24px_75px_rgba(0,0,0,0.16)] dark:shadow-[0_28px_90px_rgba(0,0,0,0.72)] select-text overflow-x-clip">
+            {/* Subtle Paper Grain Overlay inside Reading Sheet */}
+            <div className="paper-grain absolute inset-0 pointer-events-none z-0 opacity-75 rounded-sm" />
 
-          <div className="relative z-10 max-w-[1160px] mx-auto px-6 sm:px-12 pt-28 pb-32 grid grid-cols-1 lg:grid-cols-12 gap-10">
-            {/* Sticky Left Margin TABLE OF CONTENT (No card box, rendered directly on paper) */}
-            <aside className="lg:col-span-4">
-              <div className="lg:sticky lg:top-28 max-w-[260px] bg-transparent">
-                <div className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-neutral-400 dark:text-neutral-500 mb-4">
-                  TABLE OF CONTENT · {activeBooklet.number}
-                </div>
-                <nav className="space-y-1.5">
-                  {activeBooklet.sections.map((sec) => {
-                    const active = activeSectionId === sec.id;
-                    return (
-                      <button
-                        key={sec.id}
-                        type="button"
-                        onClick={() => scrollToSection(sec.id)}
-                        className={`group w-full flex items-center gap-3 py-1.5 text-left font-mono-tech text-[11px] uppercase tracking-[0.08em] transition-colors duration-200 cursor-pointer ${
-                          active
-                            ? 'text-neutral-950 dark:text-[#F3F3F0] font-medium'
-                            : 'text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300'
-                        }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full shrink-0 transition-all duration-200 ${
+            <div className="relative z-10 px-6 sm:px-12 pt-12 sm:pt-16 pb-24 grid grid-cols-1 lg:grid-cols-12 gap-10">
+              {/* Sticky Left Margin TABLE OF CONTENT (Ultra-lightweight: 10px mono, faint hairline border, tiny active dot) */}
+              <aside className="lg:col-span-4">
+                <div className="lg:sticky lg:top-24 max-w-[240px] bg-transparent">
+                  <div className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-neutral-400 dark:text-neutral-500 mb-3 pb-2 border-b border-black/[0.08] dark:border-white/[0.08]">
+                    TABLE OF CONTENT · {activeBooklet.number}
+                  </div>
+                  <nav className="space-y-1 border-l border-black/[0.08] dark:border-white/[0.08] pl-3">
+                    {activeBooklet.sections.map((sec) => {
+                      const active = activeSectionId === sec.id;
+                      return (
+                        <button
+                          key={sec.id}
+                          type="button"
+                          onClick={() => scrollToSection(sec.id)}
+                          className={`group w-full flex items-center gap-2.5 py-1 bg-transparent text-left font-mono-tech text-[10px] uppercase tracking-[0.12em] transition-colors duration-200 cursor-pointer ${
                             active
-                              ? 'bg-neutral-950 dark:bg-[#F3F3F0] scale-110 opacity-100'
-                              : 'bg-neutral-400/40 dark:bg-neutral-500/40 scale-75 opacity-40 group-hover:opacity-80'
+                              ? 'text-neutral-950 dark:text-[#F3F3F0] font-medium'
+                              : 'text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300'
                           }`}
-                        />
-                        <span className="opacity-60">{sec.number}</span>
-                        <span className="truncate">{sec.heading}</span>
-                      </button>
-                    );
-                  })}
-                </nav>
+                        >
+                          <span
+                            className={`w-[5px] h-[5px] rounded-full shrink-0 transition-all duration-200 ${
+                              active
+                                ? 'bg-neutral-950 dark:bg-[#F3F3F0] scale-100 opacity-100'
+                                : 'bg-neutral-400/40 dark:bg-neutral-500/40 scale-75 opacity-35 group-hover:opacity-75'
+                            }`}
+                          />
+                          <span className="opacity-55">{sec.number}</span>
+                          <span className="truncate">{sec.heading}</span>
+                        </button>
+                      );
+                    })}
+                  </nav>
 
-                <div className="mt-6 pt-4 border-t border-black/8 dark:border-white/10 flex items-center justify-between font-mono-tech text-[9.5px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-                  <span>{activeBooklet.author}</span>
-                  <span>{activeBooklet.readTime}</span>
+                  <div className="mt-5 pt-3 border-t border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between font-mono-tech text-[9.5px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                    <span>{activeBooklet.author}</span>
+                    <span>{activeBooklet.readTime}</span>
+                  </div>
                 </div>
-              </div>
-            </aside>
+              </aside>
 
             {/* Editorial Single-Column Measure (~660px) */}
             <article className="lg:col-span-8 max-w-[660px]">
@@ -626,6 +717,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
                 </div>
               </div>
             </article>
+            </div>
           </div>
         </div>
       </div>

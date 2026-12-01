@@ -9,6 +9,7 @@ interface Particle {
   alpha: number;
   life: number;
   maxLife: number;
+  jitter: number;
 }
 
 interface AmbientCanvasProps {
@@ -67,54 +68,20 @@ export const AmbientInkCanvas: React.FC<AmbientCanvasProps> = ({
     handleResize();
     window.addEventListener('resize', handleResize);
 
-    const onPointerMove = (e: PointerEvent) => {
-      const prev = lastPosRef.current;
-      const dx = prev ? e.clientX - prev.x : 0;
-      const dy = prev ? e.clientY - prev.y : 0;
-      const dist = Math.hypot(dx, dy);
-      lastPosRef.current = { x: e.clientX, y: e.clientY };
-
-      if (dist < 2) return;
-
-      // Subtle boost if pointer sweeps near an interactive H1 title without visual clutter
-      const targetEl = e.target as HTMLElement | null;
-      const nearTitle = Boolean(targetEl?.closest('h1'));
-
-      const count = Math.min(nearTitle ? 3 : 2, Math.max(1, Math.floor(dist / 16)));
-      for (let i = 0; i < count; i++) {
-        if (particlesRef.current.length > 85) {
-          particlesRef.current.shift();
-        }
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 0.1 + Math.random() * 0.48;
-        const spread = nearTitle ? 18 : 11;
-        particlesRef.current.push({
-          x: e.clientX + (Math.random() - 0.5) * spread,
-          y: e.clientY + (Math.random() - 0.5) * spread,
-          vx: Math.cos(angle) * speed + dx * 0.02,
-          vy: Math.sin(angle) * speed + dy * 0.02 - 0.08,
-          size: 0.45 + Math.random() * 0.9,
-          alpha: (nearTitle ? 0.18 : 0.12) + Math.random() * 0.14,
-          life: 0,
-          maxLife: 28 + Math.random() * 24,
-        });
-      }
-    };
-
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-
     let raf = 0;
+    let isRunning = false;
+
     const render = () => {
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       const list = particlesRef.current;
-      const rgb = isDark ? '228, 228, 224' : '24, 24, 22';
+      const rgb = isDark ? '234, 234, 230' : '22, 22, 20';
 
       for (let i = list.length - 1; i >= 0; i--) {
         const p = list[i];
         p.life += 1;
-        // Gentle organic micro-drift + soft viscous damping
-        p.vx = (p.vx + (Math.random() - 0.5) * 0.02) * 0.91;
-        p.vy = (p.vy + (Math.random() - 0.5) * 0.02) * 0.91;
+        // Organic stipple micro-drift + soft viscous damping
+        p.vx = (p.vx + (Math.random() - 0.5) * p.jitter) * 0.925;
+        p.vy = (p.vy + (Math.random() - 0.5) * p.jitter) * 0.925;
         p.x += p.vx;
         p.y += p.vy;
 
@@ -124,22 +91,109 @@ export const AmbientInkCanvas: React.FC<AmbientCanvasProps> = ({
           continue;
         }
 
-        const fadeIn = Math.min(1, progress * 5);
-        const fadeOut = 1 - progress;
+        const fadeIn = Math.min(1, progress * 5.5);
+        const fadeOut = Math.pow(1 - progress, 1.35);
         const opacity = fadeIn * fadeOut * p.alpha;
-        const radius = Math.max(0.25, p.size * (1 - progress * 0.4));
+        const radius = Math.max(0.35, p.size * (1 - progress * 0.28));
 
         ctx.fillStyle = `rgba(${rgb}, ${opacity.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
         ctx.fill();
       }
-      raf = requestAnimationFrame(render);
+
+      if (list.length > 0) {
+        raf = requestAnimationFrame(render);
+      } else {
+        isRunning = false;
+        raf = 0;
+      }
     };
 
-    raf = requestAnimationFrame(render);
+    const ensureRunning = () => {
+      if (!isRunning) {
+        isRunning = true;
+        raf = requestAnimationFrame(render);
+      }
+    };
+
+    const isNearCenterStage = (clientX: number, clientY: number, targetEl: Element | null): boolean => {
+      if (targetEl?.closest('[data-center-stage="true"], h1')) return true;
+      const stageEl = document.querySelector('[data-center-stage="true"]');
+      if (stageEl) {
+        const rect = stageEl.getBoundingClientRect();
+        const pad = 104;
+        return (
+          clientX >= rect.left - pad &&
+          clientX <= rect.right + pad &&
+          clientY >= rect.top - pad &&
+          clientY <= rect.bottom + pad
+        );
+      }
+      return false;
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const prev = lastPosRef.current;
+      const dx = prev ? e.clientX - prev.x : 0;
+      const dy = prev ? e.clientY - prev.y : 0;
+      const dist = Math.hypot(dx, dy);
+      lastPosRef.current = { x: e.clientX, y: e.clientY };
+
+      if (dist < 1.5) return;
+
+      const targetEl = e.target instanceof Element ? e.target : null;
+      const nearTitle = Boolean(targetEl?.closest('h1'));
+      const nearCenter = nearTitle || isNearCenterStage(e.clientX, e.clientY, targetEl);
+
+      // Dense stippled ink-dust cloud near center stage; light trail elsewhere
+      const count = nearCenter
+        ? Math.min(14, Math.max(4, Math.round(dist * 0.45)))
+        : Math.min(2, Math.max(1, Math.floor(dist / 18)));
+      const maxPool = nearCenter ? 240 : 120;
+
+      for (let i = 0; i < count; i++) {
+        if (particlesRef.current.length >= maxPool) {
+          particlesRef.current.shift();
+        }
+        const angle = Math.random() * Math.PI * 2;
+        const speed = nearCenter
+          ? 0.14 + Math.random() * 0.82
+          : 0.08 + Math.random() * 0.42;
+        // Center-weighted organic stipple distribution
+        const spread = nearTitle ? 28 : nearCenter ? 22 : 10;
+        const rx = ((Math.random() + Math.random()) * 0.5 - 0.5) * spread * 2;
+        const ry = ((Math.random() + Math.random()) * 0.5 - 0.5) * spread * 2;
+
+        // 1px–2px diameter micro-dots (radius 0.45px–1.0px)
+        const radius = nearCenter
+          ? 0.45 + Math.random() * 0.55
+          : 0.42 + Math.random() * 0.45;
+
+        const baseAlpha = nearCenter
+          ? (isDark ? 0.24 : 0.20) + Math.random() * 0.22
+          : (isDark ? 0.11 : 0.10) + Math.random() * 0.11;
+
+        particlesRef.current.push({
+          x: e.clientX + rx,
+          y: e.clientY + ry,
+          vx: Math.cos(angle) * speed + dx * (nearCenter ? 0.032 : 0.018),
+          vy: Math.sin(angle) * speed + dy * (nearCenter ? 0.032 : 0.018) - 0.05,
+          size: radius,
+          alpha: baseAlpha,
+          life: 0,
+          maxLife: nearCenter ? 30 + Math.random() * 28 : 24 + Math.random() * 20,
+          jitter: nearCenter ? 0.048 : 0.022,
+        });
+      }
+
+      ensureRunning();
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', onPointerMove);
     };
@@ -211,6 +265,15 @@ export const ScrambleText: React.FC<ScrambleTextProps> = ({ text, className = ''
   );
 };
 
+interface GlyphSpring {
+  x: number;
+  y: number;
+  r: number;
+  vx: number;
+  vy: number;
+  vr: number;
+}
+
 interface ReactiveTitleProps {
   text: string;
   className?: string;
@@ -218,8 +281,17 @@ interface ReactiveTitleProps {
 
 export const ReactiveTitle: React.FC<ReactiveTitleProps> = ({ text, className = '' }) => {
   const reducedMotion = usePrefersReducedMotion();
-  const [offsets, setOffsets] = useState<Array<{ x: number; y: number; r: number }>>([]);
-  const timeoutsRef = useRef<number[]>([]);
+  const containerRef = useRef<HTMLHeadingElement | null>(null);
+  const glyphRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const springsRef = useRef<GlyphSpring[]>([]);
+  const pointerRef = useRef<{
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    inside: boolean;
+  }>({ x: 0, y: 0, vx: 0, vy: 0, inside: false });
+  const rafRef = useRef<number>(0);
 
   const words = useMemo(() => text.split(/\s+/).filter(Boolean), [text]);
   const totalChars = useMemo(
@@ -228,43 +300,182 @@ export const ReactiveTitle: React.FC<ReactiveTitleProps> = ({ text, className = 
   );
 
   useEffect(() => {
-    timeoutsRef.current.forEach((id) => window.clearTimeout(id));
-    timeoutsRef.current = [];
-    setOffsets(Array.from({ length: totalChars }, () => ({ x: 0, y: 0, r: 0 })));
-    return () => {
-      timeoutsRef.current.forEach((id) => window.clearTimeout(id));
-      timeoutsRef.current = [];
-    };
+    glyphRefs.current = glyphRefs.current.slice(0, totalChars);
+    springsRef.current = Array.from({ length: totalChars }, () => ({
+      x: 0,
+      y: 0,
+      r: 0,
+      vx: 0,
+      vy: 0,
+      vr: 0,
+    }));
+    glyphRefs.current.forEach((el) => {
+      if (el) el.style.transform = '';
+    });
   }, [totalChars, text]);
 
-  const perturbChar = (idx: number) => {
+  useEffect(() => {
     if (reducedMotion) return;
-    setOffsets((prev) => {
-      const copy = [...prev];
-      if (!copy[idx]) return prev;
-      copy[idx] = {
-        x: (Math.random() - 0.5) * 9,
-        y: (Math.random() - 0.5) * 10 - 2,
-        r: (Math.random() - 0.5) * 9,
+
+    const INFLUENCE_RADIUS = 92;
+    const PROXIMITY_PAD = 110;
+    const STIFFNESS = 0.135;
+    const DAMPING = 0.76;
+
+    const applyTransformsAndStep = () => {
+      const springs = springsRef.current;
+      const glyphs = glyphRefs.current;
+      const ptr = pointerRef.current;
+      let anyActive = false;
+
+      for (let i = 0; i < springs.length; i++) {
+        const s = springs[i];
+        const el = glyphs[i];
+        if (!s || !el) continue;
+
+        let targetX = 0;
+        let targetY = 0;
+        let targetR = 0;
+
+        if (ptr.inside) {
+          const rect = el.getBoundingClientRect();
+          const gx = rect.left + rect.width * 0.5 - s.x;
+          const gy = rect.top + rect.height * 0.5 - s.y;
+          const dx = gx - ptr.x;
+          const dy = gy - ptr.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < INFLUENCE_RADIUS) {
+            const falloff = Math.pow(1 - dist / INFLUENCE_RADIUS, 1.55);
+            const nx = dist > 0.5 ? dx / dist : 0;
+            const ny = dist > 0.5 ? dy / dist : -1;
+            targetX = nx * falloff * 7.5;
+            targetY = ny * falloff * 7.5;
+            targetR = nx * falloff * 6.5;
+          }
+        }
+
+        s.vx = (s.vx + (targetX - s.x) * STIFFNESS) * DAMPING;
+        s.vy = (s.vy + (targetY - s.y) * STIFFNESS) * DAMPING;
+        s.vr = (s.vr + (targetR - s.r) * STIFFNESS) * DAMPING;
+
+        s.x = Math.max(-13, Math.min(13, s.x + s.vx));
+        s.y = Math.max(-13, Math.min(13, s.y + s.vy));
+        s.r = Math.max(-10, Math.min(10, s.r + s.vr));
+
+        const moving =
+          Math.abs(s.x) > 0.03 ||
+          Math.abs(s.y) > 0.03 ||
+          Math.abs(s.r) > 0.03 ||
+          Math.abs(s.vx) > 0.02 ||
+          Math.abs(s.vy) > 0.02 ||
+          Math.abs(s.vr) > 0.02;
+
+        if (moving) {
+          anyActive = true;
+          el.style.transform = `translate3d(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px, 0) rotate(${s.r.toFixed(2)}deg)`;
+        } else if (el.style.transform) {
+          s.x = 0;
+          s.y = 0;
+          s.r = 0;
+          s.vx = 0;
+          s.vy = 0;
+          s.vr = 0;
+          el.style.transform = '';
+        }
+      }
+
+      if (anyActive || ptr.inside) {
+        rafRef.current = requestAnimationFrame(applyTransformsAndStep);
+      } else {
+        rafRef.current = 0;
+      }
+    };
+
+    const ensureLoop = () => {
+      if (!rafRef.current) {
+        rafRef.current = requestAnimationFrame(applyTransformsAndStep);
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const container = containerRef.current;
+      if (!container) return;
+
+      const cRect = container.getBoundingClientRect();
+      const inside =
+        e.clientX >= cRect.left - PROXIMITY_PAD &&
+        e.clientX <= cRect.right + PROXIMITY_PAD &&
+        e.clientY >= cRect.top - PROXIMITY_PAD &&
+        e.clientY <= cRect.bottom + PROXIMITY_PAD;
+
+      const prevX = pointerRef.current.x;
+      const prevY = pointerRef.current.y;
+      const pvx = pointerRef.current.inside ? e.clientX - prevX : 0;
+      const pvy = pointerRef.current.inside ? e.clientY - prevY : 0;
+
+      pointerRef.current = {
+        x: e.clientX,
+        y: e.clientY,
+        vx: pvx,
+        vy: pvy,
+        inside,
       };
-      return copy;
-    });
-    const timer = window.setTimeout(() => {
-      setOffsets((prev) => {
-        const copy = [...prev];
-        if (!copy[idx]) return prev;
-        copy[idx] = { x: 0, y: 0, r: 0 };
-        return copy;
-      });
-    }, 340);
-    timeoutsRef.current.push(timer);
-  };
+
+      if (!inside) return;
+
+      const speed = Math.min(28, Math.hypot(pvx, pvy));
+      const springs = springsRef.current;
+      const glyphs = glyphRefs.current;
+
+      for (let i = 0; i < springs.length; i++) {
+        const s = springs[i];
+        const el = glyphs[i];
+        if (!s || !el) continue;
+
+        const rect = el.getBoundingClientRect();
+        const gx = rect.left + rect.width * 0.5 - s.x;
+        const gy = rect.top + rect.height * 0.5 - s.y;
+        const dx = gx - e.clientX;
+        const dy = gy - e.clientY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < INFLUENCE_RADIUS) {
+          const falloff = Math.pow(1 - dist / INFLUENCE_RADIUS, 1.5);
+          const nx = dist > 0.5 ? dx / dist : 0;
+          const ny = dist > 0.5 ? dy / dist : -1;
+          const impulse = falloff * (0.65 + speed * 0.085);
+
+          s.vx += nx * impulse + pvx * falloff * 0.04;
+          s.vy += ny * impulse + pvy * falloff * 0.04;
+          s.vr += (nx * 1.15 - pvx * 0.03) * falloff;
+        }
+      }
+
+      ensureLoop();
+    };
+
+    const onPointerLeaveWindow = () => {
+      pointerRef.current.inside = false;
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('pointerleave', onPointerLeaveWindow);
+
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+      window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerleave', onPointerLeaveWindow);
+    };
+  }, [reducedMotion, totalChars, text]);
 
   let runningIndex = 0;
 
   return (
     <h1
-      className={`inline-flex flex-wrap justify-center items-baseline gap-x-[0.28em] gap-y-0.5 select-none ${className}`}
+      ref={containerRef}
+      className={`relative inline-flex flex-wrap justify-center items-baseline gap-x-[0.28em] gap-y-0.5 select-none ${className}`}
     >
       {words.map((word, wIdx) => (
         <span
@@ -274,17 +485,13 @@ export const ReactiveTitle: React.FC<ReactiveTitleProps> = ({ text, className = 
           {word.split('').map((char, cIdx) => {
             const globalIdx = runningIndex;
             runningIndex += 1;
-            const o = offsets[globalIdx] || { x: 0, y: 0, r: 0 };
             return (
               <span
                 key={`${text}-${wIdx}-${cIdx}`}
-                onMouseEnter={() => perturbChar(globalIdx)}
-                className="inline-block transition-transform duration-300 ease-out will-change-transform"
-                style={{
-                  transform: reducedMotion
-                    ? undefined
-                    : `translate3d(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px, 0) rotate(${o.r.toFixed(1)}deg)`,
+                ref={(el) => {
+                  glyphRefs.current[globalIdx] = el;
                 }}
+                className="inline-block will-change-transform"
               >
                 {char}
               </span>

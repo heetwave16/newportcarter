@@ -1,5 +1,13 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, LayoutGrid, List, Disc } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  LayoutGrid,
+  List,
+  Disc,
+  RotateCcw,
+} from 'lucide-react';
 import { LAB_EXPERIMENTS } from '../data/siteData';
 import { LabExperiment } from '../types';
 import { soundFX } from '../utils/sound';
@@ -94,91 +102,244 @@ function wrapDiff(diff: number, total: number): number {
   return d;
 }
 
-const DarkPreviewArtwork: React.FC<{ exp: LabExperiment }> = ({ exp }) => {
+const DarkPreviewArtwork: React.FC<{
+  exp: LabExperiment;
+  className?: string;
+}> = ({ exp, className = 'w-full h-40 sm:h-44 rounded-2xl' }) => {
   return (
-    <div className="relative w-full h-40 sm:h-44 rounded-2xl bg-[#111113] border border-white/10 overflow-hidden flex items-center justify-center">
+    <div
+      className={`relative bg-[#111113] [:is(.dark,.dark-theme)_&]:bg-[#141417] overflow-hidden flex items-center justify-center ${className}`}
+      style={{
+        backgroundImage: 'radial-gradient(rgba(255,255,255,0.085) 1px, transparent 1px)',
+        backgroundSize: '14px 14px',
+      }}
+    >
+      <style>{`
+        @keyframes labFloat {
+          0%, 100% { transform: translateY(0px) rotate(-2deg); }
+          50% { transform: translateY(-6px) rotate(2deg); }
+        }
+        @keyframes labCursorA {
+          0%, 100% { transform: translate(-34px, -16px); }
+          50% { transform: translate(18px, -28px); }
+        }
+        @keyframes labCursorB {
+          0%, 100% { transform: translate(32px, 20px); }
+          50% { transform: translate(-18px, 12px); }
+        }
+        @keyframes labSpring {
+          0%, 100% { transform: scaleY(0.45); }
+          50% { transform: scaleY(1); }
+        }
+        @keyframes labBeat {
+          0%, 100% { transform: scale(0.92); }
+          18% { transform: scale(1.1); }
+          34% { transform: scale(0.96); }
+          50% { transform: scale(1.06); }
+        }
+        @keyframes labFold {
+          0%, 100% { transform: perspective(300px) rotateY(-22deg); }
+          50% { transform: perspective(300px) rotateY(22deg); }
+        }
+      `}</style>
+
       {exp.code === '01' && (
-        <div className="grid grid-cols-9 gap-2.5 opacity-90">
+        <div className="grid grid-cols-9 gap-2.5 opacity-95">
           {Array.from({ length: 45 }).map((_, i) => {
             const c = i % 9;
             const r = Math.floor(i / 9);
             const dist = Math.hypot(c - 4, r - 2);
-            const big = Math.max(0.4, 1.8 - dist * 0.35);
+            const big = Math.max(0.42, 1.75 - dist * 0.34);
             return (
               <span
                 key={i}
-                className="w-2 h-2 rounded-full bg-white transition-transform"
+                className="w-2 h-2 rounded-full bg-white animate-pulse"
                 style={{
                   transform: `scale(${big.toFixed(2)})`,
-                  opacity: Math.max(0.2, 1 - dist * 0.18),
+                  opacity: Math.max(0.18, 1 - dist * 0.17),
+                  animationDelay: `${Math.round(dist * 140)}ms`,
+                  animationDuration: '2.2s',
                 }}
               />
             );
           })}
         </div>
       )}
+
       {exp.code === '02' && (
-        <div className="w-28 h-28 rounded-full border border-dashed border-white/30 flex items-center justify-center animate-[spin_14s_linear_infinite]">
-          <div className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center font-bold">
-            −
+        <div className="relative w-32 h-32 flex items-center justify-center">
+          <div className="absolute inset-0 rounded-full border border-dashed border-white/30 animate-[spin_14s_linear_infinite]" />
+          <div className="w-20 h-20 rounded-full border border-white/15 flex items-center justify-center animate-[spin_9s_linear_infinite_reverse]">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 -translate-y-10" />
           </div>
-        </div>
-      )}
-      {exp.code === '03' && (
-        <div className="relative w-full h-full flex items-center justify-center">
-          <div className="px-3 py-1 rounded-full bg-emerald-500 text-black font-mono-tech text-[10px] -translate-x-8 -translate-y-4">
-            Maya · 60fps
+          <div className="absolute w-9 h-9 rounded-full bg-white text-[#111113] flex items-center justify-center shadow-md">
+            <span className="w-2.5 h-0.5 rounded-full bg-[#111113]" />
           </div>
-          <div className="px-3 py-1 rounded-full bg-blue-500 text-white font-mono-tech text-[10px] translate-x-8 translate-y-5">
-            Kenji · live
-          </div>
-        </div>
-      )}
-      {exp.code === '04' && (
-        <div className="w-20 h-28 rounded-xl bg-neutral-200 border-2 border-white/30 p-2 flex flex-col justify-between">
-          <div className="h-12 rounded bg-[#9BBC0F] flex items-center justify-center text-[#0F380F] font-mono-tech text-[9px] font-bold">
-            PLAY
-          </div>
-          <div className="flex justify-between items-center px-1">
-            <span className="w-4 h-4 rounded-xs bg-neutral-800" />
-            <span className="w-3.5 h-3.5 rounded-full bg-[#E85D3F]" />
-          </div>
-        </div>
-      )}
-      {exp.code === '05' && (
-        <div className="text-[46px] text-rose-500 animate-pulse select-none">♥</div>
-      )}
-      {exp.code === '06' && (
-        <div className="w-24 h-24 rounded-full border-2 border-indigo-400/70 flex items-center justify-center">
-          <div className="w-14 h-14 rotate-45 border-2 border-amber-300/80" />
-        </div>
-      )}
-      {exp.code === '07' && (
-        <div className="flex items-center gap-4">
-          <div className="space-y-1.5 text-left font-mono-tech text-[9px] text-neutral-400">
-            <div>01 MUSIC</div>
-            <div>02 TRACK</div>
-            <div>03 CLOCK</div>
-          </div>
-          <div className="w-9 h-24 rounded-full bg-white/12 border border-white/20 p-1.5 flex flex-col justify-between items-center">
-            <span className="text-[8px] font-mono-tech text-white">48%</span>
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
-          </div>
-        </div>
-      )}
-      {Number(exp.code) >= 8 && (
-        <div className="font-mono-tech text-[26px] font-semibold tracking-widest text-white/85">
-          EXP/{exp.code}
         </div>
       )}
 
-      <span className="absolute top-3 left-3.5 font-mono-tech text-[10px] text-neutral-400">
-        {exp.code} / 11
-      </span>
-      {exp.isNew && (
-        <span className="absolute top-3 right-3.5 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono-tech text-[9px]">
-          NEW
-        </span>
+      {exp.code === '03' && (
+        <div className="relative w-full h-full flex items-center justify-center">
+          <div
+            className="absolute flex items-center gap-1.5"
+            style={{ animation: 'labCursorA 3.8s ease-in-out infinite' }}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M2 1.5L13.5 7.5L8 9L5.5 14L2 1.5Z"
+                fill="#10B981"
+                stroke="#052E16"
+                strokeWidth="1"
+              />
+            </svg>
+            <span className="w-8 h-2.5 rounded-full bg-emerald-500/80" />
+          </div>
+          <div
+            className="absolute flex items-center gap-1.5"
+            style={{ animation: 'labCursorB 4.2s ease-in-out infinite' }}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M2 1.5L13.5 7.5L8 9L5.5 14L2 1.5Z"
+                fill="#3B82F6"
+                stroke="#172554"
+                strokeWidth="1"
+              />
+            </svg>
+            <span className="w-10 h-2.5 rounded-full bg-blue-500/80" />
+          </div>
+        </div>
+      )}
+
+      {exp.code === '04' && (
+        <div
+          className="relative flex flex-col items-center"
+          style={{ animation: 'labFloat 3.6s ease-in-out infinite' }}
+        >
+          {/* Protruding top cartridge */}
+          <div className="w-12 h-3.5 -mb-1 rounded-t-[4px] bg-[#2D2D34] border border-white/20 flex flex-col justify-center gap-[2px] px-1.5">
+            <span className="h-[1px] w-full bg-white/25" />
+            <span className="h-[1px] w-full bg-white/20" />
+          </div>
+          {/* Handheld body */}
+          <div className="w-22 h-30 rounded-xl bg-[#E8E6DF] border border-white/40 p-2 flex flex-col justify-between shadow-lg">
+            <div className="h-12 rounded-[5px] bg-[#18181B] p-1 flex items-center justify-center">
+              <div className="w-full h-full rounded-[3px] bg-[#9BBC0F] flex items-center justify-center">
+                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#0F380F] animate-pulse" />
+              </div>
+            </div>
+            <div className="flex justify-between items-center px-1 pb-0.5">
+              <div className="relative w-5 h-5 flex items-center justify-center">
+                <span className="absolute w-4.5 h-1.5 rounded-[1px] bg-neutral-800" />
+                <span className="absolute w-1.5 h-4.5 rounded-[1px] bg-neutral-800" />
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#E85D3F] translate-y-0.5" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#E85D3F] -translate-y-0.5" />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {exp.code === '05' && (
+        <div
+          className="flex items-center justify-center"
+          style={{ animation: 'labBeat 1.5s ease-in-out infinite' }}
+        >
+          <svg width="74" height="68" viewBox="0 0 74 68" fill="none">
+            <path
+              d="M37 61C37 61 9 43.2 9 23.5C9 14.4 16.2 7.5 24.8 7.5C30.1 7.5 34.7 10.2 37 14.3C39.3 10.2 43.9 7.5 49.2 7.5C57.8 7.5 65 14.4 65 23.5C65 43.2 37 61 37 61Z"
+              stroke="#FB7185"
+              strokeWidth="2.2"
+              strokeDasharray="3 4"
+              fill="rgba(251,113,133,0.14)"
+            />
+          </svg>
+        </div>
+      )}
+
+      {exp.code === '06' && (
+        <div className="relative w-28 h-28 flex items-center justify-center">
+          <div className="w-24 h-24 rounded-full border-2 border-indigo-400/70 animate-[spin_10s_linear_infinite] flex items-center justify-center">
+            <span className="w-2 h-2 rounded-full bg-indigo-300 -translate-y-12" />
+          </div>
+          <div className="absolute w-14 h-14 rotate-45 border-2 border-amber-300/80 animate-[spin_7s_linear_infinite_reverse]" />
+        </div>
+      )}
+
+      {exp.code === '07' && (
+        <div className="w-[30px] h-[112px] rounded-full bg-[#09090B] border border-white/20 py-3 px-1.5 flex flex-col items-center justify-between shadow-lg">
+          <span className="w-4 h-4 rounded-full bg-gradient-to-tr from-emerald-400 to-teal-200 animate-[spin_5s_linear_infinite]" />
+          <div className="w-[2.5px] flex-1 my-2 rounded-full bg-white/15 overflow-hidden flex flex-col justify-start">
+            <span className="w-full h-1/2 rounded-full bg-white animate-pulse" />
+          </div>
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+        </div>
+      )}
+
+      {exp.code === '08' && (
+        <div className="grid grid-cols-7 gap-2">
+          {Array.from({ length: 28 }).map((_, i) => {
+            const col = i % 7;
+            const row = Math.floor(i / 7);
+            return (
+              <span
+                key={i}
+                className="w-2.5 h-4 rounded-[2px] bg-white/80"
+                style={{
+                  animation: 'labSpring 1.6s ease-in-out infinite',
+                  animationDelay: `${(col + row) * 90}ms`,
+                }}
+              />
+            );
+          })}
+        </div>
+      )}
+
+      {exp.code === '09' && (
+        <div className="flex items-center gap-2 h-24">
+          {Array.from({ length: 11 }).map((_, i) => (
+            <span
+              key={i}
+              className="w-2 h-20 rounded-full bg-white/85 origin-center"
+              style={{
+                animation: 'labSpring 1.4s ease-in-out infinite',
+                animationDelay: `${i * 85}ms`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {exp.code === '10' && (
+        <div className="flex items-center">
+          {[0, 1, 2, 3].map((idx) => (
+            <div
+              key={idx}
+              className="w-7 h-20 border border-white/15"
+              style={{
+                backgroundColor: idx % 2 === 0 ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.08)',
+                animation: 'labFold 3.2s ease-in-out infinite',
+                animationDelay: `${idx * 140}ms`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {exp.code === '11' && (
+        <div className="flex items-center gap-5">
+          {[0, 1].map((spool) => (
+            <div
+              key={spool}
+              className="w-16 h-16 rounded-full border-2 border-white/35 bg-white/5 flex items-center justify-center animate-[spin_6s_linear_infinite]"
+              style={{ animationDirection: spool === 1 ? 'reverse' : 'normal' }}
+            >
+              <div className="w-5 h-5 rounded-full border border-dashed border-amber-300" />
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );
@@ -195,12 +356,19 @@ const ExperimentChunkFallback: React.FC<{ title: string }> = ({ title }) => (
   </div>
 );
 
+interface VeilState {
+  exp: LabExperiment;
+  visible: boolean;
+  progress: number;
+}
+
 export const LabStage: React.FC<LabStageProps> = ({ initialCode, onCodeChange }) => {
   const total = LAB_EXPERIMENTS.length;
   const initialMatched = resolveExperiment(initialCode);
   const [viewMode, setViewMode] = useState<LabIndexMode>('WHEEL');
   const [activeExp, setActiveExp] = useState<LabExperiment | null>(initialMatched);
-  const [loadingVeil, setLoadingVeil] = useState<string | null>(null);
+  const [veilState, setVeilState] = useState<VeilState | null>(null);
+  const [resetNonce, setResetNonce] = useState(0);
 
   const activeExpRef = useRef<LabExperiment | null>(activeExp);
   activeExpRef.current = activeExp;
@@ -234,7 +402,8 @@ export const LabStage: React.FC<LabStageProps> = ({ initialCode, onCodeChange })
 
     pendingOpenCodeRef.current = null;
     clearVeilTimers();
-    setLoadingVeil(null);
+    setVeilState(null);
+    setResetNonce(0);
     setActiveExp(matched);
     if (matched) {
       const idx = LAB_EXPERIMENTS.findIndex((e) => e.id === matched.id);
@@ -286,24 +455,46 @@ export const LabStage: React.FC<LabStageProps> = ({ initialCode, onCodeChange })
 
   const openWithVeil = (exp: LabExperiment) => {
     clearVeilTimers();
+    const isAlreadyInStage = Boolean(activeExpRef.current);
     pendingOpenCodeRef.current = exp.code;
     soundFX.tick(580);
-    setLoadingVeil(exp.title);
+    setVeilState({ exp, visible: true, progress: 12 });
     onCodeChange?.(exp.code);
-    const t1 = window.setTimeout(() => {
+
+    if (!isAlreadyInStage) {
       pendingOpenCodeRef.current = null;
+      setResetNonce(0);
       setActiveExp(exp);
-    }, 180);
-    const t2 = window.setTimeout(() => {
-      setLoadingVeil(null);
-    }, 430);
-    veilTimersRef.current = [t1, t2];
+    }
+
+    const tProgress = window.setTimeout(() => {
+      setVeilState((prev) => (prev ? { ...prev, progress: 100 } : null));
+    }, 28);
+
+    const tSwap = window.setTimeout(() => {
+      pendingOpenCodeRef.current = null;
+      if (isAlreadyInStage) {
+        setResetNonce(0);
+        setActiveExp(exp);
+      }
+    }, 170);
+
+    const tDissolve = window.setTimeout(() => {
+      setVeilState((prev) => (prev ? { ...prev, visible: false } : null));
+    }, 420);
+
+    const tClear = window.setTimeout(() => {
+      setVeilState(null);
+    }, 740);
+
+    veilTimersRef.current = [tProgress, tSwap, tDissolve, tClear];
   };
 
   const closeExperiment = () => {
     clearVeilTimers();
     pendingOpenCodeRef.current = null;
-    setLoadingVeil(null);
+    setVeilState(null);
+    setResetNonce(0);
     soundFX.tick(520);
     setActiveExp(null);
     onCodeChange?.(null);
@@ -354,18 +545,65 @@ export const LabStage: React.FC<LabStageProps> = ({ initialCode, onCodeChange })
 
         {/* Framed Interactive Canvas Stage */}
         <div className="relative w-full max-w-[1080px] flex-1 min-h-[300px] rounded-[24px] sm:rounded-[26px] p-2 sm:p-2.5 bg-[var(--surface-elevated)] [:is(.dark,.dark-theme)_&]:bg-[#18181B] border border-[var(--border-hairline)] [:is(.dark,.dark-theme)_&]:border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.10)] overflow-hidden">
-          <Suspense fallback={<ExperimentChunkFallback title={activeExp.title} />}>
-            {renderLazyExperimentByCode(activeExp.code)}
-          </Suspense>
+          <div key={`${activeExp.code}-${resetNonce}`} className="w-full h-full">
+            <Suspense fallback={<ExperimentChunkFallback title={activeExp.title} />}>
+              {renderLazyExperimentByCode(activeExp.code)}
+            </Suspense>
+          </div>
 
-          {/* LOADING EXPERIMENT Translucent Veil */}
-          {loadingVeil && (
-            <div className="absolute inset-0 z-30 rounded-[22px] sm:rounded-[24px] bg-[var(--surface-elevated)]/88 [:is(.dark,.dark-theme)_&]:bg-[#18181B]/90 backdrop-blur-md flex flex-col items-center justify-center px-6 text-center transition-opacity duration-200">
-              <div className="font-mono-tech text-[10.5px] uppercase tracking-[0.2em] text-[var(--ink-secondary)] mb-2">
-                LOADING EXPERIMENT
-              </div>
+          {/* Crisp Square Corner Utility Buttons */}
+          <button
+            type="button"
+            onClick={closeExperiment}
+            aria-label="Back to Lab Index"
+            title="Back to Lab Index"
+            className="absolute top-4 left-4 z-20 w-8 h-8 rounded-[8px] flex items-center justify-center bg-white/90 [:is(.dark,.dark-theme)_&]:bg-[#1E1E22]/90 backdrop-blur-md border border-black/12 [:is(.dark,.dark-theme)_&]:border-white/15 text-[#141414] [:is(.dark,.dark-theme)_&]:text-[#F3F3F0] shadow-sm hover:scale-105 active:scale-95 transition cursor-pointer"
+          >
+            <ArrowLeft size={14} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              soundFX.tick(620);
+              setResetNonce((n) => n + 1);
+            }}
+            aria-label="Reset experiment"
+            title="Reset experiment"
+            className="absolute top-4 right-4 z-20 w-8 h-8 rounded-[8px] flex items-center justify-center bg-white/90 [:is(.dark,.dark-theme)_&]:bg-[#1E1E22]/90 backdrop-blur-md border border-black/12 [:is(.dark,.dark-theme)_&]:border-white/15 text-[#141414] [:is(.dark,.dark-theme)_&]:text-[#F3F3F0] shadow-sm hover:scale-105 active:scale-95 transition cursor-pointer"
+          >
+            <RotateCcw size={13.5} />
+          </button>
+
+          {/* Frosted-Glass Experiment Transition Veil */}
+          {veilState && (
+            <div
+              className={`absolute inset-0 z-30 rounded-[22px] sm:rounded-[24px] bg-white/75 [:is(.dark,.dark-theme)_&]:bg-[#18181B]/78 flex flex-col items-center justify-center px-6 text-center transition-opacity duration-300 ease-out ${
+                veilState.visible
+                  ? 'opacity-100 pointer-events-auto'
+                  : 'opacity-0 pointer-events-none'
+              }`}
+              style={{
+                backdropFilter: 'blur(18px)',
+                WebkitBackdropFilter: 'blur(18px)',
+              }}
+            >
+              <span className="font-mono-tech text-[9.5px] uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full bg-black/[0.045] [:is(.dark,.dark-theme)_&]:bg-white/[0.08] border border-black/10 [:is(.dark,.dark-theme)_&]:border-white/15 text-[var(--ink-secondary)] mb-3">
+                {veilState.exp.tags[0]}
+              </span>
               <div className="text-[26px] sm:text-[36px] font-semibold tracking-tight text-[var(--ink-primary)]">
-                {loadingVeil}
+                {veilState.exp.title}
+              </div>
+              <div className="mt-4 w-44 sm:w-56">
+                <div className="h-[2px] w-full rounded-full bg-black/10 [:is(.dark,.dark-theme)_&]:bg-white/15 overflow-hidden">
+                  <div
+                    className="h-full bg-[var(--ink-primary)] transition-all duration-300 ease-out"
+                    style={{ width: `${veilState.progress}%` }}
+                  />
+                </div>
+                <div className="mt-2 font-mono-tech text-[9.5px] uppercase tracking-[0.22em] text-[var(--ink-secondary)]">
+                  LOADING EXPERIMENT
+                </div>
               </div>
             </div>
           )}
@@ -467,37 +705,16 @@ export const LabStage: React.FC<LabStageProps> = ({ initialCode, onCodeChange })
             })}
           </div>
 
-          {/* Right Live Dark Preview Card */}
+          {/* Right Frameless Live Dark Preview */}
           <div className="lg:col-span-5 flex justify-center lg:justify-end">
-            <div
+            <button
+              type="button"
               onClick={() => openWithVeil(previewExp)}
-              className="group w-full max-w-[400px] rounded-[24px] sm:rounded-[26px] bg-[#18181A] [:is(.dark,.dark-theme)_&]:bg-[#18181B] text-[#F4F4F2] p-4 sm:p-5 border border-white/10 shadow-[0_26px_65px_rgba(0,0,0,0.26)] hover:scale-[1.015] transition-all duration-200 cursor-pointer"
+              aria-label={`Open ${previewExp.title}`}
+              className="group relative w-full max-w-[400px] h-[240px] sm:h-[280px] rounded-[24px] sm:rounded-[28px] bg-[#111113] [:is(.dark,.dark-theme)_&]:bg-[#141417] ring-1 ring-black/10 [:is(.dark,.dark-theme)_&]:ring-white/10 shadow-[0_26px_65px_rgba(0,0,0,0.26)] overflow-hidden flex items-center justify-center hover:scale-[1.015] transition-transform duration-200 cursor-pointer"
             >
-              <DarkPreviewArtwork exp={previewExp} />
-
-              <div className="mt-4 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="font-mono-tech text-[10px] uppercase text-neutral-400">
-                    EXPERIMENT {previewExp.code} / 11
-                  </div>
-                  <h3 className="text-[20px] sm:text-[22px] font-semibold tracking-tight text-white mt-0.5 truncate">
-                    {previewExp.title}
-                  </h3>
-                </div>
-                <div className="w-10 h-10 rounded-full bg-[#242429] border border-white/15 text-white flex items-center justify-center shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition">
-                  <ArrowUpRight size={17} />
-                </div>
-              </div>
-
-              <p className="mt-2.5 text-[12.5px] sm:text-[13px] leading-[1.55] text-neutral-400">
-                {previewExp.description}
-              </p>
-
-              <div className="mt-4 pt-3.5 border-t border-white/10 flex items-center justify-between font-mono-tech text-[10px] uppercase text-neutral-400">
-                <span>INTERACTIVE PROTOTYPE</span>
-                <span className="text-white">CLICK TO OPEN →</span>
-              </div>
-            </div>
+              <DarkPreviewArtwork exp={previewExp} className="w-full h-full" />
+            </button>
           </div>
         </div>
       )}
@@ -604,18 +821,6 @@ export const LabStage: React.FC<LabStageProps> = ({ initialCode, onCodeChange })
           );
         })}
       </div>
-
-      {/* Loading Veil if triggered directly from Index */}
-      {loadingVeil && (
-        <div className="fixed inset-0 z-[70] bg-[var(--paper-bg)]/85 [:is(.dark,.dark-theme)_&]:bg-[#141414]/90 backdrop-blur-md flex flex-col items-center justify-center px-6 text-center">
-          <div className="font-mono-tech text-[10.5px] uppercase tracking-[0.2em] text-[var(--ink-secondary)] mb-2">
-            LOADING EXPERIMENT
-          </div>
-          <div className="text-[28px] sm:text-[32px] font-semibold text-[var(--ink-primary)]">
-            {loadingVeil}
-          </div>
-        </div>
-      )}
     </section>
   );
 };

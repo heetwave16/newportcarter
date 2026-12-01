@@ -139,7 +139,7 @@ interface OdometerDigitProps {
 
 const OdometerDigit: React.FC<OdometerDigitProps> = ({ digit, reducedMotion }) => {
   return (
-    <div className="relative h-[76px] sm:h-[96px] w-[46px] sm:w-[60px] overflow-hidden inline-block">
+    <div className="relative h-[76px] sm:h-[96px] w-[48px] sm:w-[62px] overflow-hidden inline-block">
       <div
         className={
           reducedMotion
@@ -153,7 +153,7 @@ const OdometerDigit: React.FC<OdometerDigitProps> = ({ digit, reducedMotion }) =
         {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
           <div
             key={n}
-            className="h-[76px] sm:h-[96px] flex items-center justify-center font-semibold tracking-tight text-[64px] sm:text-[84px] leading-none"
+            className="h-[76px] sm:h-[96px] flex items-center justify-center font-bold tracking-tight text-[68px] sm:text-[88px] leading-none"
           >
             {n}
           </div>
@@ -170,7 +170,7 @@ interface PreloaderProps {
 
 export const PreloaderCurtain: React.FC<PreloaderProps> = ({ onComplete, replayTrigger = 0 }) => {
   const reducedMotion = usePrefersReducedMotion();
-  const [count, setCount] = useState(() => (reducedMotion ? 100 : 9));
+  const [count, setCount] = useState(() => (reducedMotion ? 100 : 0));
   const [phase, setPhase] = useState<'counting' | 'holding' | 'wiping' | 'done'>(() =>
     reducedMotion ? 'holding' : 'counting'
   );
@@ -186,11 +186,11 @@ export const PreloaderCurtain: React.FC<PreloaderProps> = ({ onComplete, replayT
       return;
     }
 
-    setCount(9);
+    setCount(0);
     setPhase('counting');
 
     const startTime = performance.now();
-    const duration = 2350; // smooth ~2.35s count from 9 -> 100
+    const duration = 2350; // smooth ~2.35s count from 0 -> 100
     let rafId = 0;
 
     const step = (now: number) => {
@@ -198,7 +198,7 @@ export const PreloaderCurtain: React.FC<PreloaderProps> = ({ onComplete, replayT
       const t = Math.min(1, elapsed / duration);
       // Ease-in-out cubic with slight authentic cadence
       const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      const currentVal = Math.min(100, Math.max(9, Math.round(9 + eased * 91)));
+      const currentVal = Math.min(100, Math.max(0, Math.round(eased * 100)));
       setCount(currentVal);
 
       if (t < 1) {
@@ -257,44 +257,40 @@ export const PreloaderCurtain: React.FC<PreloaderProps> = ({ onComplete, replayT
     >
       {/* Main Textured Paper Sheet */}
       <div
-        className="relative w-full h-full flex flex-col justify-between p-6 sm:p-8 paper-canvas"
+        className="relative w-full h-full flex flex-col justify-end p-6 sm:p-8 paper-canvas"
         style={{ backgroundColor: 'var(--paper-curtain)' }}
       >
         <div className="paper-grain absolute inset-0 pointer-events-none" />
 
-        {/* Top subtle studio stamp */}
-        <div className="relative z-10 flex items-center justify-between font-mono-tech text-[10px] uppercase text-[var(--ink-secondary)]">
-          <span>CARTER OGUNSOLA · ARCHIVE EDITION</span>
-          <span>CALIBRATING PAPER STAGE</span>
-        </div>
-
-        {/* Center Vertical Odometer Counter */}
-        <div className="relative z-10 flex flex-col items-center justify-center my-auto">
-          <div className="flex items-center text-[var(--ink-primary)] tabular-nums">
-            {hundreds > 0 && <OdometerDigit digit={hundreds} reducedMotion={reducedMotion} />}
-            {(hundreds > 0 || tens > 0) && (
-              <OdometerDigit digit={tens} reducedMotion={reducedMotion} />
-            )}
-            <OdometerDigit digit={ones} reducedMotion={reducedMotion} />
-          </div>
-          <div className="mt-3 flex items-center gap-2 font-mono-tech text-[10px] uppercase text-[var(--ink-secondary)]">
-            <span
-              className={`w-1.5 h-1.5 rounded-full bg-[var(--ink-primary)] ${
-                reducedMotion ? '' : 'animate-pulse'
-              }`}
-            />
-            <span>LOADING STUDIO ASSETS · {count}%</span>
-          </div>
-        </div>
-
-        {/* Bottom-left CO badge */}
-        <div className="relative z-10 flex items-end justify-between">
-          <div className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full bg-[var(--surface-elevated)] border border-[var(--border-hairline)] shadow-xs font-semibold text-sm tracking-tight text-[var(--ink-primary)]">
+        {/* Bottom row: tiny monogram badge (bottom-left) + rolling odometer counter with thin dash underline (bottom-right) */}
+        <div className="relative z-10 flex items-end justify-between gap-4">
+          <div
+            className="inline-flex items-center justify-center px-2.5 py-1 rounded-full bg-[var(--surface-elevated)] border border-[var(--border-hairline)] shadow-xs font-semibold text-[11px] tracking-wider text-[var(--ink-primary)]"
+            aria-label="Carter Ogunsola"
+          >
             CO
           </div>
-          <span className="font-mono-tech text-[10px] uppercase text-[var(--ink-secondary)]">
-            N° 2026 / WEBGL + PAPER
-          </span>
+
+          <div className="flex flex-col items-end">
+            <div
+              className="flex items-center text-[var(--ink-primary)] tabular-nums"
+              aria-label={`${count}`}
+            >
+              {hundreds > 0 && <OdometerDigit digit={hundreds} reducedMotion={reducedMotion} />}
+              {(hundreds > 0 || tens > 0) && (
+                <OdometerDigit digit={tens} reducedMotion={reducedMotion} />
+              )}
+              <OdometerDigit digit={ones} reducedMotion={reducedMotion} />
+            </div>
+            <div
+              className="w-full h-[1px] mt-1.5 opacity-60"
+              style={{
+                backgroundImage:
+                  'repeating-linear-gradient(to right, var(--ink-secondary) 0 5px, transparent 5px 10px)',
+              }}
+              aria-hidden="true"
+            />
+          </div>
         </div>
       </div>
 

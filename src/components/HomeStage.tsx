@@ -239,11 +239,18 @@ const ProjectLogoMark: React.FC<{
   }
 };
 
+const BARREL_CLIP_ID = 'hero-card-barrel-clip';
+const BARREL_CLIP_PATH_NORM =
+  'M 0.062,0.022 Q 0.5,-0.016 0.938,0.022 C 0.974,0.024 1,0.058 1,0.108 L 1,0.892 C 1,0.942 0.974,0.976 0.938,0.978 Q 0.5,1.016 0.062,0.978 C 0.026,0.976 0,0.942 0,0.892 L 0,0.108 C 0,0.058 0.026,0.024 0.062,0.022 Z';
+const BARREL_CLIP_PATH_PCT =
+  'M 6.2,2.2 Q 50,-1.6 93.8,2.2 C 97.4,2.4 100,5.8 100,10.8 L 100,89.2 C 100,94.2 97.4,97.6 93.8,97.8 Q 50,101.6 6.2,97.8 C 2.6,97.6 0,94.2 0,89.2 L 0,10.8 C 0,5.8 2.6,2.4 6.2,2.2 Z';
+
 const ProjectArtworkCard: React.FC<{
   project: ProjectItem;
   active: boolean;
   isDarkTheme: boolean;
-}> = ({ project, active, isDarkTheme }) => {
+  barrelCurve?: boolean;
+}> = ({ project, active, isDarkTheme, barrelCurve = false }) => {
   const darkSurface = Boolean(project.cardDark) || isDarkTheme;
   const surfaceBg = project.cardDark
     ? `radial-gradient(120% 110% at 85% 15%, ${project.accent}40 0%, #18181B 62%, #111114 100%)`
@@ -253,18 +260,67 @@ const ProjectArtworkCard: React.FC<{
 
   return (
     <div
-      className="relative w-full h-full rounded-[20px] overflow-hidden select-none"
+      className={`relative w-full h-full overflow-hidden select-none ${
+        barrelCurve ? '' : 'rounded-[20px]'
+      }`}
       style={{
         background: surfaceBg,
         color: darkSurface ? '#F4F4F5' : '#161616',
-        border: darkSurface
-          ? '1px solid rgba(255, 255, 255, 0.10)'
-          : '1px solid rgba(20, 20, 20, 0.10)',
-        boxShadow: darkSurface
-          ? '0 22px 48px rgba(0, 0, 0, 0.45)'
-          : '0 18px 42px rgba(0, 0, 0, 0.12)',
+        clipPath: barrelCurve ? `url(#${BARREL_CLIP_ID})` : undefined,
+        border: barrelCurve
+          ? undefined
+          : darkSurface
+            ? '1px solid rgba(255, 255, 255, 0.10)'
+            : '1px solid rgba(20, 20, 20, 0.10)',
+        boxShadow: barrelCurve
+          ? undefined
+          : darkSurface
+            ? '0 22px 48px rgba(0, 0, 0, 0.45)'
+            : '0 18px 42px rgba(0, 0, 0, 0.12)',
       }}
     >
+      {/* Bowed optical edge rim & top specular highlight when barrel-curved */}
+      {barrelCurve && (
+        <>
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 h-10 z-20"
+            style={{
+              background: darkSurface
+                ? 'linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 100%)'
+                : 'linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%)',
+            }}
+          />
+          <svg
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 w-full h-full z-20"
+            aria-hidden="true"
+          >
+            <path
+              d={BARREL_CLIP_PATH_PCT}
+              fill="none"
+              stroke={
+                darkSurface
+                  ? active
+                    ? 'rgba(255, 255, 255, 0.22)'
+                    : 'rgba(255, 255, 255, 0.12)'
+                  : active
+                    ? 'rgba(20, 20, 20, 0.16)'
+                    : 'rgba(20, 20, 20, 0.10)'
+              }
+              strokeWidth="1.5"
+              vectorEffect="non-scaling-stroke"
+            />
+            <path
+              d="M 6.2,2.6 Q 50,-1.0 93.8,2.6"
+              fill="none"
+              stroke={darkSurface ? 'rgba(255, 255, 255, 0.24)' : 'rgba(255, 255, 255, 0.68)'}
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+        </>
+      )}
       {/* Subtle top HUD bar inside preview card */}
       <div className="absolute top-3.5 left-4 right-4 flex items-center justify-between text-[9.5px] font-mono-tech uppercase opacity-75 z-10">
         <span>{project.indexLabel}</span>
@@ -419,7 +475,9 @@ export const HomeStage: React.FC<HomeStageProps> = ({
 
   const targetPosRef = useRef(initialIndex >= 0 ? initialIndex : 0);
   const currentPosRef = useRef(initialIndex >= 0 ? initialIndex : 0);
+  const velocityRef = useRef(0);
   const [renderPos, setRenderPos] = useState(initialIndex >= 0 ? initialIndex : 0);
+  const [renderVel, setRenderVel] = useState(0);
   const [activeIndex, setActiveIndex] = useState(initialIndex >= 0 ? initialIndex : 0);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(initialMatched);
   const lastSoundIndexRef = useRef(initialIndex >= 0 ? initialIndex : 0);
@@ -462,14 +520,17 @@ export const HomeStage: React.FC<HomeStageProps> = ({
     }
   }, [initialProjectSlug]);
 
-  // Smooth spring/momentum animation loop for dual-arc
+  // Smooth spring/momentum animation loop for dual-arc + scroll-velocity warp
   useEffect(() => {
     let raf = 0;
     const animate = () => {
       const diff = targetPosRef.current - currentPosRef.current;
       if (Math.abs(diff) > 0.0005) {
-        currentPosRef.current += diff * 0.11;
+        const step = diff * 0.11;
+        currentPosRef.current += step;
+        velocityRef.current = velocityRef.current * 0.72 + step * 0.28;
         setRenderPos(currentPosRef.current);
+        setRenderVel(velocityRef.current);
 
         const normIdx =
           ((Math.round(currentPosRef.current) % total) + total) % total;
@@ -482,6 +543,13 @@ export const HomeStage: React.FC<HomeStageProps> = ({
         const snapDiff = Math.round(targetPosRef.current) - targetPosRef.current;
         if (Math.abs(snapDiff) > 0.001 && dragStartY.current === null) {
           targetPosRef.current += snapDiff * 0.08;
+        }
+        if (Math.abs(velocityRef.current) > 0.0003) {
+          velocityRef.current *= 0.76;
+          setRenderVel(velocityRef.current);
+        } else if (velocityRef.current !== 0) {
+          velocityRef.current = 0;
+          setRenderVel(0);
         }
       }
       raf = requestAnimationFrame(animate);
@@ -542,6 +610,7 @@ export const HomeStage: React.FC<HomeStageProps> = ({
   const rightRadiusY = Math.max(390, Math.min(580, viewport.height * 0.60));
   const rightRadiusX = viewport.width >= 1280 ? 320 : viewport.width >= 1024 ? 250 : 180;
   const rightBaseX = viewport.width >= 1280 ? 64 : viewport.width >= 1024 ? 42 : 22;
+  const velNorm = Math.max(-1, Math.min(1, renderVel * 9.5));
 
   return (
     <section
@@ -567,13 +636,25 @@ export const HomeStage: React.FC<HomeStageProps> = ({
         dragStartY.current = null;
       }}
     >
+      {/* Shared SVG barrel-curve clipPath definition (~3-5px convex arc on top & bottom edges) */}
+      <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
+        <defs>
+          <clipPath id={BARREL_CLIP_ID} clipPathUnits="objectBoundingBox">
+            <path d={BARREL_CLIP_PATH_NORM} />
+          </clipPath>
+        </defs>
+      </svg>
+
       {/* Subtle architectural center crosshair (desktop) */}
       <div className="pointer-events-none hidden min-[769px]:flex absolute inset-0 items-center justify-center opacity-20">
         <div className="w-[460px] h-[460px] rounded-full border border-dashed border-[var(--border-hairline)]" />
       </div>
 
       {/* DESKTOP (> 768px): LEFT ARC — 1 centered hero card + steeply tilted prev/next at viewport edges */}
-      <div className="hidden min-[769px]:block absolute left-0 top-1/2 -translate-y-1/2 w-[380px] lg:w-[440px] h-full pointer-events-none">
+      <div
+        className="hidden min-[769px]:block absolute left-0 top-1/2 -translate-y-1/2 w-[380px] lg:w-[440px] h-full pointer-events-none"
+        style={{ perspective: '1100px' }}
+      >
         {PROJECTS.map((proj, idx) => {
           const rel = wrapDelta(idx - renderPos, total);
           if (Math.abs(rel) > 1.85) return null;
@@ -588,6 +669,11 @@ export const HomeStage: React.FC<HomeStageProps> = ({
             Math.min(1, 1 - Math.max(0, Math.abs(rel) - 0.95) * 1.15)
           );
           const isCenter = Math.abs(rel) < 0.45;
+          const tiltX = rel * -6.5 + velNorm * 6.8;
+          const tiltY = isCenter ? 5.5 : Math.max(1.5, 4.4 - Math.abs(rel) * 1.5);
+          const skewY = velNorm * 2.4;
+          const zOffset = isCenter ? 16 : -Math.abs(rel) * 20;
+          const cardDarkSurface = Boolean(proj.cardDark) || isDarkTheme;
 
           return (
             <div
@@ -603,22 +689,48 @@ export const HomeStage: React.FC<HomeStageProps> = ({
               }}
               className="pointer-events-auto absolute top-1/2 left-0 w-[205px] lg:w-[275px] xl:w-[348px] h-[142px] lg:h-[188px] xl:h-[234px] -mt-[71px] lg:-mt-[94px] xl:-mt-[117px] cursor-pointer will-change-transform"
               style={{
-                transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
+                transform: `perspective(1100px) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${zOffset.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) skewY(${skewY.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
                 opacity,
                 zIndex: Math.round(20 - Math.abs(rel) * 4),
               }}
             >
-              <ProjectArtworkCard
-                project={proj}
-                active={isCenter}
-                isDarkTheme={isDarkTheme}
+              {/* Soft ambient contact shadow cast onto the cold-press paper canvas */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-2 right-1 -bottom-3.5 h-[72%] rounded-[28px]"
+                style={{
+                  background: isDarkTheme
+                    ? 'radial-gradient(ellipse at 50% 60%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.26) 55%, rgba(0, 0, 0, 0) 80%)'
+                    : 'radial-gradient(ellipse at 50% 60%, rgba(18, 17, 14, 0.24) 0%, rgba(18, 17, 14, 0.08) 55%, rgba(18, 17, 14, 0) 82%)',
+                  filter: isCenter ? 'blur(16px)' : 'blur(12px)',
+                  transform: `translate3d(${isCenter ? '4px' : '2px'}, ${isCenter ? '12px' : '8px'}, -24px) scale(${isCenter ? 1.02 : 0.94})`,
+                  opacity: isCenter ? 0.96 : 0.62,
+                }}
               />
+              {/* Silhouette-following drop shadow wrapper around barrel-curved card */}
+              <div
+                className="relative w-full h-full"
+                style={{
+                  filter: cardDarkSurface
+                    ? isDarkTheme
+                      ? `drop-shadow(0 ${isCenter ? 18 : 12}px ${isCenter ? 26 : 18}px rgba(0, 0, 0, 0.62)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.44))`
+                      : `drop-shadow(0 ${isCenter ? 18 : 12}px ${isCenter ? 26 : 18}px rgba(15, 14, 12, 0.26)) drop-shadow(0 4px 8px rgba(15, 14, 12, 0.14))`
+                    : `drop-shadow(0 ${isCenter ? 16 : 11}px ${isCenter ? 24 : 16}px rgba(18, 17, 14, 0.14)) drop-shadow(0 3px 7px rgba(18, 17, 14, 0.08))`,
+                }}
+              >
+                <ProjectArtworkCard
+                  project={proj}
+                  active={isCenter}
+                  isDarkTheme={isDarkTheme}
+                  barrelCurve
+                />
+              </div>
             </div>
           );
         })}
       </div>
 
-      {/* DESKTOP (> 768px): RIGHT ARC — Larger clean square logo tiles spaced far apart */}
+      {/* DESKTOP (> 768px): RIGHT ARC — Ceramic beveled logo tiles spaced far apart */}
       <div className="hidden min-[769px]:block absolute right-0 top-1/2 -translate-y-1/2 w-[220px] lg:w-[280px] h-full pointer-events-none">
         {PROJECTS.map((proj, idx) => {
           const rel = wrapDelta(idx - renderPos, total);
@@ -635,6 +747,33 @@ export const HomeStage: React.FC<HomeStageProps> = ({
           );
           const isCenter = Math.abs(rel) < 0.45;
           const tileOnDark = Boolean(proj.cardDark) || isDarkTheme;
+
+          const tileBackground = isDarkTheme
+            ? 'linear-gradient(145deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0) 58%), #141416'
+            : tileOnDark
+              ? 'linear-gradient(145deg, rgba(255, 255, 255, 0.036) 0%, rgba(255, 255, 255, 0) 58%), #141416'
+              : 'linear-gradient(145deg, #FFFFFF 0%, #F4F3EF 100%)';
+
+          const tileBoxShadow = isDarkTheme
+            ? [
+                `inset 1px 1px 0 rgba(255, 255, 255, ${isCenter ? 0.18 : 0.11})`,
+                'inset -1px -1px 1px rgba(0, 0, 0, 0.58)',
+                `6px 14px 30px rgba(0, 0, 0, ${isCenter ? 0.68 : 0.56})`,
+                '2px 4px 10px rgba(0, 0, 0, 0.44)',
+              ].join(', ')
+            : tileOnDark
+              ? [
+                  `inset 1px 1px 0 rgba(255, 255, 255, ${isCenter ? 0.16 : 0.10})`,
+                  'inset -1px -1px 1px rgba(0, 0, 0, 0.52)',
+                  `6px 14px 28px rgba(16, 15, 12, ${isCenter ? 0.26 : 0.20})`,
+                  '2px 4px 9px rgba(16, 15, 12, 0.14)',
+                ].join(', ')
+              : [
+                  'inset 1px 1px 0 rgba(255, 255, 255, 0.96)',
+                  'inset -1.5px -1.5px 2px rgba(20, 20, 20, 0.065)',
+                  `6px 14px 28px rgba(18, 17, 14, ${isCenter ? 0.13 : 0.09})`,
+                  '2px 4px 8px rgba(18, 17, 14, 0.07)',
+                ].join(', ');
 
           return (
             <button
@@ -653,40 +792,72 @@ export const HomeStage: React.FC<HomeStageProps> = ({
               aria-label={`Select ${proj.title}`}
               className="pointer-events-auto absolute top-1/2 right-0 w-[84px] lg:w-[108px] xl:w-[126px] h-[84px] lg:h-[108px] xl:h-[126px] -mt-[42px] lg:-mt-[54px] xl:-mt-[63px] rounded-[20px] lg:rounded-[24px] xl:rounded-[28px] flex items-center justify-center cursor-pointer will-change-transform transition-shadow"
               style={{
-                backgroundColor: tileOnDark
-                  ? isCenter
-                    ? '#1E1E22'
-                    : '#18181B'
-                  : '#FFFFFF',
+                background: tileBackground,
                 color: tileOnDark ? '#F4F4F5' : '#141414',
-                border: tileOnDark
+                borderStyle: 'solid',
+                borderWidth: '1px',
+                borderTopColor: isDarkTheme
                   ? isCenter
-                    ? '1px solid rgba(255, 255, 255, 0.24)'
-                    : '1px solid rgba(255, 255, 255, 0.10)'
+                    ? 'rgba(255, 255, 255, 0.30)'
+                    : 'rgba(255, 255, 255, 0.20)'
+                  : tileOnDark
+                    ? isCenter
+                      ? 'rgba(255, 255, 255, 0.26)'
+                      : 'rgba(255, 255, 255, 0.17)'
+                    : 'rgba(255, 255, 255, 0.96)',
+                borderLeftColor: isDarkTheme
+                  ? isCenter
+                    ? 'rgba(255, 255, 255, 0.24)'
+                    : 'rgba(255, 255, 255, 0.15)'
+                  : tileOnDark
+                    ? isCenter
+                      ? 'rgba(255, 255, 255, 0.20)'
+                      : 'rgba(255, 255, 255, 0.12)'
+                    : 'rgba(255, 255, 255, 0.92)',
+                borderRightColor: tileOnDark
+                  ? 'rgba(0, 0, 0, 0.72)'
                   : isCenter
-                    ? '1px solid rgba(20, 20, 20, 0.24)'
-                    : '1px solid rgba(20, 20, 20, 0.10)',
-                boxShadow: tileOnDark
-                  ? '0 16px 36px rgba(0, 0, 0, 0.40)'
-                  : '0 14px 32px rgba(0, 0, 0, 0.08)',
+                    ? 'rgba(20, 20, 20, 0.20)'
+                    : 'rgba(20, 20, 20, 0.11)',
+                borderBottomColor: tileOnDark
+                  ? 'rgba(0, 0, 0, 0.85)'
+                  : isCenter
+                    ? 'rgba(20, 20, 20, 0.24)'
+                    : 'rgba(20, 20, 20, 0.14)',
+                boxShadow: tileBoxShadow,
                 transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
                 opacity,
                 zIndex: Math.round(20 - Math.abs(rel) * 4),
               }}
             >
-              <ProjectLogoMark
-                type={proj.logoType}
-                accent={proj.accent}
-                secondaryAccent={proj.secondaryAccent}
-                onDarkSurface={tileOnDark}
+              {/* Subtle inner top-left specular bevel sheen */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-[1px] rounded-[inherit]"
+                style={{
+                  background: tileOnDark
+                    ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 42%)'
+                    : 'linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 45%)',
+                }}
               />
+              <span className="relative z-10">
+                <ProjectLogoMark
+                  type={proj.logoType}
+                  accent={proj.accent}
+                  secondaryAccent={proj.secondaryAccent}
+                  onDarkSurface={tileOnDark}
+                />
+              </span>
             </button>
           );
         })}
       </div>
 
       {/* DESKTOP (> 768px): DECLUTTERED CENTER STAGE */}
-      <div className="hidden min-[769px]:flex relative z-20 max-w-[360px] lg:max-w-[430px] px-6 flex-col items-center text-center">
+      <div
+        data-center-stage="true"
+        className="hidden min-[769px]:flex relative z-20 max-w-[360px] lg:max-w-[430px] px-6 py-4 flex-col items-center text-center"
+      >
         {/* Index Indicator */}
         <div className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[var(--ink-secondary)] mb-3.5">
           {formattedIndex}
