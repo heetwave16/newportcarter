@@ -512,7 +512,7 @@ export const ContactSheet: React.FC = () => {
             MAIN LINED STATIONERY EDITORIAL LETTER SHEET (Layer 2: z-10)
             Warm paper tone (~5% lighter than desk canvas) + paper grain + soft edge shadow
         =================================================================== */}
-        <article className="relative z-10 overflow-hidden rounded-sm bg-[#EAE8E1] text-[#161614] border border-black/[0.11] shadow-[0_1px_2px_rgba(0,0,0,0.06),0_14px_34px_-10px_rgba(0,0,0,0.13),0_2px_6px_rgba(0,0,0,0.04)] dark:bg-[#17171A] dark:text-[#F3F3F0] dark:border-white/[0.09] dark:shadow-[0_2px_6px_rgba(0,0,0,0.45),0_20px_50px_-10px_rgba(0,0,0,0.65)] p-5 sm:p-10 md:p-11">
+        <article className="contact-letter relative z-10 overflow-hidden rounded-sm bg-[#F6F4EE] text-[#161614] border border-black/[0.11] shadow-[0_1px_2px_rgba(0,0,0,0.06),0_14px_34px_-10px_rgba(0,0,0,0.13),0_2px_6px_rgba(0,0,0,0.04)] dark:bg-[#17171A] dark:text-[#F3F3F0] dark:border-white/[0.09] dark:shadow-[0_2px_6px_rgba(0,0,0,0.45),0_20px_50px_-10px_rgba(0,0,0,0.65)] p-5 sm:p-10 md:p-11">
           {/* Subtle Cold-Press Paper Grain inside Letter Stationery */}
           <div
             aria-hidden="true"

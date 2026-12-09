@@ -336,7 +336,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
             }}
           >
             <div
-              className="relative w-full h-full rounded-r-[20px] rounded-l-[6px] bg-[#FAF9F5] dark:bg-[#1E1E22] text-[#141414] dark:text-[#F3F3F0] border border-black/12 dark:border-white/10 p-7 sm:p-8 flex flex-col justify-between overflow-hidden"
+              className="book-cover relative w-full h-full rounded-r-[8px] rounded-l-[6px] bg-[#FAF9F5] dark:bg-[#1E1E22] text-[#141414] dark:text-[#F3F3F0] border border-black/12 dark:border-white/10 p-7 sm:p-8 flex flex-col justify-between overflow-hidden"
               style={{
                 maskImage:
                   'radial-gradient(circle 19px at 100% 50%, transparent 18.25px, black 19.25px)',
@@ -356,7 +356,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
 
               {/* Oversized Issue Number Typography */}
               <div className="pl-2 pr-3 my-auto">
-                <div className="text-[92px] sm:text-[108px] font-semibold tracking-[-0.05em] leading-[0.88] text-neutral-900 dark:text-neutral-100">
+                <div className="issue-number text-[92px] sm:text-[108px] font-semibold tracking-[-0.05em] leading-[0.88] text-neutral-900 dark:text-neutral-100">
                   {activeBooklet.number}
                 </div>
                 <h2 className="mt-4 text-[23px] sm:text-[26px] font-semibold tracking-tight leading-snug text-neutral-900 dark:text-neutral-100">

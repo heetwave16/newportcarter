@@ -190,7 +190,7 @@ function createWovenStrapTexture(isDark: boolean, maxAnisotropy: number): THREE.
     ctx.translate(128, 256);
     ctx.rotate(-Math.PI / 2);
     ctx.fillStyle = isDark ? 'rgba(243,243,240,0.16)' : 'rgba(255,255,255,0.14)';
-    ctx.font = '600 18px "JetBrains Mono", ui-monospace, monospace';
+    ctx.font = '600 18px "IBM Plex Mono", ui-monospace, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('HM  //  SYSTEMS PASS', 0, 0);
@@ -251,178 +251,40 @@ function createFrontBadgeTexture(maxAnisotropy: number): THREE.CanvasTexture {
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle drafting grid texture
-    ctx.strokeStyle = 'rgba(20,20,20,0.036)';
-    ctx.lineWidth = 1.5;
-    for (let x = 64; x < W; x += 64) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, H);
-      ctx.stroke();
-    }
-    for (let y = 64; y < H; y += 64) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(W, y);
-      ctx.stroke();
-    }
-
-    // Crisp inner hairline perimeter
-    ctx.strokeStyle = 'rgba(20,20,20,0.13)';
-    ctx.lineWidth = 2.5;
-    drawRoundedRectPath(ctx, 26, 26, W - 52, H - 52, 42);
-    ctx.stroke();
-
-    // Header row
-    const padX = 72;
-    ctx.fillStyle = '#575752';
-    ctx.font = '600 24px "JetBrains Mono", ui-monospace, monospace';
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'left';
-    ctx.fillText('HM · STUDIO PASS 01', padX, 106);
-
-    // "Open to Internships" pill badge with live emerald indicator
-    const pillW = 362;
-    const pillH = 52;
-    const pillX = W - padX - pillW;
-    const pillY = 80;
-    ctx.fillStyle = 'rgba(20,20,20,0.05)';
-    drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 10);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(20,20,20,0.14)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Emerald dot
-    ctx.fillStyle = '#16A34A';
-    ctx.beginPath();
-    ctx.arc(pillX + 26, pillY + pillH / 2, 7, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#141414';
-    ctx.font = '600 21px "JetBrains Mono", ui-monospace, monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('OPEN TO INTERNSHIPS', pillX + 46, pillY + pillH / 2 + 1);
-
-    // Monogram emblem block
-    const emblemSize = 148;
-    const emblemY = 204;
-    ctx.fillStyle = '#141414';
-    drawRoundedRectPath(ctx, padX, emblemY, emblemSize, emblemSize, 30);
-    ctx.fill();
-
-    ctx.fillStyle = '#F7F7F4';
-    ctx.font = '700 66px "Inter", -apple-system, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('HM', padX + emblemSize / 2, emblemY + emblemSize / 2 + 3);
-
-    // Index stamp right of emblem
+    const margin = 72;
+    ctx.fillStyle = '#555550';
+    ctx.font = '400 23px "IBM Plex Mono", monospace';
+    ctx.fillText('STUDIO PASS', margin, 100);
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#6E6E68';
-    ctx.font = '500 22px "JetBrains Mono", ui-monospace, monospace';
-    ctx.fillText('ID // 2026-TURING', W - padX, emblemY + 34);
-    ctx.fillStyle = '#4A4A46';
-    ctx.fillText('18.52°N · 73.85°E', W - padX, emblemY + 70);
+    ctx.fillText('PUNE / 01', W - margin, 100);
 
-    // Name & Role
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#141414';
-    ctx.font = '700 88px "Inter", -apple-system, sans-serif';
-    ctx.fillText('Heet Mehta', padX, 498);
-
-    ctx.fillStyle = '#4B4B47';
-    ctx.font = '500 35px "Inter", -apple-system, sans-serif';
-    ctx.fillText('Software & Systems Engineer', padX, 558);
-
-    // Hairline divider
-    ctx.strokeStyle = 'rgba(20,20,20,0.14)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(padX, 624);
-    ctx.lineTo(W - padX, 624);
-    ctx.stroke();
-
-    // Academic Credentials Blocks
-    const drawCredentialRow = (y: number, code: string, title: string, detail: string) => {
-      ctx.fillStyle = 'rgba(20,20,20,0.035)';
-      drawRoundedRectPath(ctx, padX, y, W - padX * 2, 158, 20);
+    // A printed stack of folded sheets echoes the dimensional project covers.
+    ctx.save();
+    ctx.translate(W / 2, 500);
+    for (let sheet = 3; sheet >= 0; sheet--) {
+      const y = sheet * 52;
+      ctx.fillStyle = ['#eb633a', '#211f20', '#676560', '#adaba4'][sheet];
+      ctx.beginPath();
+      ctx.moveTo(-226, y);
+      ctx.lineTo(26, y - 142);
+      ctx.lineTo(227, y - 30);
+      ctx.lineTo(-26, y + 112);
+      ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = 'rgba(20,20,20,0.11)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.fillStyle = '#6E6E68';
-      ctx.font = '600 21px "JetBrains Mono", ui-monospace, monospace';
-      ctx.fillText(code, padX + 30, y + 46);
-
-      ctx.fillStyle = '#141414';
-      ctx.font = '600 33px "Inter", -apple-system, sans-serif';
-      ctx.fillText(title, padX + 30, y + 96);
-
-      ctx.fillStyle = '#52524E';
-      ctx.font = '500 22px "JetBrains Mono", ui-monospace, monospace';
-      ctx.fillText(detail, padX + 30, y + 134);
-    };
-
-    drawCredentialRow(
-      672,
-      'PROGRAM · 01',
-      'CS @ NST-ADYPU (Turing Batch)',
-      'SYSTEMS · ALGORITHMS · COMPILERS'
-    );
-    drawCredentialRow(
-      860,
-      'PROGRAM · 02',
-      'BS Data Science @ IIT Madras',
-      'STATISTICAL ML · DATA SYSTEMS'
-    );
-
-    // Holographic security foil strip
-    const holoY = 1134;
-    const holoGrad = ctx.createLinearGradient(padX, holoY, W - padX, holoY + 38);
-    holoGrad.addColorStop(0, '#27272A');
-    holoGrad.addColorStop(0.22, '#71717A');
-    holoGrad.addColorStop(0.42, '#E4E4E7');
-    holoGrad.addColorStop(0.58, '#52525B');
-    holoGrad.addColorStop(0.78, '#D4D4D8');
-    holoGrad.addColorStop(1, '#27272A');
-    ctx.fillStyle = holoGrad;
-    drawRoundedRectPath(ctx, padX, holoY, W - padX * 2, 32, 16);
-    ctx.fill();
-
-    // Fine foil micro-bars
-    ctx.strokeStyle = 'rgba(20,20,22,0.28)';
-    ctx.lineWidth = 2;
-    for (let x = padX + 24; x < W - padX - 16; x += 22) {
-      ctx.beginPath();
-      ctx.moveTo(x, holoY + 4);
-      ctx.lineTo(x + 12, holoY + 28);
-      ctx.stroke();
     }
+    ctx.restore();
 
-    // Bottom footer rule & labels
-    ctx.strokeStyle = 'rgba(20,20,20,0.14)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(padX, 1222);
-    ctx.lineTo(W - padX, 1222);
-    ctx.stroke();
-
-    ctx.fillStyle = '#575752';
-    ctx.font = '500 22px "JetBrains Mono", ui-monospace, monospace';
     ctx.textAlign = 'left';
-    ctx.fillText('PUNE · IN · IST', padX, 1280);
-
-    ctx.fillStyle = '#141414';
-    ctx.textAlign = 'right';
-    ctx.fillText('DRAG / FLICK TO FLIP ↻', W - padX, 1280);
-
-    ctx.fillStyle = '#6E6E68';
-    ctx.textAlign = 'left';
-    ctx.font = '500 20px "JetBrains Mono", ui-monospace, monospace';
-    ctx.fillText('VERIFIED CREDENTIAL · FRONT FACE', padX, 1336);
+    ctx.fillStyle = '#151515';
+    ctx.font = '600 126px "Instrument Sans", sans-serif';
+    ctx.fillText('Heet Mehta', margin, 994);
+    ctx.font = '400 42px "Instrument Sans", sans-serif';
+    ctx.fillText('Software & Systems Engineer', margin, 1062);
+    ctx.fillRect(margin, 1136, W - margin * 2, 3);
+    ctx.font = '400 26px "IBM Plex Mono", monospace';
+    ctx.fillText('CS @ NST-ADYPU  /  IIT MADRAS', margin, 1228);
+    ctx.fillStyle = '#245a43';
+    ctx.fillText('● OPEN TO INTERNSHIPS', margin, 1300);
 
     drawInsertCardRecessShadow(ctx, W, H);
   }
@@ -481,7 +343,7 @@ function createBackBadgeTexture(maxAnisotropy: number): THREE.CanvasTexture {
 
     // Top metadata header
     ctx.fillStyle = inkMuted;
-    ctx.font = '600 24px "JetBrains Mono", ui-monospace, monospace';
+    ctx.font = '600 24px "IBM Plex Mono", ui-monospace, monospace';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     ctx.fillText('REVERSE · PRINCIPLE', padX, 106);
@@ -492,13 +354,13 @@ function createBackBadgeTexture(maxAnisotropy: number): THREE.CanvasTexture {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = inkPrimary;
-    ctx.font = '700 84px "Inter", -apple-system, sans-serif';
+    ctx.font = '700 84px "Instrument Sans", -apple-system, sans-serif';
     ctx.fillText('Engineering', padX, 254);
     ctx.fillText('with proof,', padX, 352);
     ctx.fillText('not adjectives.', padX, 450);
 
     ctx.fillStyle = inkSecondary;
-    ctx.font = '400 32px "Inter", -apple-system, sans-serif';
+    ctx.font = '400 32px "Instrument Sans", -apple-system, sans-serif';
     ctx.fillText('Systems, reproducible ML, and tactile', padX, 534);
     ctx.fillText('interfaces built with measurable weight.', padX, 580);
 
@@ -519,12 +381,12 @@ function createBackBadgeTexture(maxAnisotropy: number): THREE.CanvasTexture {
     metaRows.forEach(([k1, v1, k2, v2], i) => {
       const y = 708 + i * 102;
       ctx.fillStyle = inkMuted;
-      ctx.font = '500 20px "JetBrains Mono", ui-monospace, monospace';
+      ctx.font = '500 20px "IBM Plex Mono", ui-monospace, monospace';
       ctx.fillText(k1, padX, y);
       ctx.fillText(k2, W / 2 + 20, y);
 
       ctx.fillStyle = inkPrimary;
-      ctx.font = '600 25px "JetBrains Mono", ui-monospace, monospace';
+      ctx.font = '600 25px "IBM Plex Mono", ui-monospace, monospace';
       ctx.fillText(v1, padX, y + 38);
       ctx.fillStyle = i === 0 ? '#15803D' : inkPrimary;
       ctx.fillText(v2, W / 2 + 20, y + 38);
@@ -573,7 +435,7 @@ function createBackBadgeTexture(maxAnisotropy: number): THREE.CanvasTexture {
 
     // Scannable Pass Metadata under barcode
     ctx.fillStyle = inkSecondary;
-    ctx.font = '600 22px "JetBrains Mono", ui-monospace, monospace';
+    ctx.font = '600 22px "IBM Plex Mono", ui-monospace, monospace';
     ctx.textAlign = 'left';
     ctx.fillText('*HM-PASS-2026*', bcPad + 36, bcTop + bcH + 38);
     ctx.textAlign = 'right';
@@ -1758,12 +1620,12 @@ export const StudioStage: React.FC<StudioStageProps> = ({
   return (
     <section
       aria-label="3D Studio Lanyard Pass"
-      className="relative w-full h-full overflow-hidden overflow-x-hidden pt-28 pb-4 sm:pb-6 px-4 flex flex-col items-center justify-between select-none"
+      className="relative w-full h-full overflow-hidden overflow-x-hidden pt-8 sm:pt-0 pb-4 sm:pb-6 px-4 flex flex-col items-center justify-between select-none"
     >
       {/* Top-Edge Gradient Fade Mask keeping floating navbar area visually unobstructed */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 right-0 h-28 z-20 bg-gradient-to-b from-[var(--paper-bg)] via-[var(--paper-bg)]/85 to-transparent"
+        className="pointer-events-none fixed top-0 left-0 right-0 h-8 z-20 bg-gradient-to-b from-[var(--paper-bg)] via-[var(--paper-bg)]/85 to-transparent"
       />
 
       {/* Responsive Stage: 2D Stippled Particle Halo Behind the 3D Lanyard */}
@@ -1771,7 +1633,7 @@ export const StudioStage: React.FC<StudioStageProps> = ({
         <canvas
           ref={haloCanvasRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 w-full h-full z-0"
+          className="pointer-events-none absolute inset-0 w-full h-full z-0 opacity-20"
         />
 
         {webglError ? (

@@ -682,7 +682,7 @@ export const LabStage: React.FC<LabStageProps> = ({ initialCode, onCodeChange })
     <section className="lab-stage relative w-full h-full overflow-y-auto lg:overflow-hidden no-scrollbar flex flex-col justify-between pt-20 pb-8 sm:pb-10 px-4 sm:px-10 select-none">
       {/* WHEEL MODE: Oversized Tight-Tracked Radial Wheel + Pure Visual Dark Preview */}
       {viewMode === 'WHEEL' && (
-        <div className="flex-1 max-w-[1260px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8">
+        <div className="lab-wheel-layout flex-1 max-w-[1260px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8">
           {/* Left Oversized Radial Wheel (top/bottom bleed cleanly off edge) */}
           <div className="relative lg:col-span-7 h-[300px] sm:h-[370px] lg:h-[520px] flex items-center overflow-hidden lg:overflow-visible">
             {LAB_EXPERIMENTS.map((exp, idx) => {
@@ -692,9 +692,9 @@ export const LabStage: React.FC<LabStageProps> = ({ initialCode, onCodeChange })
               const angle = rel * 0.205;
               const y = Math.sin(angle) * 328;
               const x = 28 - (1 - Math.cos(angle)) * 254;
-              const rot = rel * 5.2;
+              const rot = rel * 7.2;
               const isCenter = Math.abs(rel) < 0.45;
-              const opacity = Math.max(0.12, 1 - Math.abs(rel) * 0.24);
+              const opacity = Math.max(0.44, 1 - Math.abs(rel) * 0.13);
 
               return (
                 <button
@@ -717,8 +717,8 @@ export const LabStage: React.FC<LabStageProps> = ({ initialCode, onCodeChange })
                   <span
                     className={`tracking-[-0.04em] transition-all duration-150 whitespace-nowrap ${
                       isCenter
-                        ? 'text-[clamp(25px,3.15vw,46px)] font-semibold text-[var(--ink-primary)]'
-                        : 'text-[clamp(22px,3vw,43px)] font-medium text-[var(--ink-secondary)]'
+                        ? 'text-[clamp(28px,3.8vw,60px)] font-semibold text-[var(--ink-primary)]'
+                        : 'text-[clamp(25px,3.65vw,58px)] font-medium text-[var(--ink-secondary)]'
                     }`}
                   >
                     {exp.title}

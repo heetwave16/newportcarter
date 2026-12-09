@@ -156,217 +156,25 @@ const ProjectLogoMark: React.FC<{
 const BARREL_CLIP_ID = 'hero-card-barrel-clip';
 const BARREL_CLIP_PATH_NORM =
   'M 0.062,0.022 Q 0.5,-0.016 0.938,0.022 C 0.974,0.024 1,0.058 1,0.108 L 1,0.892 C 1,0.942 0.974,0.976 0.938,0.978 Q 0.5,1.016 0.062,0.978 C 0.026,0.976 0,0.942 0,0.892 L 0,0.108 C 0,0.058 0.026,0.024 0.062,0.022 Z';
-const BARREL_CLIP_PATH_PCT =
-  'M 6.2,2.2 Q 50,-1.6 93.8,2.2 C 97.4,2.4 100,5.8 100,10.8 L 100,89.2 C 100,94.2 97.4,97.6 93.8,97.8 Q 50,101.6 6.2,97.8 C 2.6,97.6 0,94.2 0,89.2 L 0,10.8 C 0,5.8 2.6,2.4 6.2,2.2 Z';
-
-const PROJECT_PREVIEWS: Record<string, string> = {
+const PROJECT_SCREENSHOTS: Record<string, string> = {
   hackstack: '/projects/hackstack.webp',
   'slate-vision-cli': '/projects/slate-vision-cli.webp',
   snugg: '/projects/snugg.webp',
   'py-game-vault': '/projects/py-game-vault.webp',
 };
 
-const ProjectArtworkCard: React.FC<{
-  project: ProjectItem;
-  active: boolean;
-  isDarkTheme: boolean;
-  barrelCurve?: boolean;
-}> = ({ project, active, isDarkTheme, barrelCurve = false }) => {
-  const image = PROJECT_PREVIEWS[project.slug];
-  const darkSurface = Boolean(image || project.cardDark) || isDarkTheme;
-  const surfaceBg = project.cardDark
-    ? `radial-gradient(120% 110% at 85% 15%, ${project.accent}40 0%, #181817 62%, #111110 100%)`
-    : isDarkTheme
-      ? `radial-gradient(120% 110% at 85% 15%, ${project.accent}2E 0%, #232321 62%, #1b1b1a 100%)`
-      : `radial-gradient(120% 110% at 85% 15%, ${project.secondaryAccent}88 0%, #F7F6F2 65%, #EAE8E1 100%)`;
-
+function ProjectCover({ project }: { project: ProjectItem }) {
   return (
-    <div
-      className={`relative w-full h-full overflow-hidden select-none ${
-        barrelCurve ? '' : 'rounded-[14px]'
-      }`}
-      style={{
-        background: surfaceBg,
-        color: darkSurface ? '#e8e6e1' : '#161616',
-        clipPath: barrelCurve ? `url(#${BARREL_CLIP_ID})` : undefined,
-        border: barrelCurve
-          ? undefined
-          : darkSurface
-            ? '1px solid rgba(255, 255, 255, 0.10)'
-            : '1px solid rgba(20, 20, 20, 0.10)',
-        boxShadow: barrelCurve
-          ? undefined
-          : darkSurface
-            ? '0 22px 48px rgba(0, 0, 0, 0.45)'
-            : '0 18px 42px rgba(0, 0, 0, 0.12)',
-      }}
-    >
-      {barrelCurve && (
-        <>
-          <div
-            className="pointer-events-none absolute inset-x-0 top-0 h-10 z-20"
-            style={{
-              background: darkSurface
-                ? 'linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 100%)'
-                : 'linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%)',
-            }}
-          />
-          <svg
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 w-full h-full z-20"
-            aria-hidden="true"
-          >
-            <path
-              d={BARREL_CLIP_PATH_PCT}
-              fill="none"
-              stroke={
-                darkSurface
-                  ? active
-                    ? 'rgba(255, 255, 255, 0.22)'
-                    : 'rgba(255, 255, 255, 0.12)'
-                  : active
-                    ? 'rgba(20, 20, 20, 0.16)'
-                    : 'rgba(20, 20, 20, 0.10)'
-              }
-              strokeWidth="1.5"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-        </>
-      )}
-
-      {image && (
-        <>
-          <img
-            className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out"
-            src={image}
-            alt=""
-            draggable={false}
-            style={{ transform: active ? 'scale(1.035)' : undefined }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/65" />
-          <div className="absolute left-4 bottom-3.5 right-4 flex items-end justify-between gap-2 text-white">
-            <span className="text-[14px] font-semibold tracking-tight">{project.title}</span>
-            <ArrowUpRight size={15} className="shrink-0" />
-          </div>
-        </>
-      )}
-
-      <div className="absolute top-3.5 left-4 right-4 flex items-center justify-between text-[9.5px] font-mono-tech uppercase opacity-75 z-10">
-        <span>{project.indexLabel}</span>
-        <span
-          className={`px-1.5 py-0.5 rounded-[2px] ${
-            darkSurface ? 'bg-white/10 text-white/90' : 'bg-black/8 text-black/80'
-          }`}
-        >
-          {project.year}
-        </span>
-      </div>
-
-      {!image && project.previewStyle === 'mesh' && (
-        <div className="absolute inset-0 flex items-center justify-center p-5 pt-9">
-          <div
-            className="w-36 h-36 rounded-full blur-xl opacity-75 transition-transform duration-700"
-            style={{
-              background: `conic-gradient(from 45deg, ${project.accent}, ${project.secondaryAccent}, ${project.accent})`,
-              transform: active ? 'scale(1.12) rotate(25deg)' : 'scale(0.92)',
-            }}
-          />
-          <div className="absolute inset-x-4 bottom-4 p-3 rounded-[4px] backdrop-blur-md bg-black/40 text-white border border-white/12 flex items-center justify-between">
-            <div className="min-w-0 pr-2">
-              <div className="text-[12.5px] font-semibold leading-tight truncate">{project.title}</div>
-              <div className="text-[9.5px] font-mono-tech opacity-75 truncate">{project.metrics}</div>
-            </div>
-            <div
-              className="w-6 h-6 shrink-0 rounded-[2px] flex items-center justify-center"
-              style={{ backgroundColor: project.accent }}
-            >
-              <ArrowUpRight size={12} />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {!image && project.previewStyle === 'orbital' && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-40 h-40 rounded-full border border-current/15 flex items-center justify-center">
-            <div className="w-26 h-26 rounded-full border border-dashed border-current/30 flex items-center justify-center">
-              <div className="w-10 h-10 rounded-full shadow-lg" style={{ backgroundColor: project.accent }} />
-            </div>
-          </div>
-          <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-[11px] font-medium">
-            <span>{project.title}</span>
-            <span className="font-mono-tech text-[9px] opacity-65">{project.tags[0]}</span>
-          </div>
-        </div>
-      )}
-
-      {!image && project.previewStyle === 'grid-ui' && (
-        <div className="absolute inset-0 pt-10 px-4 pb-4 flex flex-col justify-between">
-          <div className="grid grid-cols-3 gap-2.5 flex-1">
-            <div className="col-span-2 rounded-[6px] bg-current/8 border border-current/10 p-3 flex flex-col justify-between">
-              <div className="w-7 h-1.5 rounded-full" style={{ backgroundColor: project.accent }} />
-              <div className="text-[14px] font-semibold tracking-tight">{project.title}</div>
-            </div>
-            <div className="rounded-[6px] bg-current/5 border border-current/10 p-2.5 flex flex-col justify-end">
-              <span className="font-mono-tech text-[9px] opacity-65">{project.tags[0]}</span>
-            </div>
-          </div>
-          <div className="mt-2.5 flex items-center justify-between text-[10px] font-mono-tech opacity-75">
-            <span>{project.role}</span>
-            <span>→</span>
-          </div>
-        </div>
-      )}
-
-      {!image && project.previewStyle === 'terminal' && (
-        <div className="absolute inset-0 pt-10 px-4 pb-4 flex flex-col">
-          <div className="flex-1 rounded-[6px] bg-[#111110]/92 border border-white/10 p-3.5 font-mono-tech text-[9.5px] text-emerald-300 flex flex-col justify-between">
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-rose-400" />
-              <span className="w-2 h-2 rounded-full bg-amber-400" />
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              <span className="ml-1 text-white/60">{project.slug}.py</span>
-            </div>
-            <div className="space-y-1 text-white/85">
-              <div>&gt; run {project.slug} --json</div>
-              <div style={{ color: project.secondaryAccent }}>&gt; {project.metrics}</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {!image && project.previewStyle === 'editorial' && (
-        <div className="absolute inset-0 pt-10 px-4 pb-4 flex flex-col justify-between">
-          <div className="border-t border-b border-current/15 py-3">
-            <div className="text-[19px] font-semibold tracking-tight leading-none">{project.title}</div>
-            <div className="mt-2 text-[10.5px] opacity-70 line-clamp-2">{project.summary}</div>
-          </div>
-          <div className="flex items-center justify-between font-mono-tech text-[9px] uppercase opacity-70">
-            <span>{project.studioTag}</span>
-            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: project.accent }} />
-          </div>
-        </div>
-      )}
-
-      {!image && project.previewStyle === 'hardware' && (
-        <div className="absolute inset-0 pt-10 px-4 pb-4 flex items-center justify-between gap-3">
-          <div className="flex-1 h-full rounded-[6px] bg-current/8 border border-current/12 p-3 flex flex-col justify-between">
-            <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: project.accent }} />
-              <span className="font-mono-tech text-[9px] opacity-70">CARTRIDGE 01</span>
-            </div>
-            <div className="text-[14px] font-semibold">{project.title}</div>
-          </div>
-          <div className="w-16 h-16 shrink-0 rounded-full border-4 border-current/20 flex items-center justify-center">
-            <div className="w-6 h-6 rounded-full" style={{ backgroundColor: project.accent }} />
-          </div>
-        </div>
-      )}
-    </div>
+    <img
+      className="project-cover"
+      src={`/projects/covers/${project.logoType}.jpg`}
+      alt=""
+      width="900"
+      height="520"
+      draggable={false}
+    />
   );
-};
+}
 
 export const HomeStage: React.FC<HomeStageProps> = ({
   initialProjectSlug = null,
@@ -396,6 +204,7 @@ export const HomeStage: React.FC<HomeStageProps> = ({
   const dragStartTarget = useRef(0);
   const didDragRef = useRef(false);
   const lastWheelAt = useRef(-Infinity);
+  const wheelOrigin = useRef<number | null>(null);
 
   const openCaseStudy = useCallback(
     (project: ProjectItem) => {
@@ -439,7 +248,12 @@ export const HomeStage: React.FC<HomeStageProps> = ({
       const elapsed = Math.min(64, now - lastFrame);
       lastFrame = now;
       if (dragStartY.current === null && now - lastWheelAt.current > 120) {
+        const travel = targetPosRef.current - (wheelOrigin.current ?? targetPosRef.current);
+        if (wheelOrigin.current !== null && Math.abs(travel) >= 0.18 && Math.abs(travel) < 0.5) {
+          targetPosRef.current = wheelOrigin.current + Math.sign(travel);
+        }
         targetPosRef.current = Math.round(targetPosRef.current);
+        wheelOrigin.current = null;
       }
       const diff = targetPosRef.current - currentPosRef.current;
       if (diff !== 0) {
@@ -480,6 +294,7 @@ export const HomeStage: React.FC<HomeStageProps> = ({
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
       const primaryDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       const delta = primaryDelta * unit * 0.0036;
+      if (wheelOrigin.current === null) wheelOrigin.current = Math.round(targetPosRef.current);
       lastWheelAt.current = performance.now();
       targetPosRef.current += Math.max(-1.2, Math.min(1.2, delta));
     };
@@ -520,7 +335,7 @@ export const HomeStage: React.FC<HomeStageProps> = ({
   const angleStepRad = Math.PI * 0.24;
   const leftRadiusY = viewport.height * 0.64;
   const leftRadiusX = viewport.width * 0.27;
-  const leftBaseX = viewport.width * 0.053;
+  const leftBaseX = viewport.width * 0.047;
   const rightRadiusY = viewport.height * 0.56;
   const rightRadiusX = viewport.width * 0.84;
   const rightBaseX = viewport.width * 0.26;
@@ -580,7 +395,7 @@ export const HomeStage: React.FC<HomeStageProps> = ({
           const angle = rel * angleStepRad;
           const y = Math.sin(angle) * leftRadiusY;
           const x = leftBaseX - (1 - Math.cos(angle)) * leftRadiusX;
-          const rot = rel * 18;
+          const rot = rel * 25 - 2;
           const scale = Math.max(0.76, 1 - Math.abs(rel) * 0.14);
           const opacity = Math.max(0, Math.min(1, 1 - Math.max(0, Math.abs(rel) - 0.85) * 1.25));
           const isCenter = Math.abs(rel) < 0.45;
@@ -604,28 +419,23 @@ export const HomeStage: React.FC<HomeStageProps> = ({
                   targetPosRef.current = Math.round(currentPosRef.current + rel);
                 }
               }}
-              className="pointer-events-auto absolute top-1/2 left-0 w-[28vw] max-w-[520px] aspect-[1.8] -translate-y-1/2 cursor-pointer will-change-transform"
+              className="pointer-events-auto absolute top-1/2 left-0 w-[28vw] max-w-[520px] aspect-[1.76] -translate-y-1/2 cursor-pointer will-change-transform"
               style={{
-                width: Math.min(520, viewport.width * 0.28),
+                width: Math.min(520, viewport.width * 0.31),
                 transform: `perspective(1100px) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${zOffset.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) skewY(${skewY.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
                 opacity,
                 zIndex: Math.round(20 - Math.abs(rel) * 4),
               }}
             >
               <div
-                className="relative w-full h-full"
+                className="project-print relative w-full h-full"
                 style={{
                   filter: cardDarkSurface
                     ? `drop-shadow(0 ${isCenter ? 16 : 10}px ${isCenter ? 24 : 16}px rgba(0, 0, 0, ${isDarkTheme ? 0.62 : 0.26})) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.22))`
                     : `drop-shadow(0 ${isCenter ? 14 : 9}px ${isCenter ? 22 : 14}px rgba(18, 17, 14, 0.14)) drop-shadow(0 2px 4px rgba(18, 17, 14, 0.08))`,
                 }}
               >
-                <ProjectArtworkCard
-                  project={proj}
-                  active={isCenter}
-                  isDarkTheme={isDarkTheme}
-                  barrelCurve
-                />
+                <ProjectCover project={proj} />
               </div>
             </button>
           );
@@ -641,7 +451,7 @@ export const HomeStage: React.FC<HomeStageProps> = ({
           const angle = rel * angleStepRad;
           const y = -Math.sin(angle) * rightRadiusY;
           const x = -rightBaseX + (1 - Math.cos(angle)) * rightRadiusX;
-          const rot = rel * 24;
+          const rot = rel * 31 + 4;
           const scale = Math.max(0.78, 1 - Math.abs(rel) * 0.14);
           const opacity = Math.max(0, Math.min(1, 1 - Math.max(0, Math.abs(rel) - 0.85) * 1.25));
           const isCenter = Math.abs(rel) < 0.45;
@@ -706,9 +516,9 @@ export const HomeStage: React.FC<HomeStageProps> = ({
           </div>
           <ReactiveTitle
             text={activeProject.title}
-            className="text-[clamp(26px,2.8vw,48px)] font-semibold tracking-[-0.045em] leading-[1.04] text-[var(--ink-primary)] whitespace-nowrap"
+            className="text-[clamp(29px,3.25vw,54px)] font-semibold tracking-[-0.045em] leading-[1.04] text-[var(--ink-primary)] whitespace-nowrap"
           />
-          <div className="mt-4 rounded-full border border-[var(--border-hairline)] px-2.5 py-1 font-mono-tech text-[10px] uppercase tracking-[0.1em] text-[var(--ink-secondary)]">
+          <div className="project-tag mt-3 rounded-full border border-[var(--border-hairline)] px-2.5 py-1 font-mono-tech text-[10px] uppercase tracking-[0.1em] text-[var(--ink-secondary)]">
             {activeProject.studioTag}
           </div>
         </div>
@@ -737,6 +547,19 @@ export const HomeStage: React.FC<HomeStageProps> = ({
         </div>
       </div>
 
+      {!isMobile && (
+        <nav className="project-selector" aria-label="Choose project">
+          <button type="button" aria-label="Previous project" onClick={() => stepBy(-1)}><ArrowLeft /></button>
+          {PROJECTS.map((project, index) => (
+            <button key={project.id} type="button" className="project-stop"
+              aria-label={`Show ${project.title}`} aria-current={index === activeIndex ? 'true' : undefined}
+              onClick={() => { targetPosRef.current = currentPosRef.current + wrapDelta(index - currentPosRef.current, total); }}
+            ><span /></button>
+          ))}
+          <button type="button" aria-label="Next project" onClick={() => stepBy(1)}><ArrowRight /></button>
+        </nav>
+      )}
+
       {/* MOBILE (<= 768px): Touch-friendly project stack */}
       <div className="project-stack relative w-full h-full overflow-y-auto overflow-x-hidden no-scrollbar">
         <div className="relative z-0 max-w-[540px] mx-auto px-4 pt-[114px] pb-12 flex flex-col gap-5">
@@ -759,7 +582,7 @@ export const HomeStage: React.FC<HomeStageProps> = ({
               }}
             >
               <div className="w-full h-[184px] sm:h-[210px] mb-3.5">
-                <ProjectArtworkCard project={proj} active={false} isDarkTheme={isDarkTheme} />
+                <ProjectCover project={proj} />
               </div>
 
               <div className="flex items-start justify-between gap-3">
@@ -821,6 +644,8 @@ export const HomeStage: React.FC<HomeStageProps> = ({
               </button>
             </div>
 
+            <img className="dossier-visual" src={PROJECT_SCREENSHOTS[selectedProject.slug] ?? `/projects/covers/${selectedProject.logoType}.jpg`}
+              alt={PROJECT_SCREENSHOTS[selectedProject.slug] ? `${selectedProject.title} interface` : ''} />
             {/* Title + Repo / Live Actions */}
             <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
               <div>

@@ -819,38 +819,10 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
         className="pointer-events-none fixed top-0 left-0 right-0 h-28 z-30 min-[769px]:hidden bg-gradient-to-b from-[var(--paper-bg)] via-[var(--paper-bg)]/85 to-transparent"
       />
 
-      {/* ===================================================================
-          RIGHT-EDGE PHYSICAL MANILA/PAPER FOLDER TABS
-      =================================================================== */}
-      <aside
-        aria-label="Desk File Tabs"
-        className="hidden min-[769px]:flex fixed right-0 top-[34%] -translate-y-1/2 z-[35] flex-col items-end gap-2.5 pointer-events-none"
-      >
-        <button
-          type="button"
-          onMouseEnter={() => soundFX.tick(840, 0.018, 0.016)}
-          onClick={() => triggerRouteTransition('writing')}
-          title="Open Writing Stage"
-          className="pointer-events-auto relative flex items-center justify-center py-4 pl-2.5 pr-3.5 rounded-l-[8px] border border-r-0 border-black/16 dark:border-white/14 bg-[#EFE7D4] hover:bg-[#F5EEDD] text-[#1A1A18] dark:bg-[#202026] dark:hover:bg-[#27272E] dark:text-[#ECECE7] shadow-[-3px_4px_12px_rgba(0,0,0,0.12),inset_1px_1px_0_rgba(255,255,255,0.65)] dark:shadow-[-4px_6px_16px_rgba(0,0,0,0.52),inset_1px_1px_0_rgba(255,255,255,0.06)] translate-x-[6px] hover:translate-x-0 transition-transform duration-200 ease-out cursor-pointer"
-        >
-          <span className="[writing-mode:vertical-rl] rotate-180 font-mono-tech text-[9.5px] uppercase tracking-[0.16em] font-medium whitespace-nowrap">
-            FILE :: WRITING
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onMouseEnter={() => soundFX.tick(800, 0.018, 0.016)}
-          onClick={() => triggerRouteTransition('lab')}
-          title="Open Lab Stage"
-          className="pointer-events-auto relative flex items-center justify-center py-4 pl-2.5 pr-3.5 rounded-l-[8px] border border-r-0 border-black/16 dark:border-white/14 bg-[#E6DEC8] hover:bg-[#EEE7D3] text-[#1A1A18] dark:bg-[#19191E] dark:hover:bg-[#212128] dark:text-[#ECECE7] shadow-[-3px_4px_12px_rgba(0,0,0,0.12),inset_1px_1px_0_rgba(255,255,255,0.55)] dark:shadow-[-4px_6px_16px_rgba(0,0,0,0.52),inset_1px_1px_0_rgba(255,255,255,0.05)] translate-x-[6px] hover:translate-x-0 transition-transform duration-200 ease-out cursor-pointer"
-        >
-          <span className="[writing-mode:vertical-rl] rotate-180 font-mono-tech text-[9.5px] uppercase tracking-[0.16em] font-medium whitespace-nowrap">
-            FILE :: LAB
-          </span>
-        </button>
-      </aside>
-
+      <nav aria-label="Related work" className="hidden min-[769px]:flex fixed bottom-6 left-1/2 -translate-x-1/2 gap-4 font-mono-tech text-[10px] uppercase text-[var(--ink-secondary)]">
+        <button onClick={() => triggerRouteTransition('writing')} className="cursor-pointer hover:underline">Writing ↗</button>
+        <button onClick={() => triggerRouteTransition('lab')} className="cursor-pointer hover:underline">Lab ↗</button>
+      </nav>
       {/* Responsive Stack Wrapper on <=768px; transparent pass-through on desktop */}
       <div className="w-full max-w-[460px] min-[769px]:max-w-none min-[769px]:w-auto flex flex-col min-[769px]:contents items-center gap-6">
         {/* ===================================================================
@@ -863,7 +835,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
               setFocused('postcard');
             }
           }}
-          className={`relative w-full min-[769px]:w-[min(780px,calc(100vw-6rem))] min-[769px]:max-w-[780px] min-[769px]:aspect-[2/1] transition-all duration-400 ease-out min-[769px]:-translate-y-7 ${
+          className={`desk-postcard relative w-full min-[769px]:w-[min(780px,calc(100vw-6rem))] min-[769px]:max-w-[780px] transition-all duration-400 ease-out min-[769px]:-translate-y-7 ${
             isPostcardFocused
               ? 'z-[68] scale-[1.015] min-[769px]:scale-[1.03] rotate-0 cursor-default'
               : 'z-20 rotate-0 min-[769px]:rotate-[1.1deg] hover:rotate-0 hover:scale-[1.01] cursor-pointer'
@@ -873,9 +845,9 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
           <PaperclipBack />
 
           {/* Postcard Paper Surface (z-10) */}
-          <div className="relative z-10 w-full h-full rounded-[16px] p-5 sm:p-6 min-[769px]:p-7 bg-[#FAF8F2] text-[#171715] border border-black/12 shadow-[0_24px_60px_rgba(0,0,0,0.14)] dark:bg-[#18181B] dark:text-[#F3F3F0] dark:border-white/10 dark:shadow-[0_28px_70px_rgba(0,0,0,0.65)]">
+          <div className="postcard-paper relative z-10 w-full rounded-[4px] p-5 sm:p-6 min-[769px]:p-7 bg-[#FAF8F2] text-[#171715] border border-black/12 shadow-[0_24px_60px_rgba(0,0,0,0.14)] dark:bg-[#18181B] dark:text-[#F3F3F0] dark:border-white/10 dark:shadow-[0_28px_70px_rgba(0,0,0,0.65)]">
             {/* Two-column vintage postcard grid (stacked on <=768px, 2-col on desktop) */}
-            <div className="h-full grid grid-cols-1 min-[769px]:grid-cols-[36%_1fr] gap-5 min-[769px]:gap-7">
+            <div className="grid grid-cols-1 min-[769px]:grid-cols-[36%_1fr] gap-5 min-[769px]:gap-7">
               {/* LEFT SIDE: High-contrast B&W Portrait inside Scalloped SVG Stamp */}
               <div className="flex flex-col justify-between">
                 <ScallopedStampFrame>
@@ -1129,7 +1101,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
             soundFX.tick(620);
             setFocused('telemetry');
           }}
-          className="relative w-full min-[769px]:fixed min-[769px]:bottom-6 lg:bottom-8 min-[769px]:left-6 lg:left-10 min-[769px]:w-[252px] lg:w-[272px] p-4 rounded-[18px] bg-[#161619] dark:bg-[#18181B] text-[#F3F3F0] border border-white/12 dark:border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_22px_54px_rgba(0,0,0,0.42)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_26px_62px_rgba(0,0,0,0.72)] min-[769px]:-rotate-[4.5deg] min-[769px]:hover:-rotate-[1.5deg] min-[769px]:hover:scale-[1.02] transition-all duration-300 z-[25] cursor-pointer"
+          className="desk-hardware relative w-full min-[769px]:fixed min-[769px]:bottom-6 lg:bottom-8 min-[769px]:left-6 lg:left-10 min-[769px]:w-[252px] lg:w-[272px] p-4 rounded-[18px] bg-[#161619] dark:bg-[#18181B] text-[#F3F3F0] border border-white/12 dark:border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_22px_54px_rgba(0,0,0,0.42)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_26px_62px_rgba(0,0,0,0.72)] min-[769px]:-rotate-[4.5deg] min-[769px]:hover:-rotate-[1.5deg] min-[769px]:hover:scale-[1.02] transition-all duration-300 z-[25] cursor-pointer"
         >
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
@@ -1201,7 +1173,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
             setFocused('turntable');
           }}
           style={{ transform: 'perspective(1000px) rotateX(6deg)' }}
-          className="relative w-full min-[769px]:fixed min-[769px]:bottom-6 lg:bottom-8 min-[769px]:right-6 lg:right-10 min-[769px]:w-[258px] lg:w-[276px] p-4 rounded-[18px] bg-[#161619] dark:bg-[#1B1B20] text-[#F4F4F0] border border-white/12 dark:border-white/14 border-b-[3px] border-b-black/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_22px_54px_rgba(0,0,0,0.46)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_26px_64px_rgba(0,0,0,0.75)] min-[769px]:rotate-[4deg] min-[769px]:hover:rotate-[1deg] min-[769px]:hover:scale-[1.02] transition-all duration-300 z-[25] cursor-pointer"
+          className="desk-hardware desk-player relative w-full min-[769px]:fixed min-[769px]:bottom-6 lg:bottom-8 min-[769px]:right-6 lg:right-10 min-[769px]:w-[258px] lg:w-[276px] p-4 rounded-[18px] bg-[#161619] dark:bg-[#1B1B20] text-[#F4F4F0] border border-white/12 dark:border-white/14 border-b-[3px] border-b-black/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_22px_54px_rgba(0,0,0,0.46)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_26px_64px_rgba(0,0,0,0.75)] min-[769px]:rotate-[4deg] min-[769px]:hover:rotate-[1deg] min-[769px]:hover:scale-[1.02] transition-all duration-300 z-[25] cursor-pointer"
         >
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2 font-mono-tech text-[9.5px] uppercase text-neutral-300">
