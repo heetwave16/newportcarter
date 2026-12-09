@@ -1,5 +1,5 @@
 import {
-  ArticleSection,
+  ArticleIssue,
   AwardRecord,
   LabExperiment,
   ProjectItem,
@@ -10,295 +10,279 @@ import {
 export const PROJECTS: ProjectItem[] = [
   {
     id: 1,
-    indexLabel: 'N°01 / 17',
-    title: 'Clay',
+    slug: 'hackstack',
+    indexLabel: 'N°01 / 07',
+    title: 'HackStack',
     year: '2026',
-    tags: ['INTERACTION', 'WEBGL', 'DESIGN SYSTEM'],
+    studioTag: 'CONSTRUCT 2.0 · 2026',
+    tags: ['NEXT.JS', 'AI ROUTER', 'PRISMA'],
     isNew: true,
     accent: '#E8613C',
     secondaryAccent: '#F5B895',
-    logoType: 'clay',
+    logoType: 'hackstack',
     cardDark: true,
     summary:
-      'Reimagining relationship intelligence & GTM automation through sculptural 3D data workflows, tactile table physics, and sub-16ms canvas micro-interactions.',
-    role: 'Lead Design Engineer',
-    client: 'Clay Labs Inc.',
-    metrics: '+42% activation · 60fps Canvas Grid',
-    previewStyle: 'mesh',
+      'AI Hackathon Launchpad turning a 2–3 sentence idea into a 4-tab studio: schema-driven Live App Preview, validated Next.js/Prisma/Vitest code with 1-click ZIP export, 10-slide pitch deck, and 60s demo script.',
+    role: 'Frontend & Shared Contract Architect',
+    client: 'CoNSTruct 2.0 Hackathon',
+    metrics: '4-Tab Live Studio · Multi-Model Router',
+    repoUrl: 'https://github.com/heetwave16',
+    liveUrl: 'https://github.com/heetwave16',
+    stack: ['Next.js', 'TypeScript', 'Prisma', 'Vitest', 'Tailwind CSS'],
+    architecture:
+      'Single canonical TypeScript contract drives the prompt-to-schema generator, live preview renderer, validated ZIP bundler, and slide deck serializer in parallel.',
+    decisions: [
+      {
+        title: 'Schema-driven Live Preview over raw iframe rendering',
+        tradeoff:
+          'Rendering arbitrary generated markup inside a raw iframe caused brittle runtime crashes and slow cold starts during live judging.',
+        outcome:
+          'Defined a strict typed UI schema rendered by deterministic React primitives—cutting preview failures to zero while still exporting full Next.js + Prisma source via 1-click ZIP.',
+      },
+      {
+        title: 'Per-owner folder boundaries + shared contract',
+        tradeoff:
+          'Three teammates shipping simultaneously under a 36-hour hackathon clock risked constant Git merge conflicts.',
+        outcome:
+          'Locked the shared TypeScript contract as the sole cross-boundary interface and isolated UI tabs from backend routing, enabling conflict-free parallel shipping.',
+      },
+    ],
+    previewStyle: 'grid-ui',
   },
   {
     id: 2,
-    indexLabel: 'N°02 / 17',
-    title: 'Vana 2024',
-    year: '2024',
-    tags: ['BRAND LAUNCH', 'THREE.JS', 'MOTION'],
-    accent: '#4F6EF7',
-    secondaryAccent: '#A5B8FF',
-    logoType: 'vana',
-    cardDark: false,
+    slug: 'slate-vision-cli',
+    indexLabel: 'N°02 / 07',
+    title: 'Slate Vision CLI',
+    year: '2026',
+    studioTag: 'CLI SYSTEMS · 2026',
+    tags: ['PYTHON', 'VISION', 'CLI'],
+    isNew: true,
+    accent: '#3B82F6',
+    secondaryAccent: '#93C5FD',
+    logoType: 'slate',
+    cardDark: true,
     summary:
-      'User-owned AI data collective launch experience featuring interactive neural provenance graphs, liquid glass shaders, and tactile token minting.',
-    role: 'Creative Technologist',
-    client: 'Vana Foundation',
-    metrics: '1.2M launch visits · SOTD Winner',
-    previewStyle: 'orbital',
+      'Terminal-first multimodal visual inspection & structured extraction tool for developers who want fast screenshot-to-JSON triage directly from the command line.',
+    role: 'Creator & Systems Engineer',
+    client: 'Open Source Tooling',
+    metrics: 'Streaming JSONL · Composable Pipeline',
+    repoUrl: 'https://github.com/heetwave16',
+    stack: ['Python', 'Typer', 'Rich', 'AsyncIO', 'Structured JSON'],
+    architecture:
+      'Composable command-line pipeline accepting file paths or globs, emitting clean structured JSON lines while keeping human progress indicators separated.',
+    decisions: [
+      {
+        title: 'Strict data-stream vs progress-log separation',
+        tradeoff:
+          'Decorative terminal spinners corrupted downstream JSON parsing when chaining commands together.',
+        outcome:
+          'Separated all progress chrome onto the diagnostic stream so the primary output stays 100% machine-parseable JSONL.',
+      },
+      {
+        title: 'Deterministic local pre-scaling before API dispatch',
+        tradeoff:
+          'Raw 4K Retina captures inflated token latency and payload sizes by 5x.',
+        outcome:
+          'Added lossless aspect-preserving downsampling and edge-contrast normalization locally before upload, cutting latency.',
+      },
+    ],
+    previewStyle: 'terminal',
   },
   {
     id: 3,
-    indexLabel: 'N°03 / 17',
-    title: 'Linear Craft',
+    slug: 'snugg',
+    indexLabel: 'N°03 / 07',
+    title: 'Snugg',
     year: '2025',
-    tags: ['PRODUCT', 'INTERACTION', 'HUD'],
-    accent: '#5E6AD2',
-    secondaryAccent: '#9AA3F2',
-    logoType: 'linear',
-    cardDark: true,
+    studioTag: 'PRODUCT UI · 2025',
+    tags: ['REACT', 'INTERACTION', 'MOTION'],
+    accent: '#D97736',
+    secondaryAccent: '#F3D999',
+    logoType: 'snugg',
+    cardDark: false,
     summary:
-      'Precision keyboard-first release storytelling microsite exploring optical alignment, dark anodized surfaces, and zero-latency command choreography.',
-    role: 'Design Engineer',
-    client: 'Linear',
-    metrics: '0.32s LCP · Custom Spring Engine',
-    previewStyle: 'grid-ui',
+      'Tactile, low-friction web workspace crafted around warm paper palettes, instant keyboard navigation, and zero-lag local state persistence.',
+    role: 'Design & Frontend Engineer',
+    client: 'Independent Build',
+    metrics: 'Sub-16ms interactions · Offline-first',
+    repoUrl: 'https://github.com/heetwave16',
+    stack: ['React', 'TypeScript', 'Tailwind CSS', 'IndexedDB', 'Web Audio'],
+    architecture:
+      'Optimistic local-first state store backed by IndexedDB with custom spring-physics UI primitives and keyboard-first command dispatch.',
+    decisions: [
+      {
+        title: 'Optimistic local-first mutations before network sync',
+        tradeoff:
+          'Waiting on remote round-trips made everyday note and card interactions feel sluggish.',
+        outcome:
+          'Committed all edits immediately to local storage with background reconciliation, achieving instant feel on slow connections.',
+      },
+      {
+        title: 'Strict paper-vs-hardware radius tokens',
+        tradeoff:
+          'Uniform rounded cards made the interface look like another generic SaaS template.',
+        outcome:
+          'Split CSS tokens into crisp 3px paper chrome and generously curved hardware controls for unmistakable tactile hierarchy.',
+      },
+    ],
+    previewStyle: 'editorial',
   },
   {
     id: 4,
-    indexLabel: 'N°04 / 17',
-    title: 'Raycast AI',
+    slug: 'wordcanvas-3d',
+    indexLabel: 'N°04 / 07',
+    title: 'WordCanvas3D',
     year: '2025',
-    tags: ['DESKTOP UI', 'MOTION', 'SHADERS'],
-    accent: '#FF6363',
-    secondaryAccent: '#FFB199',
-    logoType: 'raycast',
+    studioTag: 'WEBGL · 2025',
+    tags: ['THREE.JS', 'WEBGL', 'TYPOGRAPHY'],
+    accent: '#6366F1',
+    secondaryAccent: '#A5B4FC',
+    logoType: 'wordcanvas',
     cardDark: true,
     summary:
-      'Interactive browser-based launcher sandbox demonstrating streaming AI extensions, window management physics, and glassmorphic light refraction.',
-    role: 'Motion & UI Engineer',
-    client: 'Raycast',
-    metrics: '380K sandbox sessions',
-    previewStyle: 'terminal',
-  },
-  {
-    id: 5,
-    indexLabel: 'N°05 / 17',
-    title: 'Daylight DC-1',
-    year: '2025',
-    tags: ['HARDWARE', 'PAPER SHADER', '3D'],
-    accent: '#D99B26',
-    secondaryAccent: '#F3D999',
-    logoType: 'daylight',
-    cardDark: false,
-    summary:
-      'Warm-amber LivePaper computer showcase simulating 60fps reflective e-paper physics, natural sunlight shadows, and stylus ink dispersion right in WebGL.',
-    role: 'Principal WebGL Engineer',
-    client: 'Daylight Computer',
-    metrics: '4.8m avg dwell time',
-    previewStyle: 'hardware',
-  },
-  {
-    id: 6,
-    indexLabel: 'N°06 / 17',
-    title: 'Vercel Ship',
-    year: '2025',
-    tags: ['EVENT', 'GENERATIVE', 'BADGE'],
-    accent: '#171717',
-    secondaryAccent: '#737373',
-    logoType: 'vercel',
-    cardDark: true,
-    summary:
-      'Real-time multiplayer conference stage and physics-simulated lanyard ticket generator powered by custom cloth constraints and edge telemetry.',
-    role: 'Guest Creative Engineer',
-    client: 'Vercel',
-    metrics: '92K live badges minted',
-    previewStyle: 'grid-ui',
-  },
-  {
-    id: 7,
-    indexLabel: 'N°07 / 17',
-    title: 'Cosmos Curate',
-    year: '2024',
-    tags: ['SPATIAL CANVAS', 'INTERACTION'],
-    accent: '#2B5B4E',
-    secondaryAccent: '#8CC4B4',
-    logoType: 'cosmos',
-    cardDark: false,
-    summary:
-      'Infinite spatial moodboard engine with inertial pan-zoom, color-palette extraction shaders, and tactile card-stacking choreography.',
-    role: 'Frontend Architect',
-    client: 'Cosmos',
-    metrics: '10,000+ nodes @ 60fps',
-    previewStyle: 'editorial',
-  },
-  {
-    id: 8,
-    indexLabel: 'N°08 / 17',
-    title: 'Chronicle',
-    year: '2024',
-    tags: ['STORYTELLING', 'DECKS', 'MOTION'],
-    accent: '#7C3AED',
-    secondaryAccent: '#C4B5FD',
-    logoType: 'chronicle',
-    cardDark: true,
-    summary:
-      'Block-based interactive presentation format featuring magnetic snapping widgets, live metric blocks, and keyboard-driven narrative pacing.',
-    role: 'Design Engineer',
-    client: 'Chronicle HQ',
-    metrics: 'Featured on FWA & Read.cv',
-    previewStyle: 'grid-ui',
-  },
-  {
-    id: 9,
-    indexLabel: 'N°09 / 17',
-    title: 'Fey Markets',
-    year: '2025',
-    tags: ['FINTECH', 'DATA VIS', 'CANVAS'],
-    accent: '#10B981',
-    secondaryAccent: '#6EE7B7',
-    logoType: 'fey',
-    cardDark: true,
-    summary:
-      'Craft-obsessed financial research terminal on the web with sub-pixel scrubbable earnings charts, tactile audio feedback, and monochrome clarity.',
-    role: 'Interaction Engineer',
-    client: 'Fey',
-    metrics: 'Zero-lag 50k candle scrubber',
-    previewStyle: 'terminal',
-  },
-  {
-    id: 10,
-    indexLabel: 'N°10 / 17',
-    title: 'Nothing OS 3',
-    year: '2025',
-    tags: ['DOT MATRIX', 'HARDWARE', 'AUDIO'],
-    accent: '#DC2626',
-    secondaryAccent: '#FCA5A5',
-    logoType: 'nothing',
-    cardDark: false,
-    summary:
-      'Interactive Glyph composer and dot-matrix widget playground celebrating industrial transparency and tactile monochrome typography.',
-    role: 'Creative Technologist',
-    client: 'Nothing Tech',
-    metrics: '640K custom glyph loops',
-    previewStyle: 'hardware',
-  },
-  {
-    id: 11,
-    indexLabel: 'N°11 / 17',
-    title: 'Read.cv Posts',
-    year: '2024',
-    tags: ['SOCIAL', 'EDITORIAL', 'MICRO-UI'],
-    accent: '#3B82F6',
-    secondaryAccent: '#93C5FD',
-    logoType: 'readcv',
-    cardDark: false,
-    summary:
-      'Lightweight creative community feed interactions, stamp reactions, and physical paper profile exports built with restraint and warmth.',
-    role: 'Contract Design Engineer',
-    client: 'Read.cv',
-    metrics: 'Community Choice Honoree',
-    previewStyle: 'editorial',
-  },
-  {
-    id: 12,
-    indexLabel: 'N°12 / 17',
-    title: 'Diagram Genius',
-    year: '2023',
-    tags: ['AI TOOLS', 'CANVAS', 'PROTOTYPE'],
-    accent: '#EC4899',
-    secondaryAccent: '#F9A8D4',
-    logoType: 'diagram',
-    cardDark: true,
-    summary:
-      'Playful orbital toolset showcasing generative vector auto-completion, magic cursor prediction, and node-graph shader toys.',
-    role: 'Design Technologist',
-    client: 'Diagram (Acquired by Figma)',
-    metrics: '2.4M launch video + demo views',
+      'Interactive 3D spatial typography canvas built in Three.js with spring-damped camera orbits, procedural mesh extrusion, and real-time lighting presets.',
+    role: 'Creative Graphics Engineer',
+    client: 'Graphics R&D',
+    metrics: '60fps Instanced Geometry · Custom Orbit Rig',
+    repoUrl: 'https://github.com/heetwave16',
+    stack: ['Three.js', 'TypeScript', 'WebGL', 'GLSL', 'Vite'],
+    architecture:
+      'Single-pass WebGL scene graph using instanced glyph geometries, damped spherical camera interpolation, and zero-allocation animation loops.',
+    decisions: [
+      {
+        title: 'Instanced meshes + geometry disposal discipline',
+        tradeoff:
+          'Regenerating extruded text geometries on every keystroke leaked GPU buffers and dropped frame rates.',
+        outcome:
+          'Pooled reusable geometry buffers and explicitly disposed stale meshes on unmount, holding a flat 60fps during live typing.',
+      },
+      {
+        title: 'Canvas texture baking for crisp micro-typography',
+        tradeoff:
+          'High-poly 3D font extrusion bloated bundle sizes and aliased at small scales.',
+        outcome:
+          'Rendered high-DPI 2D canvas textures with mipmap anisotropy onto curved 3D planes for razor-sharp edges at a fraction of the vertex cost.',
+      },
+    ],
     previewStyle: 'orbital',
   },
   {
-    id: 13,
-    indexLabel: 'N°13 / 17',
-    title: 'Luma Dream',
+    id: 5,
+    slug: 'filee',
+    indexLabel: 'N°05 / 07',
+    title: 'Filee',
     year: '2025',
-    tags: ['GENERATIVE VIDEO', 'WEBGL', 'NEW'],
-    isNew: true,
-    accent: '#0EA5E9',
-    secondaryAccent: '#7DD3FC',
-    logoType: 'luma',
-    cardDark: true,
-    summary:
-      'Camera-path keyframe director interface allowing creators to sculpt 3D dolly trajectories directly inside browser viewports.',
-    role: 'Lead UI & 3D Engineer',
-    client: 'Luma AI',
-    metrics: 'Webby Best Visual Design Nominee',
-    previewStyle: 'mesh',
-  },
-  {
-    id: 14,
-    indexLabel: 'N°14 / 17',
-    title: 'TE Field Kit',
-    year: '2024',
-    tags: ['INDUSTRIAL', 'SYNTH', 'WEB AUDIO'],
-    accent: '#F97316',
-    secondaryAccent: '#FDBA74',
-    logoType: 'teenage',
+    studioTag: 'UTILITY · 2025',
+    tags: ['TYPESCRIPT', 'FILESYSTEM', 'UX'],
+    accent: '#10B981',
+    secondaryAccent: '#6EE7B7',
+    logoType: 'filee',
     cardDark: false,
     summary:
-      'Tactile anodized aluminum rotary encoders and polyphonic WebAudio tape loops inspired by portable Swedish field synthesizers.',
-    role: 'Independent R&D',
-    client: 'Studio Exploratory',
-    metrics: 'Featured on Siteinspire',
+      'Fast, keyboard-driven file triage and inspection utility designed to organize messy folders with deterministic rules and instant previews.',
+    role: 'Full-Stack Builder',
+    client: 'Developer Productivity',
+    metrics: 'Zero-mouse triage · Rule-based routing',
+    repoUrl: 'https://github.com/heetwave16',
+    stack: ['TypeScript', 'Node.js', 'React', 'Vite', 'Pattern Matching'],
+    architecture:
+      'Rule-engine pipeline pairing dry-run previews with atomic move operations and reversible undo manifests.',
+    decisions: [
+      {
+        title: 'Mandatory dry-run diff before any folder reorganization',
+        tradeoff:
+          'Silent auto-sorting risks misplacing active project assets and breaking relative paths.',
+        outcome:
+          'Built a tabular dry-run preview with reversible move manifests so every batch rename or sort can be rolled back in one keystroke.',
+      },
+      {
+        title: 'Extension + header signature classification',
+        tradeoff:
+          'Relying solely on filename extensions misclassified extensionless scripts and exported archives.',
+        outcome:
+          'Added lightweight header inspection for common document and archive formats alongside glob rules.',
+      },
+    ],
+    previewStyle: 'grid-ui',
+  },
+  {
+    id: 6,
+    slug: 'py-game-vault',
+    indexLabel: 'N°06 / 07',
+    title: 'Py Game Vault',
+    year: '2025',
+    studioTag: 'PYTHON ARCADE · 2025',
+    tags: ['PYTHON', 'PYGAME', 'PHYSICS'],
+    accent: '#F59E0B',
+    secondaryAccent: '#FDE68A',
+    logoType: 'pygamevault',
+    cardDark: true,
+    summary:
+      'Modular Python arcade vault housing classic game loops (Snake, Brick Breaker, Particle Physics) built atop a shared fixed-timestep update engine.',
+    role: 'Systems & Game Loop Author',
+    client: 'CS Fundamentals Project',
+    metrics: 'Fixed-timestep 60Hz loop · Modular Cartridges',
+    repoUrl: 'https://github.com/heetwave16',
+    stack: ['Python', 'Pygame', 'Fixed-Timestep Loop', 'AABB Collision'],
+    architecture:
+      'Shared cartridge interface decouples game physics from frame rendering, allowing new mini-games to plug into one launcher.',
+    decisions: [
+      {
+        title: 'Fixed-timestep accumulator over variable dt',
+        tradeoff:
+          'Variable frame deltas caused inconsistent snake speeds and tunneling glitches across different laptop refresh rates.',
+        outcome:
+          'Implemented a deterministic 60Hz physics accumulator so collision detection and movement behave identically on 60Hz and 120Hz displays.',
+      },
+      {
+        title: 'Cartridge abstraction for shared launcher',
+        tradeoff:
+          'Duplicating event loops, pause menus, and high-score storage across games created maintenance bloat.',
+        outcome:
+          'Extracted a single host shell managing input bindings, sound mute, and JSON score persistence for every game cartridge.',
+      },
+    ],
     previewStyle: 'hardware',
   },
   {
-    id: 15,
-    indexLabel: 'N°15 / 17',
-    title: 'Runway Gen-3',
-    year: '2024',
-    tags: ['RESEARCH', 'EDITORIAL', 'CINEMA'],
-    accent: '#1E293B',
-    secondaryAccent: '#94A3B8',
-    logoType: 'runway',
-    cardDark: true,
-    summary:
-      'Editorial research publication combining classical Swiss print grids with frame-accurate interactive latent video scrubbers.',
-    role: 'Creative Frontend',
-    client: 'Runway ML',
-    metrics: 'Awwwards SOTD · Dev Award',
-    previewStyle: 'editorial',
-  },
-  {
-    id: 16,
-    indexLabel: 'N°16 / 17',
-    title: 'Arc Palette',
-    year: '2024',
-    tags: ['BROWSER', 'COLOR', 'PHYSICS'],
-    accent: '#8B5CF6',
-    secondaryAccent: '#DDD6FE',
-    logoType: 'arc',
+    id: 7,
+    slug: 'dcw-rop',
+    indexLabel: 'N°07 / 07',
+    title: 'DCW-ROP Ledger',
+    year: '2025',
+    studioTag: 'DATA AUTOMATION · 2025',
+    tags: ['PYTHON', 'OPENPYXL', 'AUTOMATION'],
+    accent: '#0F766E',
+    secondaryAccent: '#5EEAD4',
+    logoType: 'dcwrop',
     cardDark: false,
     summary:
-      'Tactile easel and theme mixer with perceptual OKLCH color blending, sticker peel physics, and shareable sonic postcards.',
-    role: 'Design Engineer',
-    client: 'The Browser Company',
-    metrics: '510K shared themes',
+      'Automated operational bookkeeping and inventory reconciliation pipeline generating audit-ready, formula-linked multi-sheet Excel workbooks via Python and openpyxl.',
+    role: 'Automation Engineer',
+    client: 'Operations & Inventory Pipeline',
+    metrics: 'Zero manual formula errors · Dynamic Excel models',
+    repoUrl: 'https://github.com/heetwave16',
+    stack: ['Python', 'openpyxl', 'Pandas', 'Data Validation', 'Excel Formulas'],
+    architecture:
+      'Idempotent Python ETL pipeline ingesting raw daily transaction logs, validating SKU/date schemas, and emitting styled workbooks with live SUMIFS and INDEX-MATCH rollups.',
+    decisions: [
+      {
+        title: 'Live Excel formulas instead of hardcoded Python totals',
+        tradeoff:
+          'Writing static precomputed values broke downstream sheets whenever operators adjusted a quantity manually in Excel.',
+        outcome:
+          'Emitted dynamic cell-referenced SUM and SUMIFS formulas via openpyxl, preserving live spreadsheet auditability.',
+      },
+      {
+        title: 'Strict schema validation before workbook emission',
+        tradeoff:
+          'Malformed dates or duplicate invoice IDs silently poisoned monthly summaries.',
+        outcome:
+          'Added a pre-flight validation pass that flags anomalies in a dedicated exceptions sheet before generating the master ledger.',
+      },
+    ],
     previewStyle: 'mesh',
-  },
-  {
-    id: 17,
-    indexLabel: 'N°17 / 17',
-    title: 'CO Archive v3',
-    year: '2026',
-    tags: ['PERSONAL', 'PAPER ENGINE', 'NEW'],
-    isNew: true,
-    accent: '#18181B',
-    secondaryAccent: '#A1A1AA',
-    logoType: 'studio',
-    cardDark: true,
-    summary:
-      'This living studio desk — uniting procedural torn-paper curtains, live edge telemetry, physical desk artifacts, and interactive WebGL studies.',
-    role: 'Creator & Engineer',
-    client: 'Carter Ogunsola Studio',
-    metrics: 'Custom Paper & Physics Runtime',
-    previewStyle: 'hardware',
   },
 ];
 
@@ -314,29 +298,63 @@ export const LAB_EXPERIMENTS: LabExperiment[] = [
     description:
       'Generative halftone dot matrix that scales up and deepens to rich carbon ink in a spring-damped radial field around pointer motion.',
     hint: 'Move cursor across the field · Click anywhere to trigger a radial ripple wave',
+    inspector: {
+      formula: 'r(d) = r0 + dr * exp(-(d / sigma)^2) + A*sin(k*d - w*t)',
+      constants: [
+        { label: 'GRID PITCH', value: '24 px' },
+        { label: 'FALLOFF SIGMA', value: '130 px' },
+        { label: 'RIPPLE DECAY', value: '0.94 / frame' },
+        { label: 'RENDERER', value: '2D Canvas DPR' },
+      ],
+      sourceFile: 'src/components/lab/PolkaDotsDemo.tsx',
+      repoPath: 'https://github.com/heetwave16/newportcarter',
+    },
   },
   {
     id: 2,
     code: '02',
-    slug: 'dial',
-    title: 'Dial',
-    tags: ['ROTARY UI', 'MOMENTUM', 'PHYSICS'],
+    slug: 'awk-pipeline',
+    title: 'AWK Field Bench',
+    tags: ['SYSTEMS', 'PARSING', 'NEW'],
     year: '2026',
     isNew: true,
     description:
-      'Mechanical rotary selector ring with damped angular inertia, magnetic detent snapping, and optical contrast falloff along the perimeter.',
-    hint: 'Scroll wheel or click & drag the ring to rotate · Click an icon to snap',
+      'Interactive AWK one-liner & field-splitting workbench: hover $1..$5, pattern predicates, or FS tokens to highlight live matched columns and aggregated output.',
+    hint: 'Pick a preset or edit the AWK rule · Hover tokens ($1-$5) to highlight matched columns live',
+    inspector: {
+      formula: 'record -> split(FS) -> filter(pattern) -> action -> output',
+      constants: [
+        { label: 'FIELD SEP (FS)', value: 'whitespace / comma' },
+        { label: 'ENGINE MODE', value: 'Deterministic AST' },
+        { label: 'OSS CONTEXT', value: 'S-AI-Projects/awk' },
+        { label: 'LATENCY', value: '< 1 ms / pass' },
+      ],
+      sourceFile: 'src/components/lab/AwkPipelineDemo.tsx',
+      repoPath: 'https://github.com/heetwave16/newportcarter',
+    },
   },
   {
     id: 3,
     code: '03',
-    slug: 'live-cursors',
-    title: 'Live Cursors',
-    tags: ['MULTIPLAYER', 'SPLINES', 'PRESENCE'],
-    year: '2025',
+    slug: 'quant-signal',
+    title: 'Quant Alpha Scope',
+    tags: ['QUANT', 'DATA', 'NEW'],
+    year: '2026',
+    isNew: true,
     description:
-      'High-frequency cursor interpolation study modeling smooth Catmull-Rom peer trajectories, ephemeral chat pills, and collaborative reactions.',
-    hint: 'Move cursor inside the studio board · Click to drop a live stamp reaction',
+      'Interactive cross-sectional alpha simulator: tune decay half-life, lookback window, and market neutralization to watch the live equity curve, Sharpe, Turnover, and Fitness react.',
+    hint: 'Drag Decay, Lookback, and Neutralization sliders to recompute equity curve & Sharpe in real time',
+    inspector: {
+      formula: 'alpha_t = rank(SMA_L(r) - r_t) * exp(-lambda) ; SR = mu / sigma * sqrt(252)',
+      constants: [
+        { label: 'HORIZON', value: '252 trading days' },
+        { label: 'ANNUALIZATION', value: 'sqrt(252)' },
+        { label: 'FITNESS', value: 'SR * sqrt(|ret| / max(to, 0.125))' },
+        { label: 'ENGINE', value: 'Canvas + TypedArray' },
+      ],
+      sourceFile: 'src/components/lab/QuantSignalDemo.tsx',
+      repoPath: 'https://github.com/heetwave16/newportcarter',
+    },
   },
   {
     id: 4,
@@ -347,19 +365,42 @@ export const LAB_EXPERIMENTS: LabExperiment[] = [
     year: '2026',
     isNew: true,
     description:
-      'Tactile 3D handheld device combining a playable pixel mini-game, full damped 3D hardware orbit inspection, and translucent X-Ray PCB cutaway.',
-    hint: 'Switch between PLAY, ORBIT (drag to rotate / scroll to zoom), and X-RAY shell modes',
+      'Tactile 3D handheld loaded with a Py Game Vault Snake cartridge — combining playable pixel arcade controls, damped 3D orbit inspection, and translucent X-Ray PCB cutaway.',
+    hint: 'Switch between PLAY (Py Game Vault cartridge), ORBIT (drag to rotate), and X-RAY PCB mode',
+    inspector: {
+      formula: 'theta(t+1) = theta(t) + (theta_target - theta(t)) * 0.12',
+      constants: [
+        { label: 'CARTRIDGE', value: 'PY_GAME_VAULT v1' },
+        { label: 'SHELL SHADER', value: 'Physical + X-Ray' },
+        { label: 'ORBIT DAMPING', value: '0.12 lerp' },
+        { label: 'ENGINE', value: 'Three.js WebGL' },
+      ],
+      sourceFile: 'src/components/lab/PocketPalDemo.tsx',
+      repoPath: 'https://github.com/heetwave16/newportcarter',
+    },
   },
   {
     id: 5,
     code: '05',
-    slug: 'heart',
-    title: 'Heart',
-    tags: ['PARTICLES', 'SPRING', 'ORGANIC'],
-    year: '2025',
+    slug: 'pid-tuning',
+    title: 'PID Tuning Bench',
+    tags: ['CONTROL', 'PHYSICS', 'NEW'],
+    year: '2026',
+    isNew: true,
     description:
-      'Parametric cardiac lattice composed of 420 spring-tethered ink nodes pulsing in harmonic systole/diastole rhythm and scattering under touch.',
-    hint: 'Hover to perturb the lattice · Click & hold to charge a harmonic pulse',
+      'Drag a physical spring-mass block away from setpoint while a live oscilloscope plots response curve, overshoot %, and settling time against Kp, Ki, and Kd.',
+    hint: 'Drag the mass block or click Step Impulse · Tune Kp / Ki / Kd to eliminate overshoot',
+    inspector: {
+      formula: 'u(t) = Kp*e(t) + Ki*integral(e) + Kd*de/dt',
+      constants: [
+        { label: 'TIMESTEP dt', value: '1 / 60 s (fixed)' },
+        { label: 'MASS m', value: '1.0 kg' },
+        { label: 'TRACE BUFFER', value: '240 samples' },
+        { label: 'METRICS', value: 'Overshoot % · Ts' },
+      ],
+      sourceFile: 'src/components/lab/PidTuningDemo.tsx',
+      repoPath: 'https://github.com/heetwave16/newportcarter',
+    },
   },
   {
     id: 6,
@@ -371,6 +412,17 @@ export const LAB_EXPERIMENTS: LabExperiment[] = [
     description:
       'Real-time Three.js architectural composition balancing matte ceramic primitives, brushed chrome torus knots, and pointer-steered studio key lights.',
     hint: 'Move mouse or drag to orbit · Toggle Wireframe & Material presets below',
+    inspector: {
+      formula: 'I = k_a + k_d(N.L) + k_s(N.H)^alpha',
+      constants: [
+        { label: 'MESH', value: 'TorusKnot + Primitives' },
+        { label: 'KEY LIGHT', value: 'Pointer-steered' },
+        { label: 'ANTIALIAS', value: 'MSAA 4x / DPR 2' },
+        { label: 'ENGINE', value: 'Three.js r187' },
+      ],
+      sourceFile: 'src/components/lab/ThreeJsSceneDemo.tsx',
+      repoPath: 'https://github.com/heetwave16/newportcarter',
+    },
   },
   {
     id: 7,
@@ -382,18 +434,40 @@ export const LAB_EXPERIMENTS: LabExperiment[] = [
     isNew: true,
     description:
       'Reimagines the browser scrollbar as a context-aware hardware capsule that morphs smoothly between Music Player, Precision Track, and Live Clock.',
-    hint: 'Scroll inside the inner frame to morph the right-pinned black capsule across 3 states',
+    hint: 'Scroll inside the stage to morph the right-pinned capsule across 3 states',
+    inspector: {
+      formula: 'state = f(scrollProgress in [0, 1], idleMs)',
+      constants: [
+        { label: 'CAPSULE', value: '36 x 155 px' },
+        { label: 'STATES', value: 'Track · Audio · Clock' },
+        { label: 'EASING', value: 'cubic-bezier(.22,1,.36,1)' },
+        { label: 'TIMEZONE', value: 'Asia/Kolkata IST' },
+      ],
+      sourceFile: 'src/components/lab/DynamicScrollbarDemo.tsx',
+      repoPath: 'https://github.com/heetwave16/newportcarter',
+    },
   },
   {
     id: 8,
     code: '08',
-    slug: 'kinetic-type',
-    title: 'Kinetic Matrix',
-    tags: ['TYPOGRAPHY', 'VARIABLE', 'FIELD'],
-    year: '2025',
+    slug: 'dial',
+    title: 'Dial',
+    tags: ['ROTARY UI', 'MOMENTUM', 'PHYSICS'],
+    year: '2026',
     description:
-      'Spatial glyph matrix where font weight, slant, and optical scale respond continuously to cursor proximity and velocity vectors.',
-    hint: 'Sweep pointer across the typographic grid to bend weight and axis',
+      'Mechanical rotary selector ring with damped angular inertia, magnetic detent snapping, and optical contrast falloff along the perimeter.',
+    hint: 'Scroll wheel or click & drag the ring to rotate · Click an icon to snap',
+    inspector: {
+      formula: 'w(t+1) = w(t)*0.92 - k_snap*(theta - theta_detent)',
+      constants: [
+        { label: 'DETENTS', value: '12 stops (30 deg)' },
+        { label: 'ANGULAR DAMP', value: '0.92' },
+        { label: 'AUDIO', value: 'WebAudio detentClick' },
+        { label: 'INPUT', value: 'Wheel + Pointer Drag' },
+      ],
+      sourceFile: 'src/components/lab/DialDemo.tsx',
+      repoPath: 'https://github.com/heetwave16/newportcarter',
+    },
   },
   {
     id: 9,
@@ -401,10 +475,21 @@ export const LAB_EXPERIMENTS: LabExperiment[] = [
     slug: 'spring-dock',
     title: 'Coupled Springs',
     tags: ['PHYSICS', 'HOOKE LAW', 'UI'],
-    year: '2024',
+    year: '2025',
     description:
       'Neighbor-coupled harmonic oscillator bar where plucking any module propagates realistic energy waves through adjacent elements.',
     hint: 'Hover rapidly or click any pill bar to pluck the coupled spring chain',
+    inspector: {
+      formula: 'F_i = -k*x_i + c*(x_{i-1} + x_{i+1} - 2*x_i) - b*v_i',
+      constants: [
+        { label: 'STIFFNESS k', value: '0.18' },
+        { label: 'COUPLING c', value: '0.24' },
+        { label: 'DAMPING b', value: '0.86' },
+        { label: 'NODES', value: '18 bars' },
+      ],
+      sourceFile: 'src/components/lab/CoupledSpringsDemo.tsx',
+      repoPath: 'https://github.com/heetwave16/newportcarter',
+    },
   },
   {
     id: 10,
@@ -412,10 +497,21 @@ export const LAB_EXPERIMENTS: LabExperiment[] = [
     slug: 'paper-crease',
     title: 'Origami Fold',
     tags: ['3D CSS', 'LIGHTING', 'TACTILE'],
-    year: '2024',
+    year: '2025',
     description:
       'Interactive multi-panel accordion sheet calculating real-time Specular & Lambertian paper crease shading from fold angle.',
     hint: 'Drag the horizontal slider or move horizontally to fold and unfold the sheet',
+    inspector: {
+      formula: 'L(theta) = L_ambient + L_dir * max(0, cos(theta))',
+      constants: [
+        { label: 'PANELS', value: '6 hinged strips' },
+        { label: 'MAX FOLD', value: '+/- 72 deg' },
+        { label: 'PERSPECTIVE', value: '1200 px' },
+        { label: 'SHADING', value: 'Lambertian CSS' },
+      ],
+      sourceFile: 'src/components/lab/OrigamiFoldDemo.tsx',
+      repoPath: 'https://github.com/heetwave16/newportcarter',
+    },
   },
   {
     id: 11,
@@ -423,10 +519,21 @@ export const LAB_EXPERIMENTS: LabExperiment[] = [
     slug: 'tape-scrub',
     title: 'Reel Scrub',
     tags: ['AUDIO', 'TAPE', 'MECHANICAL'],
-    year: '2024',
+    year: '2025',
     description:
       'Dual-spool magnetic tape transport with variable tension arm physics and scrubbable waveform playhead.',
     hint: 'Drag horizontally across the waveform to scrub the twin tape reels',
+    inspector: {
+      formula: 'r_takeup = sqrt(r_min^2 + p*(r_max^2 - r_min^2))',
+      constants: [
+        { label: 'SPOOLS', value: 'Dual coupled' },
+        { label: 'SCRUB RANGE', value: '0.00 -> 1.00' },
+        { label: 'TENSION ARM', value: 'Velocity-coupled' },
+        { label: 'WAVEFORM', value: '64-bin procedural' },
+      ],
+      sourceFile: 'src/components/lab/ReelScrubDemo.tsx',
+      repoPath: 'https://github.com/heetwave16/newportcarter',
+    },
   },
 ];
 
@@ -434,101 +541,90 @@ export const AWARDS_ON_FILE: AwardRecord[] = [
   {
     id: 'aw-01',
     year: '2026',
-    organization: 'Awwwards',
-    recognition: 'Site of the Day + Developer Award',
-    project: 'Carter Ogunsola Studio v3',
-    tags: ['PORTFOLIO', 'CRAFT'],
+    organization: 'CoNSTruct 2.0 · NST-ADYPU',
+    recognition: 'Built & Shipped HackStack',
+    project: 'AI Hackathon Launchpad · 4-Tab Studio',
+    tags: ['HACKATHON', 'NEXT.JS', 'AI'],
+    url: 'https://github.com/heetwave16',
   },
   {
     id: 'aw-02',
-    year: '2025',
-    organization: 'FWA',
-    recognition: 'FWA of the Day',
-    project: 'Clay Interactive Launch',
-    tags: ['WEBGL', 'INTERACTION'],
+    year: '2026',
+    organization: 'Open Source · S-AI-Projects/awk',
+    recognition: 'Merged Pull Requests — Field Parsing & Edge Cases',
+    project: 'POSIX / Extended AWK Implementation',
+    tags: ['OPEN SOURCE', 'SYSTEMS', 'PR'],
+    url: 'https://github.com/S-AI-Projects/awk',
   },
   {
     id: 'aw-03',
     year: '2025',
-    organization: 'The Webby Awards',
-    recognition: 'Nominee — Best Visual Design (Function)',
-    project: 'Luma Dream Camera Director',
-    tags: ['3D UI', 'AI'],
+    organization: 'IIT Madras BS Degree',
+    recognition: 'Data Science & Applications Track',
+    project: 'Statistics, Computational Thinking & Python',
+    tags: ['DATA SCIENCE', 'COURSEWORK'],
   },
   {
     id: 'aw-04',
     year: '2025',
-    organization: 'Awwwards',
-    recognition: 'Site of the Day',
-    project: 'Runway Gen-3 Research Essay',
-    tags: ['EDITORIAL', 'MOTION'],
+    organization: 'Newton School of Technology (NST-ADYPU)',
+    recognition: 'B.Tech CS & AI Undergraduate',
+    project: 'Algorithms, Web Systems & Applied Engineering',
+    tags: ['PUNE', 'CS & AI'],
   },
   {
     id: 'aw-05',
-    year: '2024',
-    organization: 'Siteinspire',
-    recognition: 'Featured Interactive Studio',
-    project: 'Vana 2024 Collective',
-    tags: ['BRAND', 'SHADERS'],
-  },
-  {
-    id: 'aw-06',
-    year: '2024',
-    organization: 'Read.cv',
-    recognition: 'Staff Pick — Engineering & Motion',
-    project: 'Pocket Pal & Dynamic HUD Series',
-    tags: ['LAB', 'PROTOTYPING'],
-  },
-  {
-    id: 'aw-07',
-    year: '2023',
-    organization: 'Lovie Awards',
-    recognition: 'Gold — Experimental & Innovation',
-    project: 'Diagram Spatial Prototypes',
-    tags: ['CANVAS', 'TOOLS'],
+    year: '2025',
+    organization: 'GitHub · heetwave16',
+    recognition: 'Shipped 7+ Public Systems & UI Projects',
+    project: 'HackStack, Slate Vision CLI, WordCanvas3D, Py Game Vault, DCW-ROP',
+    tags: ['PORTFOLIO', 'SHIPPED'],
+    url: 'https://github.com/heetwave16',
   },
 ];
 
 export const WORK_THE_RECORD: WorkRecord[] = [
   {
     id: 'wk-01',
-    period: '2024 — PRESENT',
-    company: 'Carter Ogunsola Studio',
-    role: 'Principal Design Engineer & Founder',
-    location: 'New York / Remote',
+    period: '2025 — PRESENT',
+    company: 'Newton School of Technology (NST-ADYPU)',
+    role: 'B.Tech CS & AI · Builder & Systems Student',
+    location: 'Pune, India',
     summary:
-      'Partnering with ambitious technology companies (Clay, Luma, Daylight, Vana) to craft flagship product launches, WebGL hardware Twins, and tactile design systems.',
-    tags: ['FOUNDER', 'WEBGL', 'DESIGN ENG'],
+      'Building full-stack web apps, WebGL interfaces, and developer CLIs while collaborating in rapid hackathon teams (CoNSTruct 2.0 · HackStack) and contributing to open-source tooling.',
+    tags: ['CS & AI', 'FULL-STACK', 'WEBGL'],
+    url: 'https://github.com/heetwave16',
   },
   {
     id: 'wk-02',
-    period: '2022 — 2024',
-    company: 'Linear / Partner Studio',
-    role: 'Senior Staff Interaction Engineer',
-    location: 'San Francisco',
+    period: '2025 — PRESENT',
+    company: 'IIT Madras BS in Data Science',
+    role: 'Dual-Track Data Science Student',
+    location: 'Remote / India',
     summary:
-      'Engineered high-craft marketing storytelling, bespoke motion primitives, real-time performance HUDs, and interactive product sandboxes.',
-    tags: ['INTERACTION', 'SYSTEMS', '60FPS'],
+      'Studying mathematical foundations, probability, statistics, and quantitative modeling alongside systems programming and Python data pipelines.',
+    tags: ['DATA SCIENCE', 'QUANT', 'PYTHON'],
   },
   {
     id: 'wk-03',
-    period: '2021 — 2022',
-    company: 'Diagram (Acquired by Figma)',
-    role: 'Design Technologist',
-    location: 'New York',
+    period: '2025 — 2026',
+    company: 'Open Source — S-AI-Projects/awk',
+    role: 'Open-Source Contributor',
+    location: 'GitHub',
     summary:
-      'Prototyped AI-assisted canvas tools, spatial cursor choreography, and playful generative brand experiences across web and plugin runtimes.',
-    tags: ['AI', 'CANVAS', 'FIGMA'],
+      'Authored and merged pull requests targeting AWK field-splitting behavior, test coverage, and parser edge cases with clean, minimal diffs.',
+    tags: ['AWK', 'PARSERS', 'TESTING'],
+    url: 'https://github.com/S-AI-Projects/awk',
   },
   {
     id: 'wk-04',
-    period: '2019 — 2021',
-    company: 'Instrument',
-    role: 'Creative Frontend Developer',
-    location: 'Portland / NY',
+    period: '2024 — PRESENT',
+    company: 'Independent Automation & Tooling (DCW-ROP)',
+    role: 'Python & Workflow Automation Builder',
+    location: 'Vasai-Virar / Pune',
     summary:
-      'Built flagship interactive web architectures, custom GLSL transitions, and accessible editorial platforms for global technology brands.',
-    tags: ['GLSL', 'ARCHITECTURE', 'EDITORIAL'],
+      'Designed automated Excel ledger generation pipelines (openpyxl), daily inventory reconciliation scripts, and local-first productivity tools used in real operations.',
+    tags: ['PYTHON', 'OPENPYXL', 'ETL'],
   },
 ];
 
@@ -562,69 +658,112 @@ export const VINYL_TRACKS: VinylTrack[] = [
   },
 ];
 
-export const PERSONAL_STARTER_ARTICLE: {
-  number: string;
-  title: string;
-  subtitle: string;
-  date: string;
-  readTime: string;
-  sections: ArticleSection[];
-} = {
-  number: '01',
-  title: 'The personal starter',
-  subtitle:
-    'Why your personal corner of the internet should feel like an open workbench rather than a laminated résumé.',
-  date: 'FEBRUARY 2026',
-  readTime: '6 MIN READ',
-  sections: [
-    {
-      id: 'why-start-personal',
-      number: '01',
-      heading: 'Why start personal',
-      paragraphs: [
-        'Every few years the web converges on a polite uniform. Right now, most portfolios share the exact same Bento boxes, the exact same 12-column hero, and the exact same muted SaaS gradients. They communicate competence, certainly — yet they rarely leave a fingerprint.',
-        'When I sat down to rebuild carterogunsola.com, I wanted to strip away the corporate landing-page posture and ask a simpler question: what sits on my actual physical desk? Heavytooth grey drafting paper, a stack of stamped postcards, a pocket synth, an old studio pass on a woven lanyard, and half-finished notebooks.',
-      ],
-      pullQuote:
-        'A personal website is the last uncompromised room on the internet where no stakeholder can sand off your edges.',
-    },
-    {
-      id: 'tactile-metaphors',
-      number: '02',
-      heading: 'Tactile metaphors over flat chrome',
-      paragraphs: [
-        'Digital interfaces spend enormous effort pretending screens are weightless glass. Paradoxically, the moments people remember most are the ones that borrow honest cues from physical matter: the fibrous tear of heavy paper between chapters, the slight rotational inertia of a rotary dial, or a postcard you have to turn over to read.',
-        'Skeuomorphism failed when it imitated leather stitching for vanity. Tactile computing succeeds when physical behavior clarifies state — when momentum tells you how many items remain on an arc, or when flipping a studio badge rewards curiosity with an unexpected note on the back.',
-      ],
-    },
-    {
-      id: 'motion-with-weight',
-      number: '03',
-      heading: 'Motion with real mass',
-      paragraphs: [
-        'Linear CSS transitions feel synthetic because nothing in nature starts and stops instantaneously. Giving UI elements spring tension, subtle angular drag, and sub-pixel settle curves bridges the gap between cold DOM rectangles and objects your hands intuitively understand.',
-        'Across the Lab section, nearly every experiment starts as a 40-line physics sketch: coupled springs, Catmull-Rom cursor splines, or a scrollbar HUD that recognizes whether you are listening, reading, or checking the hour.',
-      ],
-      pullQuote:
-        'Treat milliseconds like material. A 350ms damped spring communicates care long before a visitor reads a single paragraph.',
-    },
-    {
-      id: 'tools-and-craft',
-      number: '04',
-      heading: 'The starter kit mindset',
-      paragraphs: [
-        'People often delay publishing their own site for two years waiting for magnum-opus case studies. Instead, treat your domain as a starter kit — ship a clean stage, wire up a Lab route where rough prototypes can breathe in daylight, and keep an honest paper trail of what you are learning.',
-        'Perfection is sterile; momentum is magnetic. Put one strange, joyful artifact on the page today, then come back next Sunday and add another.',
-      ],
-    },
-    {
-      id: 'closing-notes',
-      number: '05',
-      heading: 'Closing notes',
-      paragraphs: [
-        'If you are building something unconventional — a piece of hardware that needs a digital twin, a creative tool that deserves 60fps grace, or a brand launch that refuses to look templated — drop a letter on the Contact sheet.',
-        'Thanks for spending a few minutes at the desk. Feel free to spin a record before you leave.',
-      ],
-    },
-  ],
-};
+export const ARTICLE_ISSUES: ArticleIssue[] = [
+  {
+    slug: 'designing-a-tactile-engineer-portfolio',
+    number: '01',
+    title: 'Designing a Tactile Engineer Portfolio',
+    subtitle:
+      'Why an engineering portfolio should feel like an inspected workbench — real telemetry, real physics, and zero fake social proof.',
+    date: 'NOVEMBER 2026',
+    readTime: '5 MIN READ',
+    author: 'Heet Mehta',
+    sections: [
+      {
+        id: 'surface-restraint',
+        number: '01',
+        heading: 'Surface restraint over SaaS templates',
+        paragraphs: [
+          'Most developer portfolios converge on the same dark bento grid with generic glow cards and skill percentage bars that mean nothing. A percentage bar saying "TypeScript 88%" does not prove you can debug a race condition or structure a clean state machine.',
+          'Rebuilding my site as a physical desk changed the rule: every surface obeys a material contract. Paper and UI chrome stay crisp with tight 2px–6px corners, subtle cold-press grain, and paired folded creases. Generous curvature is reserved strictly for physical hardware objects like the turntable platter, the handheld console, and the molded studio badge.',
+        ],
+        pullQuote:
+          'Evidence beats self-ratings. Link every skill claim directly to a shipped repo, a merged PR, or a live interactive benchmark.',
+      },
+      {
+        id: 'real-telemetry',
+        number: '02',
+        heading: 'Killing fake presence for real telemetry',
+        paragraphs: [
+          'One of the fastest ways to lose credibility with technical reviewers is fake social proof—hardcoded "94 people online" counters or simulated join toasts. Interviewers open DevTools in ten seconds and immediately spot a Math.random() interval.',
+          'Instead, the top-left strip reports verifiable runtime telemetry: my live Pune IST clock, real requestAnimationFrame FPS, Largest Contentful Paint from PerformanceObserver, and the exact build-time Git commit SHA injected by Vite.',
+        ],
+      },
+      {
+        id: 'single-source-theme',
+        number: '03',
+        heading: 'Consolidating observers and state',
+        paragraphs: [
+          'Early iterations of this site had eight separate MutationObservers watching documentElement class changes across canvas stages and WebGL demos. Moving to a single ThemeContext and useResolvedTheme() hook eliminated redundant DOM watchers and guaranteed synchronized Light/Dark transitions across every shader and 2D canvas.',
+          'Tactile polish only holds up when the architecture underneath is equally disciplined.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'shipping-hackstack-under-a-clock',
+    number: '02',
+    title: 'Shipping HackStack Under a Clock',
+    subtitle:
+      'How we built a 4-tab AI Hackathon Launchpad for CoNSTruct 2.0 without drowning in merge conflicts or broken live previews.',
+    date: 'OCTOBER 2026',
+    readTime: '4 MIN READ',
+    author: 'Heet Mehta',
+    sections: [
+      {
+        id: 'contract-first',
+        number: '01',
+        heading: 'Lock the data contract in hour one',
+        paragraphs: [
+          'Hackathons fail in the final four hours when frontend components expect one JSON shape and the backend router returns another. For HackStack at CoNSTruct 2.0, our first real commit was locking the shared TypeScript contract as the single source of truth.',
+          'With strict per-owner folder boundaries, I owned the studio shell and 4-tab UI while teammates wired the multi-model router and ZIP export pipeline independently. We merged cleanly right up to demo freeze.',
+        ],
+        pullQuote:
+          'A 60-line TypeScript contract written in hour one saves six hours of integration panic at 3 AM.',
+      },
+      {
+        id: 'schema-preview',
+        number: '02',
+        heading: 'Deterministic previews over fragile dynamic code',
+        paragraphs: [
+          'Letting an LLM emit raw React code directly into an iframe looks magical until a missing import crashes the stage in front of judges. We split the problem: the live preview renders a validated declarative schema using deterministic components, while the 1-click ZIP export emits the full Next.js + Prisma + Vitest codebase.',
+          'The result was zero broken demos and a deployable repository judges could inspect immediately.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'contributing-to-open-source-awk',
+    number: '03',
+    title: 'Contributing to Open-Source AWK',
+    subtitle:
+      'Lessons from reading parser code, reproducing subtle field-splitting edge cases, and writing small PRs maintainers actually enjoy reviewing.',
+    date: 'SEPTEMBER 2026',
+    readTime: '4 MIN READ',
+    author: 'Heet Mehta',
+    sections: [
+      {
+        id: 'why-awk',
+        number: '01',
+        heading: 'Why classic Unix tools teach real systems thinking',
+        paragraphs: [
+          'AWK is deceptively small: pattern, action, field separator, record separator. Yet implementing it faithfully exposes dozens of subtle boundary conditions—whitespace trimming when FS=" ", regex separators, empty records, and numeric coercion.',
+          'Contributing to S-AI-Projects/awk forced me to read existing parser tests thoroughly before touching a single line of implementation code.',
+        ],
+      },
+      {
+        id: 'minimal-diffs',
+        number: '02',
+        heading: 'Small, test-backed diffs win',
+        paragraphs: [
+          'Every pull request followed one rule: start with a failing regression test that isolates the exact edge case, fix the behavior with the smallest possible diff, and keep unrelated formatting untouched.',
+          'You can even explore the mental model directly in Lab 02 (AWK Field Bench), where hovering $1–$5 tokens highlights live column extraction across sample tabular logs.',
+        ],
+        pullQuote:
+          'Maintainers trust contributors who shrink complexity and prove every edge case with a regression test.',
+      },
+    ],
+  },
+];
+
+export const PERSONAL_STARTER_ARTICLE = ARTICLE_ISSUES[0];

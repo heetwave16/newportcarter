@@ -56,23 +56,29 @@ export const AmbientInkCanvas: React.FC<AmbientCanvasProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    let width = 0;
+    let height = 0;
     const handleResize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = window.innerWidth * dpr;
-      canvas.height = window.innerHeight * dpr;
-      canvas.style.width = `${window.innerWidth}px`;
-      canvas.style.height = `${window.innerHeight}px`;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      particlesRef.current = [];
+      lastPosRef.current = null;
     };
 
     handleResize();
+    const observer = new ResizeObserver(handleResize);
+    observer.observe(canvas);
     window.addEventListener('resize', handleResize);
 
     let raf = 0;
     let isRunning = false;
 
     const render = () => {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx.clearRect(0, 0, width, height);
       const list = particlesRef.current;
       const rgb = isDark ? '234, 234, 230' : '22, 22, 20';
 
@@ -134,11 +140,20 @@ export const AmbientInkCanvas: React.FC<AmbientCanvasProps> = ({
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = (e.clientX - rect.left) * width / rect.width;
+      const y = (e.clientY - rect.top) * height / rect.height;
+      if (x < 0 || y < 0 || x > width || y > height) {
+        lastPosRef.current = null;
+        return;
+      }
       const prev = lastPosRef.current;
-      const dx = prev ? e.clientX - prev.x : 0;
-      const dy = prev ? e.clientY - prev.y : 0;
+      const dx = prev ? x - prev.x : 0;
+      const dy = prev ? y - prev.y : 0;
       const dist = Math.hypot(dx, dy);
-      lastPosRef.current = { x: e.clientX, y: e.clientY };
+      lastPosRef.current = { x, y };
 
       if (dist < 1.5) return;
 
@@ -175,8 +190,8 @@ export const AmbientInkCanvas: React.FC<AmbientCanvasProps> = ({
           : (isDark ? 0.11 : 0.10) + Math.random() * 0.11;
 
         particlesRef.current.push({
-          x: e.clientX + rx,
-          y: e.clientY + ry,
+          x: x + rx,
+          y: y + ry,
           vx: Math.cos(angle) * speed + dx * (nearCenter ? 0.032 : 0.018),
           vy: Math.sin(angle) * speed + dy * (nearCenter ? 0.032 : 0.018) - 0.05,
           size: radius,
@@ -194,6 +209,7 @@ export const AmbientInkCanvas: React.FC<AmbientCanvasProps> = ({
 
     return () => {
       if (raf) cancelAnimationFrame(raf);
+      observer.disconnect();
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', onPointerMove);
     };
@@ -204,7 +220,7 @@ export const AmbientInkCanvas: React.FC<AmbientCanvasProps> = ({
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 z-[35] pointer-events-none"
+      className="fixed inset-0 size-full z-[35] pointer-events-none"
       aria-hidden="true"
     />
   );
@@ -259,8 +275,10 @@ export const ScrambleText: React.FC<ScrambleTextProps> = ({ text, className = ''
   }, []);
 
   return (
-    <span onMouseEnter={triggerScramble} className={className}>
-      {display}
+    <span onMouseEnter={triggerScramble} className={`relative inline-block ${className}`}>
+      <span className="invisible" aria-hidden="true">{text}</span>
+      <span className="absolute inset-0 whitespace-nowrap" aria-hidden="true">{display}</span>
+      <span className="sr-only">{text}</span>
     </span>
   );
 };
@@ -475,11 +493,13 @@ export const ReactiveTitle: React.FC<ReactiveTitleProps> = ({ text, className = 
   return (
     <h1
       ref={containerRef}
+      aria-label={text}
       className={`relative inline-flex flex-wrap justify-center items-baseline gap-x-[0.28em] gap-y-0.5 select-none ${className}`}
     >
       {words.map((word, wIdx) => (
         <span
           key={`${text}-w-${wIdx}`}
+          aria-hidden="true"
           className="inline-flex whitespace-nowrap gap-0"
         >
           {word.split('').map((char, cIdx) => {

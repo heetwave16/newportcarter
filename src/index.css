@@ -1,18 +1,42 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *, .dark-theme, .dark-theme *));
 
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('/fonts/instrument-sans.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/ibm-plex-mono.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Reenie Beanie';
+  src: url('/fonts/reenie-beanie.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-hand: 'Caveat', cursive;
+  --font-sans: 'Instrument Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-hand: 'Reenie Beanie', 'Caveat', cursive;
 
   /* Light Theme — Heavy Cold-Press Studio Paper */
-  --paper-bg: #dcdcd8;
+  --paper-bg: #d5d4d0;
   --paper-curtain: #d2d2ce;
-  --paper-fold-shadow: rgba(0, 0, 0, 0.06);
-  --paper-fold-highlight: rgba(255, 255, 255, 0.35);
-  --paper-fold-bevel: rgba(255, 255, 255, 0.08);
-  --paper-crease-highlight: rgba(255, 255, 255, 0.24);
+  --paper-fold-shadow: transparent;
+  --paper-fold-highlight: transparent;
+  --paper-fold-bevel: transparent;
+  --paper-crease-highlight: rgba(255, 255, 255, 0.13);
   --paper-crease-shadow: rgba(20, 20, 18, 0.032);
   --paper-mottle-light: rgba(255, 253, 246, 0.22);
   --paper-mottle-dark: rgba(108, 102, 90, 0.048);
@@ -35,31 +59,31 @@
 
 .dark-theme,
 html.dark {
-  /* Dark Theme — Deep Graphite Cold-Press Paper */
-  --paper-bg: #0e0e10;
-  --paper-curtain: #18181b;
-  --paper-fold-shadow: rgba(0, 0, 0, 0.34);
-  --paper-fold-highlight: rgba(255, 255, 255, 0.055);
-  --paper-fold-bevel: rgba(255, 255, 255, 0.015);
-  --paper-crease-highlight: rgba(255, 255, 255, 0.028);
-  --paper-crease-shadow: rgba(0, 0, 0, 0.22);
-  --paper-mottle-light: rgba(255, 255, 255, 0.022);
-  --paper-mottle-dark: rgba(0, 0, 0, 0.24);
-  --paper-vignette: rgba(0, 0, 0, 0.42);
-  --paper-fiber: #2b2b31;
-  --paper-tear-shadow: rgba(0, 0, 0, 0.52);
+  /* Dark Theme — Stepped Archival Charcoal Paper (#111 -> #1b1b1a -> #232321) */
+  --paper-bg: #111110;
+  --paper-curtain: #181817;
+  --paper-fold-shadow: transparent;
+  --paper-fold-highlight: transparent;
+  --paper-fold-bevel: transparent;
+  --paper-crease-highlight: rgba(255, 255, 255, 0.025);
+  --paper-crease-shadow: rgba(0, 0, 0, 0.24);
+  --paper-mottle-light: rgba(255, 255, 255, 0.02);
+  --paper-mottle-dark: rgba(0, 0, 0, 0.26);
+  --paper-vignette: rgba(0, 0, 0, 0.44);
+  --paper-fiber: #2b2b29;
+  --paper-tear-shadow: rgba(0, 0, 0, 0.56);
   --paper-edge-line: rgba(255, 255, 255, 0.08);
-  --surface-elevated: #18181b;
-  --surface-stationery: #1e1e22;
-  --surface-subtle: rgba(30, 30, 34, 0.84);
-  --ink-primary: #f3f3f0;
-  --ink-secondary: #9f9f9a;
-  --ink-muted: #71717a;
-  --border-hairline: rgba(255, 255, 255, 0.10);
-  --hardware-dark: #101012;
-  --hardware-border: #2a2a2f;
+  --surface-elevated: #1b1b1a;
+  --surface-stationery: #232321;
+  --surface-subtle: rgba(35, 35, 33, 0.86);
+  --ink-primary: #e8e6e1;
+  --ink-secondary: #9c9a94;
+  --ink-muted: #706e69;
+  --border-hairline: rgba(232, 230, 225, 0.11);
+  --hardware-dark: #101010;
+  --hardware-border: #2a2a28;
   --accent-green: #22c55e;
-  --backdrop-dim: rgba(0, 0, 0, 0.72);
+  --backdrop-dim: rgba(0, 0, 0, 0.74);
 }
 
 * {
@@ -162,6 +186,8 @@ body,
 }
 
 .paper-canvas-dense {
+  --paper-fold-shadow: color-mix(in srgb, var(--ink-primary) 11%, transparent);
+  --paper-fold-highlight: color-mix(in srgb, var(--surface-elevated) 36%, transparent);
   background-size:
     120px 120px,
     120px 120px,
@@ -283,3 +309,135 @@ html.dark .paper-grain {
     animation: none !important;
   }
 }
+
+.project-caption {
+  animation: caption-arrive 270ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes caption-arrive {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (width <= 768px) {
+  :root {
+    --chrome-gutter: 14px;
+  }
+
+  .site-brand {
+    left: var(--chrome-gutter);
+  }
+
+  .site-utilities {
+    right: var(--chrome-gutter);
+  }
+
+  .site-nav {
+    top: 56px;
+    width: max-content;
+    max-width: calc(100% - 2 * var(--chrome-gutter));
+  }
+
+  .site-nav button {
+    padding-inline: clamp(5px, 2vw, 12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-caption {
+    animation: none;
+  }
+}
+
+.odometer-window,
+.odometer-number {
+  display: grid;
+  place-items: center;
+  height: clamp(74px, 9.5vw, 108px);
+  width: 0.61em;
+  font-size: clamp(68px, 8.4vw, 100px);
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.odometer-window {
+  display: block;
+  overflow: hidden;
+}
+
+.odometer-strip {
+  display: block;
+  will-change: transform;
+  transition: transform 80ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .odometer-strip {
+    transition: none;
+  }
+}
+
+:root { --focus-ring: #963b33; }
+.dark-theme { --focus-ring: #efa193; }
+
+:where(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.site-brand button {
+  border-left: 2px solid var(--focus-ring);
+}
+
+.reading-section-mark {
+  border-radius: 2px;
+  box-shadow: -5px 0 0 -3px var(--focus-ring);
+}
+
+.letter-fields :is(input, textarea, select) {
+  font-size: 16px;
+  caret-color: var(--focus-ring);
+}
+
+@media (width <= 768px) {
+  .lab-stage { padding-top: 106px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .artifact-sheet { animation: sheet-arrive 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .lab-preview, .system-toast, .command-sheet { animation: caption-arrive 220ms ease-out both; }
+}
+
+@keyframes sheet-arrive {
+  from { opacity: 0; transform: translateY(14px) scale(0.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.project-stack,
+.is-compact :is(.project-arc, .project-center) {
+  display: none;
+}
+
+.is-compact .project-stack {
+  display: block;
+}
+
+@media (width <= 768px) {
+  .record-frame .site-nav { top: 20px; }
+}
+
+.pass-barcode {
+  background: repeating-linear-gradient(
+    90deg, #171717 0 2px, transparent 2px 4px, #171717 4px 5px,
+    transparent 5px 8px, #171717 8px 12px, transparent 12px 15px
+  );
+}
+
+
+.site-utilities button svg {
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-utilities button:hover svg { transform: translateY(-1px); }
+.site-utilities button:active svg { transform: scale(0.88); }

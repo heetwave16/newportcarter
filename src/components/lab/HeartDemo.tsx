@@ -1,28 +1,12 @@
 import React, { useEffect, useRef } from 'react';
+import { useResolvedTheme } from '../../context/ThemeContext';
 import { soundFX } from '../../utils/sound';
 
-function isDarkModeActive(): boolean {
-  if (typeof document === 'undefined') return false;
-  const root = document.documentElement;
-  return root.classList.contains('dark') || root.classList.contains('dark-theme');
-}
-
 export const HeartDemo: React.FC = () => {
+  const isDark = useResolvedTheme();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const darkRef = useRef<boolean>(isDarkModeActive());
-
-  useEffect(() => {
-    const syncDark = () => {
-      darkRef.current = isDarkModeActive();
-    };
-    syncDark();
-    const observer = new MutationObserver(syncDark);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
-    return () => observer.disconnect();
-  }, []);
+  const darkRef = useRef<boolean>(isDark);
+  darkRef.current = isDark;
 
   useEffect(() => {
     const canvas = canvasRef.current;

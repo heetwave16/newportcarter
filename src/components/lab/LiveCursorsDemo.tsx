@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useResolvedTheme } from '../../context/ThemeContext';
 import { soundFX } from '../../utils/sound';
 
 interface PeerCursor {
@@ -17,30 +18,13 @@ const PEERS: PeerCursor[] = [
   { id: 'p4', name: 'Theo', color: '#7C3AED', status: '60fps check', phase: 5.3, speed: 0.75 },
 ];
 
-function isDarkModeActive(): boolean {
-  if (typeof document === 'undefined') return false;
-  const root = document.documentElement;
-  return root.classList.contains('dark') || root.classList.contains('dark-theme');
-}
-
 export const LiveCursorsDemo: React.FC = () => {
   const [tick, setTick] = useState(0);
-  const [isDark, setIsDark] = useState<boolean>(isDarkModeActive);
+  const isDark = useResolvedTheme();
   const [stamps, setStamps] = useState<Array<{ id: number; x: number; y: number; glyph: string }>>(
     []
   );
   const boardRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const syncDark = () => setIsDark(isDarkModeActive());
-    syncDark();
-    const observer = new MutationObserver(syncDark);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     let raf = 0;

@@ -10,14 +10,15 @@ import {
   RotateCcw,
   Send,
   Type,
-} from 'lucide-react';
+} from './icons/StudioIcons';
+import { useResolvedTheme } from '../context/ThemeContext';
 import { soundFX } from '../utils/sound';
 
 const CONTACT_EMAIL = 'heet@heetmehta.dev';
 
 const RE_TOPICS = [
-  'Internship / GSoC',
-  'Engineering collab',
+  'SWE / Internship',
+  'Collaboration',
   'Freelance / Build',
   'Just saying hi',
 ] as const;
@@ -80,14 +81,9 @@ function formatCurrentLetterDate(): string {
   }
 }
 
-function isDarkDocument(): boolean {
-  if (typeof document === 'undefined') return false;
-  const root = document.documentElement;
-  return root.classList.contains('dark') || root.classList.contains('dark-theme');
-}
-
 export const ContactSheet: React.FC = () => {
-  const [selectedTopics, setSelectedTopics] = useState<TopicOption[]>(['Internship / GSoC']);
+  const isDark = useResolvedTheme();
+  const [selectedTopics, setSelectedTopics] = useState<TopicOption[]>(['SWE / Internship']);
   const [fromValue, setFromValue] = useState('');
   const [viaValue, setViaValue] = useState('');
   const [message, setMessage] = useState('');
@@ -122,7 +118,7 @@ export const ContactSheet: React.FC = () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (strokesRef.current.length === 0) return;
 
-    ctx.strokeStyle = isDarkDocument() ? '#F3F3F0' : '#141414';
+    ctx.strokeStyle = isDark ? '#e8e6e1' : '#141414';
     ctx.lineWidth = 2.1;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -140,20 +136,11 @@ export const ContactSheet: React.FC = () => {
       }
       ctx.stroke();
     }
-  }, []);
+  }, [isDark]);
 
   // Keep canvas ink synchronized when switching light <-> dark mode
   useEffect(() => {
     redrawSignatureCanvas();
-    if (typeof MutationObserver === 'undefined') return;
-    const observer = new MutationObserver(() => {
-      redrawSignatureCanvas();
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
-    return () => observer.disconnect();
   }, [redrawSignatureCanvas, sigMode]);
 
   const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>): StrokePoint | null => {
@@ -675,7 +662,7 @@ export const ContactSheet: React.FC = () => {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="relative z-10 mt-6 space-y-5">
+            <form onSubmit={handleSubmit} noValidate className="letter-fields relative z-10 mt-6 space-y-5">
               {/* Inline Mono Letter Fields */}
               <div className="space-y-3.5 font-mono-tech text-[11.5px] sm:text-[12px]">
                 {/* DATE */}

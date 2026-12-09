@@ -14,7 +14,7 @@ import {
   SkipForward,
   Trophy,
   X,
-} from 'lucide-react';
+} from './icons/StudioIcons';
 import { AWARDS_ON_FILE, VINYL_TRACKS, WORK_THE_RECORD } from '../data/siteData';
 import { RouteKey, VinylTrack } from '../types';
 import { soundFX } from '../utils/sound';
@@ -41,48 +41,39 @@ interface PrLedgerItem {
 const PR_LEDGER: PrLedgerItem[] = [
   {
     id: 'pr-1',
-    number: '#412',
-    repo: 'vitejs/vite-plugin-inspect',
-    title: 'Add chunk-tree diffing & async vendor split check',
+    number: '#104',
+    repo: 'S-AI-Projects/awk',
+    title: 'Fix field-splitting edge cases & regression test coverage',
     category: 'Tooling & Checks',
     status: 'MERGED',
-    impact: 'Catches accidental static WebGL/three imports in entry bundles.',
+    impact: 'Hardens FS whitespace trimming and empty-record parsing behavior.',
   },
   {
     id: 'pr-2',
-    number: '#289',
-    repo: 'pmndrs/react-three-fiber',
-    title: 'Document pointer-capture cleanup during DPR resize',
+    number: '#109',
+    repo: 'S-AI-Projects/awk',
+    title: 'Add unit tests for regex FS and numeric coercion paths',
     category: 'Docs & Analysis',
     status: 'MERGED',
-    impact: 'Prevents stuck drag listeners on high-DPI Safari viewports.',
+    impact: 'Prevents regressions across POSIX field-separator boundary cases.',
   },
   {
     id: 'pr-3',
-    number: '#174',
-    repo: 'tailwindlabs/tailwindcss',
-    title: 'Fix custom-variant dark selector specificity note',
-    category: 'Docs & Analysis',
+    number: '#024',
+    repo: 'heetwave16/HackStack',
+    title: 'Ship 4-tab AI Hackathon Launchpad & canonical TS schema',
+    category: 'Tooling & Checks',
     status: 'MERGED',
-    impact: 'Clarifies dual .dark + .dark-theme root toggling in v4.',
+    impact: 'Enables conflict-free parallel shipping across the hackathon team.',
   },
   {
     id: 'pr-4',
-    number: '#118',
-    repo: 'hm-studio/tactile-bench',
-    title: 'Add headless FPS & frame-jitter telemetry harness',
+    number: '#018',
+    repo: 'heetwave16/newportcarter',
+    title: 'Consolidate ThemeContext, Git SHA telemetry & CS Lab sandboxes',
     category: 'Tooling & Checks',
     status: 'MERGED',
-    impact: 'Benchmarks spring damping loops across 60Hz & 120Hz displays.',
-  },
-  {
-    id: 'pr-5',
-    number: '#092',
-    repo: 'lucide-icons/lucide',
-    title: 'Audit tree-shakeable ESM icon imports & TS types',
-    category: 'Tooling & Checks',
-    status: 'MERGED',
-    impact: 'Reduces cold-bundle icon footprint by 18 KB gzipped.',
+    impact: 'Removes 8 duplicated MutationObservers and adds AWK/Quant/PID labs.',
   },
 ];
 
@@ -93,22 +84,22 @@ const SKILLS_MATRIX: Array<{
   evidence: string;
 }> = [
   {
-    domain: 'Interface & Motion Systems',
-    level: 'PRODUCTION',
-    stack: ['React 19', 'TypeScript', 'Tailwind v4', 'Spring Physics'],
-    evidence: 'Dual-arc portfolio runtime, torn-paper transitions & 60fps tactile HUDs.',
+    domain: 'Full-Stack Web & Interface Systems',
+    level: 'SHIPPED',
+    stack: ['React 19', 'Next.js', 'TypeScript', 'Tailwind v4', 'Prisma'],
+    evidence: 'Built HackStack 4-tab studio & this tactile workbench with real runtime telemetry.',
   },
   {
-    domain: '3D, Shaders & Canvas',
-    level: 'SPECIALIST',
-    stack: ['Three.js', 'WebGL', 'GLSL', '2D Canvas'],
-    evidence: 'Lazy-loaded hardware twins (Pocket Pal), orbital scenes & halftone matrices.',
+    domain: 'Systems, Parsers & Python Automation',
+    level: 'OPEN SOURCE',
+    stack: ['Python', 'AWK', 'openpyxl', 'CLI Pipelines', 'Pygame'],
+    evidence: 'Merged PRs to S-AI-Projects/awk; shipped Slate Vision CLI, Py Game Vault & DCW-ROP.',
   },
   {
-    domain: 'Build Tooling & Web Perf',
-    level: 'SYSTEMS',
-    stack: ['Vite', 'Rollup Chunks', 'Web Audio', 'LCP Telemetry'],
-    evidence: 'Zero-three initial bundle split, synthesized soundFX & rAF instrumentation.',
+    domain: '3D WebGL, Physics & Quantitative Modeling',
+    level: 'APPLIED',
+    stack: ['Three.js', '2D Canvas', 'Web Audio', 'Statistics', 'PID Control'],
+    evidence: 'Built WordCanvas3D, Pocket Pal hardware twin, Quant Alpha Scope & PID Bench.',
   },
 ];
 
@@ -828,18 +819,12 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
         className="pointer-events-none fixed top-0 left-0 right-0 h-28 z-30 min-[769px]:hidden bg-gradient-to-b from-[var(--paper-bg)] via-[var(--paper-bg)]/85 to-transparent"
       />
 
-      {/* Subtle Desk Cutting-Mat Corner Marks */}
-      <div className="pointer-events-none hidden min-[769px]:block absolute inset-10 lg:inset-14 border border-dashed border-[var(--border-hairline)] rounded-[28px] opacity-55" />
-      <div className="pointer-events-none mb-5 min-[769px]:mb-0 min-[769px]:absolute min-[769px]:top-22 min-[769px]:left-1/2 min-[769px]:-translate-x-1/2 font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[var(--ink-muted)] text-center">
-        STUDIO WORKBENCH · CLICK ANY ARTIFACT TO INSPECT
-      </div>
-
       {/* ===================================================================
           RIGHT-EDGE PHYSICAL MANILA/PAPER FOLDER TABS
       =================================================================== */}
       <aside
         aria-label="Desk File Tabs"
-        className="fixed right-0 top-[34%] -translate-y-1/2 z-[35] flex flex-col items-end gap-2.5 pointer-events-none"
+        className="hidden min-[769px]:flex fixed right-0 top-[34%] -translate-y-1/2 z-[35] flex-col items-end gap-2.5 pointer-events-none"
       >
         <button
           type="button"
@@ -1289,7 +1274,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
           onClick={() => setFocused(null)}
         >
           <div
-            className="relative w-full max-w-[660px] max-h-[76vh] overflow-y-auto overflow-x-hidden rounded-[20px] bg-[#18181B] text-[#F3F3F0] border border-white/12 shadow-[0_32px_90px_rgba(0,0,0,0.68)] p-6 sm:p-8"
+            className="artifact-sheet relative w-full max-w-[660px] max-h-[76vh] overflow-y-auto overflow-x-hidden rounded-[20px] bg-[#18181B] text-[#F3F3F0] border border-white/12 shadow-[0_32px_90px_rgba(0,0,0,0.68)] p-6 sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/10">
@@ -1562,7 +1547,10 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
           onClick={() => setSheet(null)}
         >
           <div
-            className="relative w-full max-w-[660px] max-h-[82vh] overflow-hidden rounded-[22px] bg-[#FAF9F5] text-[#151515] border border-black/10 shadow-[0_30px_90px_rgba(0,0,0,0.32)] dark:bg-[#18181B] dark:text-[#F3F3F0] dark:border-white/10 dark:shadow-[0_30px_90px_rgba(0,0,0,0.72)]"
+            role="dialog"
+            aria-modal="true"
+            aria-label={sheet === 'letter' ? 'The Letter' : sheet === 'awards' ? 'On File' : 'The Record'}
+            className="artifact-sheet relative w-full max-w-[660px] max-h-[82vh] overflow-hidden rounded-[22px] bg-[#FAF9F5] text-[#151515] border border-black/10 shadow-[0_30px_90px_rgba(0,0,0,0.32)] dark:bg-[#18181B] dark:text-[#F3F3F0] dark:border-white/10 dark:shadow-[0_30px_90px_rgba(0,0,0,0.72)]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top-Right Close Button: Folded-Paper Corner Tab inside THE LETTER; Crisp Square elsewhere */}

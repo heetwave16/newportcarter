@@ -1,8 +1,10 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { RouteKey, ThemeMode } from './types';
+import { RouteKey, SystemToastEvent, ThemeMode } from './types';
+import { ThemeProvider } from './context/ThemeContext';
 import {
   PreloaderCurtain,
   RouteTransitionCurtain,
+  ROUTE_CURTAIN,
   TransitionPhase,
 } from './components/TornPaperCurtain';
 import { AmbientInkCanvas } from './components/AmbientCanvas';
@@ -36,15 +38,6 @@ interface ParsedRoute {
   writingSlug: string | null;
 }
 
-const ROUTE_LABEL_MAP: Record<RouteKey, string> = {
-  home: 'HM · HOME STAGE',
-  about: 'H ABOUT · DESK',
-  lab: 'H LAB · MOTION',
-  writing: 'H WRITING · ISSUE 01',
-  studio: 'H PASS · STUDIO',
-  contact: 'H CONTACT · LETTER',
-};
-
 function normalizePathname(pathname: string): string {
   const trimmed = pathname.replace(/\/+$/, '');
   return trimmed || '/';
@@ -67,6 +60,9 @@ function parseRouteFromPath(pathname: string): ParsedRoute {
   }
 
   const head = segments[0].toLowerCase();
+  if (head === 'record') {
+    return { ...parseRouteFromPath('/' + segments.slice(1).join('/')), record: true };
+  }
   const sub = segments[1] ? safeDecode(segments[1]) : null;
 
   switch (head) {
@@ -83,8 +79,6 @@ function parseRouteFromPath(pathname: string): ParsedRoute {
       return { route: 'studio', record: false, workSlug: null, labCode: null, writingSlug: null };
     case 'contact':
       return { route: 'contact', record: false, workSlug: null, labCode: null, writingSlug: null };
-    case 'record':
-      return { route: 'home', record: true, workSlug: null, labCode: null, writingSlug: null };
     default:
       return { route: 'home', record: false, workSlug: null, labCode: null, writingSlug: null };
   }
@@ -108,10 +102,26 @@ function buildPathForRoute(
     case 'writing':
       return opts?.writingSlug ? `/writing/${encodeURIComponent(opts.writingSlug)}` : '/writing';
     case 'studio':
-      return '/pass';
+      return '/studio';
     case 'contact':
       return '/contact';
   }
+}
+
+function pathInRecordMode(path: string, record: boolean): string {
+  return record ? '/record' + (path === '/' ? '' : path) : path;
+}
+
+const THEME_KEY = 'hm-portfolio-theme';
+
+function readTheme(): ThemeMode {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+  } catch {
+    // Storage can be disabled on embedded pages.
+  }
+  return 'light';
 }
 
 function pushHistoryPath(nextPath: string): void {
@@ -121,7 +131,7 @@ function pushHistoryPath(nextPath: string): void {
       window.history.pushState(null, '', nextPath);
     }
   } catch {
-    // Ignore sandboxed history restrictions if any
+    // Ignore sandboxed history restrictions
   }
 }
 
@@ -147,17 +157,37 @@ export function App() {
 
   // Torn-Paper Route Curtain state
   const [curtainPhase, setCurtainPhase] = useState<TransitionPhase>('idle');
-  const [targetLabel, setTargetLabel] = useState<string>('');
   const transitionLockRef = useRef(false);
   const curtainTimersRef = useRef<number[]>([]);
 
   // Theme & Utility toggles
-  const [themeMode, setThemeMode] = useState<ThemeMode>('light');
+  const [themeMode, setThemeMode] = useState<ThemeMode>(readTheme);
   const [systemDark, setSystemDark] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [particlesEnabled, setParticlesEnabled] = useState(true);
   const [denseGrid, setDenseGrid] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+
+  // Real system toast (opt-in micro-feedback on user actions)
+  const [latestToast, setLatestToast] = useState<SystemToastEvent | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const toastSeqRef = useRef(1);
+
+  const emitToast = useCallback((message: string, detail?: string) => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    const id = toastSeqRef.current++;
+    setLatestToast({
+      id,
+      message,
+      detail,
+      timestamp: new Date().toLocaleTimeString('en-GB', { hour12: false }),
+    });
+    toastTimerRef.current = window.setTimeout(() => {
+      setLatestToast(null);
+    }, 2600);
+  }, []);
 
   const clearCurtainTimers = useCallback(() => {
     for (const id of curtainTimersRef.current) {
@@ -167,10 +197,12 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    return () => clearCurtainTimers();
+    return () => {
+      clearCurtainTimers();
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
   }, [clearCurtainTimers]);
 
-  // Detect OS dark mode preference when themeMode === 'system'
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     setSystemDark(mq.matches);
@@ -192,7 +224,6 @@ export function App() {
     }
   }, [resolvedDark]);
 
-  // Sync with browser Back / Forward navigation
   useEffect(() => {
     const onPopState = () => {
       clearCurtainTimers();
@@ -209,12 +240,11 @@ export function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, [clearCurtainTimers]);
 
-  // Global ⌘K / Ctrl+K listener
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        soundFX.tick(700);
+        soundFX.detentClick(1040);
         setCmdOpen((prev) => !prev);
       }
     };
@@ -222,17 +252,31 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Full-Screen Torn-Paper Curtain Page Transition + Deep-Link PushState Routing
+  const handleSetTheme = useCallback(
+    (mode: ThemeMode) => {
+      setThemeMode(mode);
+      try {
+        localStorage.setItem(THEME_KEY, mode);
+      } catch {
+        // The selected theme still applies during this visit.
+      }
+      const label =
+        mode === 'dark' ? 'Archival Dark' : mode === 'light' ? 'Cold-Press Light' : 'System Theme';
+      emitToast(`Switched theme → ${label}`);
+    },
+    [emitToast]
+  );
+
   const handleNavigate = useCallback(
     (nextRoute: RouteKey, options?: NavigateOptions) => {
       const nextWorkSlug = nextRoute === 'home' ? options?.workSlug ?? null : null;
       const nextLabCode = nextRoute === 'lab' ? options?.labCode ?? null : null;
       const nextWritingSlug = nextRoute === 'writing' ? options?.writingSlug ?? null : null;
-      const nextPath = buildPathForRoute(nextRoute, {
+      const nextPath = pathInRecordMode(buildPathForRoute(nextRoute, {
         workSlug: nextWorkSlug,
         labCode: nextLabCode,
         writingSlug: nextWritingSlug,
-      });
+      }), recordMode);
 
       const sameRoute = nextRoute === activeRoute;
       const sameSubTarget =
@@ -249,7 +293,7 @@ export function App() {
 
       if (transitionLockRef.current) return;
 
-      if (sameRoute || options?.skipCurtain) {
+      if (sameRoute || options?.skipCurtain || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         setActiveRoute(nextRoute);
         setWorkSlug(nextWorkSlug);
         setLabCode(nextLabCode);
@@ -261,10 +305,8 @@ export function App() {
       clearCurtainTimers();
       transitionLockRef.current = true;
       soundFX.paperSwipe();
-      setTargetLabel(ROUTE_LABEL_MAP[nextRoute]);
       setCurtainPhase('covering');
 
-      // 1. Cover (~560ms) -> Swap route & enter Hold
       const t1 = window.setTimeout(() => {
         setActiveRoute(nextRoute);
         setWorkSlug(nextWorkSlug);
@@ -272,57 +314,54 @@ export function App() {
         setWritingSlug(nextWritingSlug);
         setCurtainPhase('holding');
         pushHistoryPath(nextPath);
-      }, 560);
+      }, ROUTE_CURTAIN.cover + 34);
 
-      // 2. Hold (~360ms) -> Reveal upward with jagged/deckle bottom edge
       const t2 = window.setTimeout(() => {
         soundFX.paperSwipe();
         setCurtainPhase('revealing');
-      }, 920);
+      }, ROUTE_CURTAIN.cover + 34 + ROUTE_CURTAIN.hold);
 
-      // 3. Complete reveal (~620ms) -> Reset curtain to idle
       const t3 = window.setTimeout(() => {
         setCurtainPhase('idle');
         transitionLockRef.current = false;
-      }, 1540);
+      }, ROUTE_CURTAIN.cover + 34 + ROUTE_CURTAIN.hold + ROUTE_CURTAIN.reveal);
 
       curtainTimersRef.current = [t1, t2, t3];
     },
-    [activeRoute, clearCurtainTimers, labCode, workSlug, writingSlug]
+    [activeRoute, clearCurtainTimers, labCode, recordMode, workSlug, writingSlug]
   );
 
   const handleWorkSlugChange = useCallback((slug: string | null) => {
     setWorkSlug(slug);
-    pushHistoryPath(buildPathForRoute('home', { workSlug: slug }));
-  }, []);
+    pushHistoryPath(pathInRecordMode(buildPathForRoute('home', { workSlug: slug }), recordMode));
+  }, [recordMode]);
 
   const handleLabCodeChange = useCallback((code: string | null) => {
     setLabCode(code);
-    pushHistoryPath(buildPathForRoute('lab', { labCode: code }));
-  }, []);
+    pushHistoryPath(pathInRecordMode(buildPathForRoute('lab', { labCode: code }), recordMode));
+  }, [recordMode]);
 
   const handleWritingSlugChange = useCallback((slug: string | null) => {
     setWritingSlug(slug);
-    pushHistoryPath(buildPathForRoute('writing', { writingSlug: slug }));
-  }, []);
+    pushHistoryPath(pathInRecordMode(buildPathForRoute('writing', { writingSlug: slug }), recordMode));
+  }, [recordMode]);
 
-  const handleExitRecordMode = useCallback(() => {
-    setRecordMode(false);
-    if (normalizePathname(window.location.pathname) === '/record') {
-      pushHistoryPath(
-        buildPathForRoute(activeRoute, { workSlug, labCode, writingSlug })
-      );
-    }
-  }, [activeRoute, labCode, workSlug, writingSlug]);
+  const currentPagePath = buildPathForRoute(activeRoute, { workSlug, labCode, writingSlug });
+
+  const setRecording = (record: boolean) => {
+    setRecordMode(record);
+    pushHistoryPath(pathInRecordMode(currentPagePath, record));
+  };
 
   const handleToggleSound = useCallback(() => {
     setSoundEnabled((prev) => {
       const next = !prev;
       soundFX.enabled = next;
-      if (next) soundFX.tick(760);
+      if (next) soundFX.detentClick(960);
+      emitToast(next ? 'Web Audio engine enabled' : 'Web Audio muted');
       return next;
     });
-  }, []);
+  }, [emitToast]);
 
   const handleReplayPreloader = useCallback(() => {
     setPreloaderSeed((s) => s + 1);
@@ -330,81 +369,96 @@ export function App() {
   }, []);
 
   return (
-    <RecordWrapper active={recordMode} onExit={handleExitRecordMode}>
-      <div
-        className={`relative w-full h-full overflow-hidden paper-canvas ${
-          denseGrid ? 'paper-canvas-dense' : ''
-        } ${resolvedDark ? 'dark-theme' : ''}`}
-      >
-        {/* Subtle Paper Grain Texture */}
-        <div className="paper-grain fixed inset-0 pointer-events-none z-[5]" />
+    <ThemeProvider themeMode={themeMode} isDark={resolvedDark} setThemeMode={handleSetTheme}>
+      <RecordWrapper active={recordMode} onExit={() => setRecording(false)}>
+        <div
+          className={`relative w-full h-full overflow-hidden paper-canvas ${
+            denseGrid ? 'paper-canvas-dense' : ''
+          } ${resolvedDark ? 'dark-theme' : ''}`}
+        >
+          {/* Subtle Paper Grain Texture */}
+          <div className="paper-grain fixed inset-0 pointer-events-none z-[5]" />
 
-        {/* Ambient Pointer Ink/Dust Speckle Trail */}
-        <AmbientInkCanvas isDark={resolvedDark} enabled={particlesEnabled} />
+          {/* Ambient Pointer Ink/Dust Speckle Trail */}
+          <AmbientInkCanvas isDark={resolvedDark} enabled={particlesEnabled} />
 
-        {/* Global Persistent Floating Chrome (Nav bar stays visible above curtain!) */}
-        <GlobalChrome
-          activeRoute={activeRoute}
-          onNavigate={handleNavigate}
-          themeMode={themeMode}
-          resolvedDark={resolvedDark}
-          onSetTheme={setThemeMode}
-          soundEnabled={soundEnabled}
-          onToggleSound={handleToggleSound}
-          particlesEnabled={particlesEnabled}
-          onToggleParticles={() => setParticlesEnabled((p) => !p)}
-          denseGrid={denseGrid}
-          onToggleDenseGrid={() => setDenseGrid((g) => !g)}
-          recordMode={recordMode}
-          onToggleRecordMode={() => setRecordMode((r) => !r)}
-          onReplayPreloader={handleReplayPreloader}
-          cmdOpen={cmdOpen}
-          onSetCmdOpen={setCmdOpen}
-        />
-
-        {/* Active Route Stage */}
-        <main className="relative z-10 w-full h-full">
-          {activeRoute === 'home' && (
-            <HomeStage
-              initialProjectSlug={workSlug}
-              onProjectSlugChange={handleWorkSlugChange}
-            />
-          )}
-          {activeRoute === 'about' && <AboutDesk />}
-          {activeRoute === 'lab' && (
-            <Suspense fallback={null}>
-              <LabStage
-                initialCode={labCode}
-                onCodeChange={handleLabCodeChange}
-              />
-            </Suspense>
-          )}
-          {activeRoute === 'writing' && (
-            <WritingStage
-              initialSlug={writingSlug}
-              onSlugChange={handleWritingSlugChange}
-            />
-          )}
-          {activeRoute === 'studio' && (
-            <Suspense fallback={null}>
-              <StudioStage />
-            </Suspense>
-          )}
-          {activeRoute === 'contact' && <ContactSheet />}
-        </main>
-
-        {/* Torn-Paper Curtain Wipe for Route Transitions */}
-        <RouteTransitionCurtain phase={curtainPhase} targetLabel={targetLabel} />
-
-        {/* Initial Page-Load Odometer Preloader (`9 → 100` + Torn-Paper Upward Wipe) */}
-        {showPreloader && (
-          <PreloaderCurtain
-            replayTrigger={preloaderSeed}
-            onComplete={() => setShowPreloader(false)}
+          {/* Global Persistent Floating Chrome */}
+          <GlobalChrome
+            activeRoute={activeRoute}
+            onNavigate={handleNavigate}
+            themeMode={themeMode}
+            resolvedDark={resolvedDark}
+            onSetTheme={handleSetTheme}
+            soundEnabled={soundEnabled}
+            onToggleSound={handleToggleSound}
+            particlesEnabled={particlesEnabled}
+            onToggleParticles={() => {
+              setParticlesEnabled((p) => {
+                emitToast(!p ? 'Cursor ink stipple enabled' : 'Cursor ink stipple disabled');
+                return !p;
+              });
+            }}
+            denseGrid={denseGrid}
+            onToggleDenseGrid={() => {
+              setDenseGrid((g) => {
+                emitToast(!g ? 'Grid → Fine drafting' : 'Grid → Quadrant creases');
+                return !g;
+              });
+            }}
+            recordMode={recordMode}
+            onToggleRecordMode={() => setRecording(!recordMode)}
+            onReplayPreloader={handleReplayPreloader}
+            cmdOpen={cmdOpen}
+            onSetCmdOpen={setCmdOpen}
+            latestToast={latestToast}
+            onEmitToast={emitToast}
           />
-        )}
-      </div>
-    </RecordWrapper>
+
+          {/* Active Route Stage */}
+          <main className="relative z-10 w-full h-full" inert={showPreloader || curtainPhase !== 'idle'}>
+            {activeRoute === 'home' && (
+              <HomeStage
+                initialProjectSlug={workSlug}
+                onProjectSlugChange={handleWorkSlugChange}
+              />
+            )}
+            {activeRoute === 'about' && <AboutDesk onNavigate={handleNavigate} />}
+            {activeRoute === 'lab' && (
+              <Suspense fallback={null}>
+                <LabStage
+                  initialCode={labCode}
+                  onCodeChange={handleLabCodeChange}
+                />
+              </Suspense>
+            )}
+            {activeRoute === 'writing' && (
+              <WritingStage
+                initialSlug={writingSlug}
+                onSlugChange={handleWritingSlugChange}
+              />
+            )}
+            {activeRoute === 'studio' && (
+              <Suspense fallback={null}>
+                <StudioStage />
+              </Suspense>
+            )}
+            {activeRoute === 'contact' && <ContactSheet />}
+          </main>
+
+          {/* Torn-Paper Curtain Wipe for Route Transitions */}
+          <RouteTransitionCurtain phase={curtainPhase} />
+
+          {/* Initial Page-Load Odometer Preloader */}
+          {showPreloader && (
+            <PreloaderCurtain
+              key={preloaderSeed}
+              replayTrigger={preloaderSeed}
+              onComplete={() => setShowPreloader(false)}
+            />
+          )}
+        </div>
+      </RecordWrapper>
+    </ThemeProvider>
   );
 }
 

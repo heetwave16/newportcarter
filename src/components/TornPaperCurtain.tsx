@@ -1,7 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
+export const ROUTE_CURTAIN = { cover: 680, hold: 430, reveal: 700 };
+const PRELOADER_COUNT_MS = 3000;
+const PRELOADER_HOLD_MS = 400;
+const PRELOADER_REVEAL_MS = 700;
+
 interface TornEdgePaths {
   main: string;
+  backing: string;
   fiber: string;
   edgeStroke: string;
 }
@@ -11,42 +17,26 @@ function seededNoise(index: number, seed: number): number {
   return (x - Math.floor(x)) * 2 - 1;
 }
 
-function buildSmoothCurveSegments(pts: Array<[number, number]>, tension = 0.52): string {
+function buildJaggedDeckleSegments(pts: Array<[number, number]>): string {
   if (pts.length === 0) return '';
-  if (pts.length === 1) return `L ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-
-  const segments: string[] = [];
-  const scale = tension / 3;
-
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[Math.max(0, i - 1)];
-    const p1 = pts[i];
-    const p2 = pts[i + 1];
-    const p3 = pts[Math.min(pts.length - 1, i + 2)];
-
-    const cp1x = p1[0] + (p2[0] - p0[0]) * scale;
-    const cp1y = p1[1] + (p2[1] - p0[1]) * scale;
-    const cp2x = p2[0] - (p3[0] - p1[0]) * scale;
-    const cp2y = p2[1] - (p3[1] - p1[1]) * scale;
-
-    segments.push(
-      `C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`
-    );
-  }
-
-  return segments.join(' ');
+  return pts
+    .slice(1)
+    .map(([x, y]) => `L ${x.toFixed(1)} ${y.toFixed(1)}`)
+    .join(' ');
 }
 
 /**
- * Generates an organic, multi-frequency cold-press deckle-edge curve with
- * smooth cubic Bezier transitions and natural cotton micro-fiber variance.
+ * Generates a dual-layer organic jagged deckle-edge tear (darker backing sheet +
+ * lighter torn paper edge) so transitions read like thick torn heavy-stock paper
+ * rather than a smooth sine wave.
  */
 function generateTornPath(seed: number, edge: 'top' | 'bottom'): TornEdgePaths {
   const width = 1440;
-  const height = 72;
-  const steps = 128;
+  const height = 78;
+  const steps = 160;
 
   const mainPoints: Array<[number, number]> = [];
+  const backingPoints: Array<[number, number]> = [];
   const fiberPoints: Array<[number, number]> = [];
 
   for (let i = 0; i <= steps; i++) {
@@ -54,64 +44,72 @@ function generateTornPath(seed: number, edge: 'top' | 'bottom'): TornEdgePaths {
     const u = t * Math.PI * 2;
     const x = t * width;
 
-    // Multi-harmonic organic deckle waves + subtle micro-fiber variation
+    // Asymmetric jagged deckle profile (macro drift + sharp micro-fiber tears)
     const macro =
-      Math.sin(u * 1.85 + seed) * 7.2 +
-      Math.cos(u * 3.15 + seed * 1.41) * 4.6;
-    const meso =
-      Math.sin(u * 6.7 + seed * 2.13) * 2.9 +
-      Math.cos(u * 11.4 + seed * 0.77) * 1.75;
-    const micro =
-      Math.sin(u * 23.0 + seed * 3.25) * 0.85 +
-      seededNoise(i, seed) * 1.1;
+      Math.sin(u * 1.4 + seed) * 6.5 +
+      Math.cos(u * 2.9 + seed * 1.37) * 4.2;
+    const jag =
+      seededNoise(i, seed) * 4.4 +
+      seededNoise(i * 2 + 13, seed * 1.71) * 2.3 +
+      (Math.abs(seededNoise(i + 5, seed * 3.1)) > 0.78 ? seededNoise(i + 19, seed) * 4.8 : 0);
 
-    const y = 34 + macro + meso + micro;
+    const y = 38 + macro + jag;
     mainPoints.push([x, y]);
 
-    // Bevelled cotton pulp thickness varies organically along the tear
-    const pulpBase =
-      3.5 +
-      Math.sin(u * 3.4 + seed * 1.9) * 1.55 +
-      Math.cos(u * 8.1 + seed * 0.62) * 0.95;
-    const pulpMicro = seededNoise(i + 97, seed * 1.37) * 0.85;
-    const pulpOffset = Math.max(1.4, Math.min(7.2, pulpBase + pulpMicro));
+    // Offset backing sheet creates real dual-layer paper thickness
+    const backOffset = 6.5 + Math.abs(seededNoise(i + 41, seed * 2.13)) * 5.2;
+    const backingY = edge === 'bottom' ? y + backOffset : y - backOffset;
+    backingPoints.push([x, backingY]);
 
+    // Fine cotton pulp bevel between main sheet and backing
+    const pulpOffset = 2.1 + Math.abs(seededNoise(i + 97, seed * 1.43)) * 2.8;
     const fiberY = edge === 'bottom' ? y + pulpOffset : y - pulpOffset;
     fiberPoints.push([x, fiberY]);
   }
 
   const edgeStroke =
     `M ${mainPoints[0][0].toFixed(1)} ${mainPoints[0][1].toFixed(1)} ` +
-    buildSmoothCurveSegments(mainPoints);
+    buildJaggedDeckleSegments(mainPoints);
 
   if (edge === 'bottom') {
     const revMain = mainPoints.slice().reverse();
+    const revBack = backingPoints.slice().reverse();
     const revFiber = fiberPoints.slice().reverse();
 
     const main =
       `M 0 0 L ${width} 0 L ${revMain[0][0].toFixed(1)} ${revMain[0][1].toFixed(1)} ` +
-      buildSmoothCurveSegments(revMain) +
+      buildJaggedDeckleSegments(revMain) +
+      ' Z';
+
+    const backing =
+      `M 0 0 L ${width} 0 L ${revBack[0][0].toFixed(1)} ${revBack[0][1].toFixed(1)} ` +
+      buildJaggedDeckleSegments(revBack) +
       ' Z';
 
     const fiber =
       `M 0 0 L ${width} 0 L ${revFiber[0][0].toFixed(1)} ${revFiber[0][1].toFixed(1)} ` +
-      buildSmoothCurveSegments(revFiber) +
+      buildJaggedDeckleSegments(revFiber) +
       ' Z';
 
-    return { main, fiber, edgeStroke };
+    return { main, backing, fiber, edgeStroke };
   }
 
   const main =
     `M 0 ${height} L 0 ${mainPoints[0][1].toFixed(1)} ` +
-    buildSmoothCurveSegments(mainPoints) +
+    buildJaggedDeckleSegments(mainPoints) +
+    ` L ${width} ${height} Z`;
+
+  const backing =
+    `M 0 ${height} L 0 ${backingPoints[0][1].toFixed(1)} ` +
+    buildJaggedDeckleSegments(backingPoints) +
     ` L ${width} ${height} Z`;
 
   const fiber =
     `M 0 ${height} L 0 ${fiberPoints[0][1].toFixed(1)} ` +
-    buildSmoothCurveSegments(fiberPoints) +
+    buildJaggedDeckleSegments(fiberPoints) +
     ` L ${width} ${height} Z`;
 
-  return { main, fiber, edgeStroke };
+  return { main, backing, fiber, edgeStroke };
 }
 
 function usePrefersReducedMotion(): boolean {
@@ -133,35 +131,19 @@ function usePrefersReducedMotion(): boolean {
 }
 
 interface OdometerDigitProps {
-  digit: number;
-  reducedMotion: boolean;
+  position: number;
+  length: number;
 }
 
-const OdometerDigit: React.FC<OdometerDigitProps> = ({ digit, reducedMotion }) => {
-  return (
-    <div className="relative h-[76px] sm:h-[96px] w-[48px] sm:w-[62px] overflow-hidden inline-block">
-      <div
-        className={
-          reducedMotion
-            ? ''
-            : 'transition-transform duration-200 ease-out will-change-transform'
-        }
-        style={{
-          transform: `translateY(-${digit * 10}%)`,
-        }}
-      >
-        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-          <div
-            key={n}
-            className="h-[76px] sm:h-[96px] flex items-center justify-center font-bold tracking-tight text-[68px] sm:text-[88px] leading-none"
-          >
-            {n}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
+const OdometerDigit: React.FC<OdometerDigitProps> = ({ position, length }) => (
+  <span className="odometer-window" aria-hidden="true">
+    <span className="odometer-strip" style={{ transform: `translateY(-${100 * position / length}%)` }}>
+      {Array.from({ length }, (_, step) => (
+        <span className="odometer-number" key={step}>{step % 10}</span>
+      ))}
+    </span>
+  </span>
+);
 
 interface PreloaderProps {
   onComplete: () => void;
@@ -170,7 +152,7 @@ interface PreloaderProps {
 
 export const PreloaderCurtain: React.FC<PreloaderProps> = ({ onComplete, replayTrigger = 0 }) => {
   const reducedMotion = usePrefersReducedMotion();
-  const [count, setCount] = useState(() => (reducedMotion ? 100 : 0));
+  const [count, setCount] = useState(() => (reducedMotion ? 100 : 9));
   const [phase, setPhase] = useState<'counting' | 'holding' | 'wiping' | 'done'>(() =>
     reducedMotion ? 'holding' : 'counting'
   );
@@ -186,19 +168,17 @@ export const PreloaderCurtain: React.FC<PreloaderProps> = ({ onComplete, replayT
       return;
     }
 
-    setCount(0);
+    setCount(9);
     setPhase('counting');
 
     const startTime = performance.now();
-    const duration = 2350; // smooth ~2.35s count from 0 -> 100
     let rafId = 0;
 
     const step = (now: number) => {
       const elapsed = now - startTime;
-      const t = Math.min(1, elapsed / duration);
-      // Ease-in-out cubic with slight authentic cadence
-      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      const currentVal = Math.min(100, Math.max(0, Math.round(eased * 100)));
+      const t = Math.min(1, elapsed / PRELOADER_COUNT_MS);
+      const eased = t + Math.sin(Math.PI * t) * 0.15;
+      const currentVal = 9 + Math.floor(eased * 91);
       setCount(currentVal);
 
       if (t < 1) {
@@ -215,14 +195,14 @@ export const PreloaderCurtain: React.FC<PreloaderProps> = ({ onComplete, replayT
 
   useEffect(() => {
     if (phase === 'holding') {
-      const holdMs = reducedMotion ? 90 : 360;
+      const holdMs = reducedMotion ? 90 : PRELOADER_HOLD_MS;
       const t1 = window.setTimeout(() => {
         setPhase('wiping');
       }, holdMs);
       return () => window.clearTimeout(t1);
     }
     if (phase === 'wiping') {
-      const wipeMs = reducedMotion ? 220 : 720;
+      const wipeMs = reducedMotion ? 220 : PRELOADER_REVEAL_MS;
       const t2 = window.setTimeout(() => {
         setPhase('done');
         onCompleteRef.current();
@@ -234,8 +214,7 @@ export const PreloaderCurtain: React.FC<PreloaderProps> = ({ onComplete, replayT
   if (phase === 'done') return null;
 
   const hundreds = Math.floor(count / 100);
-  const tens = Math.floor((count % 100) / 10);
-  const ones = count % 10;
+  const tens = Math.floor(count / 10);
 
   const containerStyle: React.CSSProperties = reducedMotion
     ? {
@@ -243,10 +222,10 @@ export const PreloaderCurtain: React.FC<PreloaderProps> = ({ onComplete, replayT
         transition: phase === 'wiping' ? 'opacity 0.22s ease-out' : 'none',
       }
     : {
-        transform: phase === 'wiping' ? 'translateY(-108%)' : 'translateY(0%)',
+        transform: phase === 'wiping' ? 'translateY(-110%)' : 'translateY(0%)',
         transition:
           phase === 'wiping'
-            ? 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1)'
+            ? `transform ${PRELOADER_REVEAL_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`
             : 'none',
       };
 
@@ -262,13 +241,18 @@ export const PreloaderCurtain: React.FC<PreloaderProps> = ({ onComplete, replayT
       >
         <div className="paper-grain absolute inset-0 pointer-events-none" />
 
-        {/* Bottom row: tiny monogram badge (bottom-left) + rolling odometer counter with thin dash underline (bottom-right) */}
+        {/* Bottom row: crisp [H][M] boxed stamp (bottom-left) + bold right-pinned odometer */}
         <div className="relative z-10 flex items-end justify-between gap-4">
           <div
-            className="inline-flex items-center justify-center px-2.5 py-1 rounded-full bg-[var(--surface-elevated)] border border-[var(--border-hairline)] shadow-xs font-semibold text-[11px] tracking-wider text-[var(--ink-primary)]"
-            aria-label="Carter Ogunsola"
+            className="inline-flex items-center border border-[var(--border-hairline)] bg-[var(--surface-elevated)] rounded-[3px] shadow-[0_1px_2px_rgba(0,0,0,0.06)] overflow-hidden"
+            aria-label="Heet Mehta"
           >
-            CO
+            <span className="px-2 py-1 font-mono-tech text-[10.5px] font-semibold tracking-wider text-[var(--ink-primary)] border-r border-[var(--border-hairline)]">
+              H
+            </span>
+            <span className="px-2 py-1 font-mono-tech text-[10.5px] font-semibold tracking-wider text-[var(--ink-primary)]">
+              M
+            </span>
           </div>
 
           <div className="flex flex-col items-end">
@@ -276,11 +260,11 @@ export const PreloaderCurtain: React.FC<PreloaderProps> = ({ onComplete, replayT
               className="flex items-center text-[var(--ink-primary)] tabular-nums"
               aria-label={`${count}`}
             >
-              {hundreds > 0 && <OdometerDigit digit={hundreds} reducedMotion={reducedMotion} />}
+              {hundreds > 0 && <OdometerDigit position={hundreds} length={2} />}
               {(hundreds > 0 || tens > 0) && (
-                <OdometerDigit digit={tens} reducedMotion={reducedMotion} />
+                <OdometerDigit position={tens} length={11} />
               )}
-              <OdometerDigit digit={ones} reducedMotion={reducedMotion} />
+              <OdometerDigit position={count} length={101} />
             </div>
             <div
               className="w-full h-[1px] mt-1.5 opacity-60"
@@ -294,26 +278,28 @@ export const PreloaderCurtain: React.FC<PreloaderProps> = ({ onComplete, replayT
         </div>
       </div>
 
-      {/* Organic Deckle Torn-Paper Bottom Edge hanging below the sheet */}
+      {/* Dual-Layer Jagged Deckle Torn-Paper Bottom Edge */}
       {!reducedMotion && (
         <svg
-          viewBox="0 0 1440 72"
+          viewBox="0 0 1440 78"
           preserveAspectRatio="none"
-          className="w-full h-[48px] block -mt-[1px]"
-          style={{ filter: 'drop-shadow(0 12px 18px var(--paper-tear-shadow))' }}
+          className="w-full h-[52px] block -mt-[1px]"
+          style={{ filter: 'drop-shadow(0 10px 16px var(--paper-tear-shadow))' }}
           aria-hidden="true"
         >
-          {/* Pale fibrous paper-pulp bevel edge */}
-          <path d={bottomTear.fiber} fill="var(--paper-fiber)" opacity="0.92" />
+          {/* Darker backing sheet offset for paper thickness */}
+          <path d={bottomTear.backing} fill="var(--paper-tear-shadow)" opacity="0.58" />
+          {/* Pale cotton-pulp bevel */}
+          <path d={bottomTear.fiber} fill="var(--paper-fiber)" opacity="0.94" />
           {/* Main textured curtain sheet */}
           <path d={bottomTear.main} fill="var(--paper-curtain)" />
-          {/* Subtle deckle rim highlight along torn curve */}
+          {/* Crisp deckle rim highlight */}
           <path
             d={bottomTear.edgeStroke}
             fill="none"
             stroke="var(--paper-edge-line)"
             strokeWidth="1"
-            opacity="0.65"
+            opacity="0.7"
           />
         </svg>
       )}
@@ -325,10 +311,9 @@ export type TransitionPhase = 'idle' | 'covering' | 'holding' | 'revealing';
 
 interface RouteCurtainProps {
   phase: TransitionPhase;
-  targetLabel?: string;
 }
 
-export const RouteTransitionCurtain: React.FC<RouteCurtainProps> = ({ phase, targetLabel }) => {
+export const RouteTransitionCurtain: React.FC<RouteCurtainProps> = ({ phase }) => {
   const reducedMotion = usePrefersReducedMotion();
   const topTear = useMemo(() => generateTornPath(7.9, 'top'), []);
   const bottomTear = useMemo(() => generateTornPath(23.4, 'bottom'), []);
@@ -336,15 +321,11 @@ export const RouteTransitionCurtain: React.FC<RouteCurtainProps> = ({ phase, tar
   if (phase === 'idle') return null;
 
   return (
-    <div
-      className="fixed inset-0 z-[45] pointer-events-auto"
-      aria-hidden="true"
-    >
+    <div className="fixed inset-0 z-[45] pointer-events-auto" aria-hidden="true">
       <CurtainAnimator
         phase={phase}
         topTear={topTear}
         bottomTear={bottomTear}
-        targetLabel={targetLabel}
         reducedMotion={reducedMotion}
       />
     </div>
@@ -355,18 +336,17 @@ const CurtainAnimator: React.FC<{
   phase: Exclude<TransitionPhase, 'idle'>;
   topTear: TornEdgePaths;
   bottomTear: TornEdgePaths;
-  targetLabel?: string;
   reducedMotion: boolean;
-}> = ({ phase, topTear, bottomTear, targetLabel, reducedMotion }) => {
+}> = ({ phase, topTear, bottomTear, reducedMotion }) => {
   const [entered, setEntered] = useState(false);
 
   useEffect(() => {
     if (phase === 'covering') {
       setEntered(false);
-      const id = requestAnimationFrame(() => {
-        requestAnimationFrame(() => setEntered(true));
+      let frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => setEntered(true));
       });
-      return () => cancelAnimationFrame(id);
+      return () => cancelAnimationFrame(frame);
     } else {
       setEntered(true);
     }
@@ -397,8 +377,8 @@ const CurtainAnimator: React.FC<{
 
     if (phase === 'covering') {
       return {
-        transform: `translateY(${entered ? '0%' : '106%'})`,
-        transition: 'transform 0.56s cubic-bezier(0.33, 1, 0.68, 1)',
+        transform: `translateY(${entered ? '0%' : '108%'})`,
+        transition: `transform ${ROUTE_CURTAIN.cover}ms cubic-bezier(0.65, 0, 0.24, 1)`,
       };
     }
     if (phase === 'holding') {
@@ -408,32 +388,30 @@ const CurtainAnimator: React.FC<{
       };
     }
     return {
-      transform: 'translateY(-108%)',
-      transition: 'transform 0.62s cubic-bezier(0.22, 1, 0.36, 1)',
+      transform: 'translateY(-110%)',
+      transition: `transform ${ROUTE_CURTAIN.reveal}ms cubic-bezier(0.22, 1, 0.36, 1)`,
     };
   }, [phase, entered, reducedMotion]);
 
   return (
-    <div
-      className="relative w-full h-full will-change-transform"
-      style={wrapperStyle}
-    >
-      {/* Top Organic Deckle Torn-Paper Edge */}
+    <div className="relative w-full h-full will-change-transform" style={wrapperStyle}>
+      {/* Top Dual-Layer Jagged Deckle Edge */}
       {!reducedMotion && (
         <svg
-          viewBox="0 0 1440 72"
+          viewBox="0 0 1440 78"
           preserveAspectRatio="none"
-          className="w-full h-[46px] block -mt-[45px]"
+          className="w-full h-[50px] block -mt-[49px]"
           style={{ filter: 'drop-shadow(0 -8px 14px var(--paper-tear-shadow))' }}
         >
-          <path d={topTear.fiber} fill="var(--paper-fiber)" opacity="0.92" />
+          <path d={topTear.backing} fill="var(--paper-tear-shadow)" opacity="0.52" />
+          <path d={topTear.fiber} fill="var(--paper-fiber)" opacity="0.94" />
           <path d={topTear.main} fill="var(--paper-curtain)" />
           <path
             d={topTear.edgeStroke}
             fill="none"
             stroke="var(--paper-edge-line)"
             strokeWidth="1"
-            opacity="0.6"
+            opacity="0.65"
           />
         </svg>
       )}
@@ -444,25 +422,18 @@ const CurtainAnimator: React.FC<{
         style={{ backgroundColor: 'var(--paper-curtain)' }}
       >
         <div className="paper-grain absolute inset-0 pointer-events-none" />
-        {targetLabel && (
-          <div className="relative z-10 flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-subtle)] backdrop-blur-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--ink-primary)]" />
-            <span className="font-mono-tech text-[11px] uppercase text-[var(--ink-primary)]">
-              {targetLabel}
-            </span>
-          </div>
-        )}
       </div>
 
-      {/* Bottom Organic Deckle Torn-Paper Edge */}
+      {/* Bottom Dual-Layer Jagged Deckle Edge */}
       {!reducedMotion && (
         <svg
-          viewBox="0 0 1440 72"
+          viewBox="0 0 1440 78"
           preserveAspectRatio="none"
-          className="w-full h-[46px] block -mt-[1px]"
+          className="w-full h-[50px] block -mt-[1px]"
           style={{ filter: 'drop-shadow(0 12px 18px var(--paper-tear-shadow))' }}
         >
-          <path d={bottomTear.fiber} fill="var(--paper-fiber)" opacity="0.92" />
+          <path d={bottomTear.backing} fill="var(--paper-tear-shadow)" opacity="0.58" />
+          <path d={bottomTear.fiber} fill="var(--paper-fiber)" opacity="0.94" />
           <path d={bottomTear.main} fill="var(--paper-curtain)" />
           <path
             d={bottomTear.edgeStroke}

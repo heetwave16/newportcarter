@@ -1,25 +1,9 @@
-import React, { useEffect, useState } from 'react';
-
-function isDarkModeActive(): boolean {
-  if (typeof document === 'undefined') return false;
-  const root = document.documentElement;
-  return root.classList.contains('dark') || root.classList.contains('dark-theme');
-}
+import React, { useState } from 'react';
+import { useResolvedTheme } from '../../context/ThemeContext';
 
 export const OrigamiFoldDemo: React.FC = () => {
   const [fold, setFold] = useState(34);
-  const [isDark, setIsDark] = useState<boolean>(isDarkModeActive);
-
-  useEffect(() => {
-    const syncDark = () => setIsDark(isDarkModeActive());
-    syncDark();
-    const observer = new MutationObserver(syncDark);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
-    return () => observer.disconnect();
-  }, []);
+  const isDark = useResolvedTheme();
 
   return (
     <div className="w-full h-full bg-[#EAE9E4] [:is(.dark,.dark-theme)_&]:bg-[#18181B] border border-black/5 [:is(.dark,.dark-theme)_&]:border-white/10 rounded-[20px] flex flex-col items-center justify-center p-4 sm:p-6 gap-6 sm:gap-8 overflow-hidden transition-colors">

@@ -1,17 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Eye, Gamepad2, Orbit } from 'lucide-react';
+import { useResolvedTheme } from '../../context/ThemeContext';
 import { soundFX } from '../../utils/sound';
-
-function isDarkModeActive(): boolean {
-  if (typeof document === 'undefined') return false;
-  const root = document.documentElement;
-  return root.classList.contains('dark') || root.classList.contains('dark-theme');
-}
 
 export const PocketPalDemo: React.FC = () => {
   const [mode, setMode] = useState<'PLAY' | 'ORBIT' | 'X-RAY'>('PLAY');
-  const [isDark, setIsDark] = useState<boolean>(isDarkModeActive);
+  const isDark = useResolvedTheme();
   const mountRef = useRef<HTMLDivElement | null>(null);
   const lcdOverlayRef = useRef<HTMLDivElement | null>(null);
   const modeRef = useRef(mode);
@@ -22,17 +17,6 @@ export const PocketPalDemo: React.FC = () => {
   const [playerX, setPlayerX] = useState(2);
   const [starPos, setStarPos] = useState({ lane: 2, y: 0 });
   const [score, setScore] = useState(12);
-
-  useEffect(() => {
-    const syncDark = () => setIsDark(isDarkModeActive());
-    syncDark();
-    const observer = new MutationObserver(syncDark);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     const id = window.setInterval(() => {

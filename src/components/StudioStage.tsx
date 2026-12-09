@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { ArrowUpRight, FileDown, Mail } from 'lucide-react';
+import { ArrowUpRight, FileDown, Mail } from './icons/StudioIcons';
+import { useResolvedTheme } from '../context/ThemeContext';
 import { soundFX } from '../utils/sound';
 
 export interface StudioStageProps {
@@ -10,7 +11,7 @@ export interface StudioStageProps {
   resumeUrl?: string;
 }
 
-const DEFAULT_GITHUB_URL = 'https://github.com';
+const DEFAULT_GITHUB_URL = 'https://github.com/heetwave16';
 const DEFAULT_LINKEDIN_URL = 'https://www.linkedin.com';
 const DEFAULT_EMAIL = 'heet@heetmehta.dev';
 const DEFAULT_RESUME_URL = '/resume.pdf';
@@ -32,9 +33,9 @@ const SLOT_WIDTH = 0.44;
 const SLOT_HEIGHT = 0.092;
 const SLOT_CENTER_FROM_CARD_CENTER = 1.37; // Sits inside the solid top bezel bridge
 
-const MOUNT_Y = 2.34;
-const REST_SLOT_Y = 0.86;
-const STRAP_LENGTH = 1.08; // Distance from mount pin down to top of swivel clasp
+const MOUNT_Y = 2.68;
+const REST_SLOT_Y = 0.78;
+const STRAP_LENGTH = 1.48; // Anchored cleanly above viewport frame so strap clears top nav
 const CLASP_HEIGHT = 0.40; // From clasp top down to slot pivot
 const STRAP_SEGMENTS = 28;
 const STRAP_HALF_W = 0.092;
@@ -118,14 +119,7 @@ function createHaloParticles(): HaloParticle[] {
   return particles;
 }
 
-function detectDarkTheme(): boolean {
-  if (typeof document === 'undefined') return false;
-  const root = document.documentElement;
-  if (root.classList.contains('dark') || root.classList.contains('dark-theme')) {
-    return true;
-  }
-  return Boolean(document.querySelector('.dark-theme, .dark'));
-}
+
 
 function drawRoundedRectPath(
   ctx: CanvasRenderingContext2D,
@@ -764,7 +758,7 @@ export const StudioStage: React.FC<StudioStageProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const haloCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [isDark, setIsDark] = useState<boolean>(() => detectDarkTheme());
+  const isDark = useResolvedTheme();
   const [isBackSide, setIsBackSide] = useState(false);
   const [webglError, setWebglError] = useState(false);
   const [resumeNote, setResumeNote] = useState<string | null>(null);
@@ -822,19 +816,6 @@ export const StudioStage: React.FC<StudioStageProps> = ({
     reset: () => void;
     updateTheme: (dark: boolean) => void;
   } | null>(null);
-
-  // Observe theme changes on <html> / .dark-theme
-  useEffect(() => {
-    const syncTheme = () => setIsDark(detectDarkTheme());
-    syncTheme();
-
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
-    return () => observer.disconnect();
-  }, []);
 
   // Observe prefers-reduced-motion dynamically
   useEffect(() => {
@@ -1759,13 +1740,16 @@ export const StudioStage: React.FC<StudioStageProps> = ({
   const handleDotButtonClick = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
     if (e.shiftKey || e.altKey) {
       actionsRef.current?.reset();
+      setIsBackSide(false);
       return;
     }
-    actionsRef.current?.flip();
-  }, []);
+    if (actionsRef.current) actionsRef.current.flip();
+    else if (webglError) setIsBackSide((back) => !back);
+  }, [webglError]);
 
   const handleDotButtonDoubleClick = useCallback(() => {
     actionsRef.current?.reset();
+    setIsBackSide(false);
   }, []);
 
   const microLinkClass =
@@ -1792,7 +1776,17 @@ export const StudioStage: React.FC<StudioStageProps> = ({
 
         {webglError ? (
           <div className="relative z-10 w-full max-w-[300px] rounded-[22px] p-2.5 bg-[#161618] border border-white/15 shadow-2xl">
-            <div className="rounded-[14px] p-5 bg-[#F6F5F0] text-[#141414] space-y-4 shadow-inner">
+            {isBackSide ? (
+              <div className="min-h-[252px] rounded-[14px] p-5 bg-[#F6F5F0] text-[#141414] flex flex-col justify-between shadow-inner">
+                <span className="font-mono-tech text-[10px] uppercase text-neutral-600">HM · Studio Pass</span>
+                <p className="text-2xl font-semibold tracking-tight">Engineering with proof.</p>
+                <div>
+                  <div className="pass-barcode h-8" aria-hidden="true" />
+                  <span className="font-mono-tech text-[10px] text-neutral-600">HM — PUNE — 01</span>
+                </div>
+              </div>
+            ) : (
+            <div className="min-h-[252px] rounded-[14px] p-5 bg-[#F6F5F0] text-[#141414] space-y-4 shadow-inner">
               <div className="flex items-center justify-between font-mono-tech text-[10px] uppercase text-neutral-600">
                 <span>HM · PASS 01</span>
                 <span className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
@@ -1814,6 +1808,7 @@ export const StudioStage: React.FC<StudioStageProps> = ({
                 &ldquo;Engineering with proof, not adjectives.&rdquo;
               </p>
             </div>
+            )}
           </div>
         ) : (
           <div
@@ -1830,6 +1825,7 @@ export const StudioStage: React.FC<StudioStageProps> = ({
           type="button"
           onClick={handleDotButtonClick}
           onDoubleClick={handleDotButtonDoubleClick}
+          aria-pressed={isBackSide}
           title="Flip badge 180° (double-click to reset)"
           aria-label={
             isBackSide

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, X } from 'lucide-react';
-import { PERSONAL_STARTER_ARTICLE } from '../data/siteData';
+import { ArrowLeft, ArrowRight, BookOpen, X } from './icons/StudioIcons';
+import { ARTICLE_ISSUES } from '../data/siteData';
 import { ArticleSection } from '../types';
 import { soundFX } from '../utils/sound';
 
@@ -18,121 +18,18 @@ export interface WritingBooklet {
   sections: ArticleSection[];
 }
 
-const BOOKLETS: WritingBooklet[] = [
-  {
-    slug: 'the-personal-starter',
-    aliases: ['personal-starter', '01', '1'],
-    category: 'MONOGRAPH ZINE',
-    author: 'Carter Ogunsola',
-    ...PERSONAL_STARTER_ARTICLE,
-    shortLabel: 'Personal starter',
-  },
-  {
-    slug: 'zero-copy-ui-pipelines',
-    aliases: ['zero-copy', 'pipelines', '02', '2'],
-    category: 'SYSTEMS NOTE',
-    author: 'Heet Mehta',
-    number: '02',
-    title: 'Zero-copy UI pipelines',
-    shortLabel: 'Zero-copy UI',
-    subtitle:
-      'Keeping interactive WebGL and DOM stages locked at 120Hz by eliminating per-frame allocations on the hot path.',
-    date: 'MARCH 2026',
-    readTime: '7 MIN READ',
-    sections: [
-      {
-        id: 'hot-path-allocations',
-        number: '01',
-        heading: 'Where frame budgets actually vanish',
-        paragraphs: [
-          'Most sluggish interfaces are not bottlenecked by arithmetic — they are bottlenecked by garbage collection pauses caused by allocating fresh objects, arrays, and closures sixty to one hundred twenty times every second.',
-          'When a pointer move handler constructs a new vector object or triggers a React state setter on every raw sensor tick, the browser spends more time sweeping nursery heaps than rasterizing pixels.',
-        ],
-        pullQuote:
-          'Frame time is a strict real-time deadline; any allocation inside requestAnimationFrame is a gamble with the collector.',
-      },
-      {
-        id: 'typed-array-scratchpads',
-        number: '02',
-        heading: 'Typed-array scratchpads & refs',
-        paragraphs: [
-          'By keeping physics coordinates, spring velocities, and particle buffers inside pre-allocated Float32Array slabs or mutable ref structs, an entire simulation loop can run without producing a single heap object.',
-          'React stays responsible for structural transitions — mounting routes, opening case studies, switching themes — while imperative refs drive the continuous 60/120fps motion layer.',
-        ],
-      },
-      {
-        id: 'raf-scheduling',
-        number: '03',
-        heading: 'Coalescing input & lazy boundaries',
-        paragraphs: [
-          'Heavy runtimes like Three.js should never sit on the critical initial path of a landing view. Splitting WebGL stages behind dynamic import() boundaries keeps the root bundle lean and Time-to-Interactive predictable.',
-          'Once mounted, coalescing wheel and pointer events into a single animation frame guarantees deterministic spring integration regardless of display refresh rate.',
-        ],
-        pullQuote:
-          'The fastest code is the bundle you defer until the visitor actually asks for that room.',
-      },
-      {
-        id: 'measuring-before-caching',
-        number: '04',
-        heading: 'Measure before caching',
-        paragraphs: [
-          'Every optimization starts with a real trace: PerformanceObserver LCP entries, frame-delta histograms, and bundle chunk maps. Guessing bottlenecks invites accidental complexity; instrumentation keeps the architecture honest.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'deterministic-state-machines',
-    aliases: ['state-machines', 'fsm', '03', '3'],
-    category: 'ARCHITECTURE',
-    author: 'Heet Mehta',
-    number: '03',
-    title: 'Deterministic state machines',
-    shortLabel: 'State machines',
-    subtitle:
-      'Why URL-synchronized finite state charts beat boolean soup in multi-stage creative interfaces.',
-    date: 'APRIL 2026',
-    readTime: '5 MIN READ',
-    sections: [
-      {
-        id: 'boolean-soup-failure',
-        number: '01',
-        heading: 'The hidden cost of boolean soup',
-        paragraphs: [
-          'Three independent booleans — isCovering, isHolding, isRevealing — quietly allow eight states when only four are physically valid. Under rapid clicks or browser back navigation, impossible combinations inevitably surface.',
-          'Encoding transitions as an explicit enum phase paired with a single lock guard and tracked timer handles turns race conditions into unreachable states.',
-        ],
-      },
-      {
-        id: 'url-as-state',
-        number: '02',
-        heading: 'Treating the URL as first-class state',
-        paragraphs: [
-          'Deep-linking a modal, an active Lab experiment, or an essay section means the browser location bar is part of the state machine, not an afterthought.',
-          'Synchronizing pushState and popstate cleanly — and checking whether the path already matches before pushing — prevents duplicate history stacks and keeps Back/Forward navigation lossless.',
-        ],
-        pullQuote:
-          'If refreshing the page or hitting the Back button loses your place, the router is incomplete.',
-      },
-      {
-        id: 'cancellation-and-timers',
-        number: '03',
-        heading: 'Cancellation & timer hygiene',
-        paragraphs: [
-          'Every scheduled transition callback must be cancellable. Storing timeout IDs in a ref and sweeping them inside popstate and unmount effects guarantees stale transitions never overwrite newer user intent.',
-        ],
-      },
-      {
-        id: 'testing-transitions',
-        number: '04',
-        heading: 'Invariants over snapshots',
-        paragraphs: [
-          'When routes, curtains, and deep-linked overlays obey clear invariants — idle before lock, clean timer teardown, idempotent URL sync — the interface feels effortless precisely because edge cases cannot compound.',
-        ],
-      },
-    ],
-  },
+const BOOKLET_META = [
+  { aliases: ['01', '1', 'portfolio', 'tactile'], category: 'CRAFT NOTE', shortLabel: 'Tactile Portfolio' },
+  { aliases: ['02', '2', 'hackstack'], category: 'HACKATHON LOG', shortLabel: 'Shipping HackStack' },
+  { aliases: ['03', '3', 'awk'], category: 'OPEN SOURCE', shortLabel: 'Open-Source AWK' },
 ];
+
+const BOOKLETS: WritingBooklet[] = ARTICLE_ISSUES.map((issue, idx) => ({
+  ...issue,
+  aliases: BOOKLET_META[idx]?.aliases ?? [issue.number],
+  category: BOOKLET_META[idx]?.category ?? 'ENGINEERING NOTE',
+  shortLabel: BOOKLET_META[idx]?.shortLabel ?? issue.title,
+}));
 
 export interface WritingStageProps {
   initialSlug?: string | null;
@@ -188,6 +85,15 @@ export const WritingStage: React.FC<WritingStageProps> = ({
     () => initialMatch?.sectionId ?? null
   );
   const scrollSheetRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeButtonRef.current?.focus({ preventScroll: true });
+    return () => openerRef.current?.focus({ preventScroll: true });
+  }, [isOpen]);
 
   const activeBooklet = BOOKLETS[activeBookletIndex] ?? BOOKLETS[0];
 
@@ -239,7 +145,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
     setActiveBookletIndex(targetIdx);
     setIsOpen(true);
 
-      if (match?.sectionId) {
+    if (match?.sectionId) {
       setActiveSectionId(match.sectionId);
       setHighlightedSectionId(match.sectionId);
       const timer = window.setTimeout(() => {
@@ -353,7 +259,6 @@ export const WritingStage: React.FC<WritingStageProps> = ({
             setHovered(true);
           }}
           onMouseLeave={() => setHovered(false)}
-          onClick={() => openArticle()}
           className="relative w-[285px] sm:w-[330px] h-[390px] sm:h-[435px] cursor-pointer preserve-3d transition-transform duration-350 ease-out"
           style={{
             transform: hovered
@@ -488,6 +393,13 @@ export const WritingStage: React.FC<WritingStageProps> = ({
               />
             </svg>
           </div>
+          <button
+            type="button"
+            aria-label={`Read ${activeBooklet.title}`}
+            aria-expanded={isOpen}
+            className="absolute inset-0 z-20 cursor-pointer rounded-r-[20px] rounded-l-[6px]"
+            onClick={() => openArticle()}
+          />
         </div>
 
         {/* Tiny ○ pagination dot centered below the booklet */}
@@ -544,8 +456,21 @@ export const WritingStage: React.FC<WritingStageProps> = ({
       {/* ===================================================================
           SCROLLABLE PAPER ARTICLE SHEET + MARGIN TOC + DETACHED MARGIN ×
       =================================================================== */}
+      {isOpen && (
+        <button
+          ref={closeButtonRef}
+          type="button"
+          onClick={closeArticle}
+          aria-label="Close reading sheet"
+          className="fixed top-[102px] right-3.5 sm:top-24 sm:right-6 lg:right-8 z-[80] w-9 h-9 rounded-sm bg-[#F1EFE8] dark:bg-[#1E1E22] hover:bg-neutral-900 dark:hover:bg-[#F3F3F0] text-neutral-900 dark:text-neutral-100 hover:text-white dark:hover:text-[#141414] border border-black/14 dark:border-white/12 shadow-[0_6px_18px_rgba(0,0,0,0.10)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <X size={16} />
+        </button>
+      )}
       <div
         ref={scrollSheetRef}
+        inert={!isOpen}
+        aria-hidden={!isOpen}
         onScroll={handleSheetScroll}
         onWheel={(e) => e.stopPropagation()}
         onClick={(e) => {
@@ -557,16 +482,6 @@ export const WritingStage: React.FC<WritingStageProps> = ({
             : 'opacity-0 translate-y-12 pointer-events-none'
         }`}
       >
-        {/* Detached Square × Close Button floating in the grey margin outside the white article sheet & below GlobalChrome utility bar */}
-        <button
-          type="button"
-          onClick={closeArticle}
-          aria-label="Close reading sheet"
-          className="fixed top-20 right-3.5 sm:top-24 sm:right-6 lg:right-8 z-[80] w-9 h-9 rounded-sm bg-[#F1EFE8] dark:bg-[#1E1E22] hover:bg-neutral-900 dark:hover:bg-[#F3F3F0] text-neutral-900 dark:text-neutral-100 hover:text-white dark:hover:text-[#141414] border border-black/14 dark:border-white/12 shadow-[0_6px_18px_rgba(0,0,0,0.10)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex items-center justify-center transition-colors cursor-pointer"
-        >
-          <X size={16} />
-        </button>
-
         {/* Outer Grey Margin Framing */}
         <div
           onClick={(e) => {
@@ -574,149 +489,147 @@ export const WritingStage: React.FC<WritingStageProps> = ({
           }}
           className="min-h-full w-full pt-[128px] pb-10 px-3 sm:pt-24 sm:pb-12 sm:pl-8 sm:pr-20 lg:px-20 flex justify-center items-start"
         >
-          {/* Bounded White Article Sheet sitting inside the grey margin */}
-          <div className="relative w-full max-w-[1040px] rounded-sm bg-[#FAF9F5] dark:bg-[#18181B] text-[#151515] dark:text-[#F3F3F0] border border-black/10 dark:border-white/10 shadow-[0_24px_75px_rgba(0,0,0,0.16)] dark:shadow-[0_28px_90px_rgba(0,0,0,0.72)] select-text overflow-x-clip">
-            {/* Subtle Paper Grain Overlay inside Reading Sheet */}
-            <div className="paper-grain absolute inset-0 pointer-events-none z-0 opacity-75 rounded-sm" />
-
-            <div className="relative z-10 px-6 sm:px-12 pt-12 sm:pt-16 pb-24 grid grid-cols-1 lg:grid-cols-12 gap-10">
-              {/* Sticky Left Margin TABLE OF CONTENT (Ultra-lightweight: 10px mono, faint hairline border, tiny active dot) */}
-              <aside className="lg:col-span-4">
-                <div className="lg:sticky lg:top-24 max-w-[240px] bg-transparent">
-                  <div className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-neutral-400 dark:text-neutral-500 mb-3 pb-2 border-b border-black/[0.08] dark:border-white/[0.08]">
-                    TABLE OF CONTENT · {activeBooklet.number}
-                  </div>
-                  <nav className="space-y-1 border-l border-black/[0.08] dark:border-white/[0.08] pl-3">
-                    {activeBooklet.sections.map((sec) => {
-                      const active = activeSectionId === sec.id;
-                      return (
-                        <button
-                          key={sec.id}
-                          type="button"
-                          onClick={() => scrollToSection(sec.id)}
-                          className={`group w-full flex items-center gap-2.5 py-1 bg-transparent text-left font-mono-tech text-[10px] uppercase tracking-[0.12em] transition-colors duration-200 cursor-pointer ${
-                            active
-                              ? 'text-neutral-950 dark:text-[#F3F3F0] font-medium'
-                              : 'text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300'
-                          }`}
-                        >
-                          <span
-                            className={`w-[5px] h-[5px] rounded-full shrink-0 transition-all duration-200 ${
-                              active
-                                ? 'bg-neutral-950 dark:bg-[#F3F3F0] scale-100 opacity-100'
-                                : 'bg-neutral-400/40 dark:bg-neutral-500/40 scale-75 opacity-35 group-hover:opacity-75'
-                            }`}
-                          />
-                          <span className="opacity-55">{sec.number}</span>
-                          <span className="truncate">{sec.heading}</span>
-                        </button>
-                      );
-                    })}
-                  </nav>
-
-                  <div className="mt-5 pt-3 border-t border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between font-mono-tech text-[9.5px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-                    <span>{activeBooklet.author}</span>
-                    <span>{activeBooklet.readTime}</span>
-                  </div>
+          <div className="grid w-full max-w-[1040px] items-start gap-3 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-6">
+            <aside className="rounded-sm border border-black/10 bg-[#FAF9F5] p-4 shadow-sm dark:border-white/10 dark:bg-[#18181B] lg:sticky lg:top-24">
+              <div className="max-w-[240px]">
+                <div className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-neutral-400 dark:text-neutral-500 mb-3 pb-2 border-b border-black/[0.08] dark:border-white/[0.08]">
+                  CONTENTS · {activeBooklet.number}
                 </div>
-              </aside>
+                <nav className="space-y-1 border-l border-black/[0.08] dark:border-white/[0.08] pl-3">
+                  {activeBooklet.sections.map((sec) => {
+                    const active = activeSectionId === sec.id;
+                    return (
+                      <button
+                        key={sec.id}
+                        type="button"
+                        onClick={() => scrollToSection(sec.id)}
+                        aria-current={active ? 'location' : undefined}
+                        className={`group w-full flex items-center gap-2.5 py-1 bg-transparent text-left font-mono-tech text-[10px] uppercase tracking-[0.12em] transition-colors duration-200 cursor-pointer ${
+                          active
+                            ? 'text-neutral-950 dark:text-[#F3F3F0] font-medium'
+                            : 'text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300'
+                        }`}
+                      >
+                        <span
+                          className={`w-[5px] h-[5px] rounded-full shrink-0 transition-all duration-200 ${
+                            active
+                              ? 'bg-neutral-950 dark:bg-[#F3F3F0] scale-100 opacity-100'
+                              : 'bg-neutral-400/40 dark:bg-neutral-500/40 scale-75 opacity-35 group-hover:opacity-75'
+                          }`}
+                        />
+                        <span className="opacity-55">{sec.number}</span>
+                        <span className="truncate">{sec.heading}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                <div className="mt-5 pt-3 border-t border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between font-mono-tech text-[9.5px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                  <span>{activeBooklet.author}</span>
+                  <span>{activeBooklet.readTime}</span>
+                </div>
+              </div>
+            </aside>
+            <div className="relative min-w-0 rounded-sm border border-black/10 bg-[#FAF9F5] text-[#151515] shadow-[0_18px_60px_rgba(0,0,0,0.13)] dark:border-white/10 dark:bg-[#18181B] dark:text-[#F3F3F0] dark:shadow-[0_28px_90px_rgba(0,0,0,0.65)] select-text">
+              <div className="paper-grain absolute inset-0 pointer-events-none opacity-75 rounded-sm" />
+
 
             {/* Editorial Single-Column Measure (~660px) */}
-            <article className="lg:col-span-8 max-w-[660px]">
-              <div className="flex flex-wrap items-center gap-3 font-mono-tech text-[11px] uppercase text-neutral-400 dark:text-neutral-500 mb-4">
-                <span>ISSUE {activeBooklet.number}</span>
-                <span>·</span>
-                <span>{activeBooklet.date}</span>
-                <span>·</span>
-                <span>{activeBooklet.readTime}</span>
-              </div>
+              <article className="relative mx-auto max-w-[720px] px-5 pb-20 pt-9 sm:px-12 sm:pt-14">
+                <div className="flex flex-wrap items-center gap-3 font-mono-tech text-[11px] uppercase text-neutral-400 dark:text-neutral-500 mb-4">
+                  <span>ISSUE {activeBooklet.number}</span>
+                  <span>·</span>
+                  <span>{activeBooklet.date}</span>
+                  <span>·</span>
+                  <span>{activeBooklet.readTime}</span>
+                </div>
 
-              <h1 className="text-[36px] sm:text-[50px] font-semibold tracking-[-0.035em] leading-[1.06] text-neutral-900 dark:text-neutral-100">
-                {activeBooklet.title}
-              </h1>
+                <h1 className="text-[36px] sm:text-[50px] font-semibold tracking-[-0.052em] leading-[1.06] text-neutral-900 dark:text-neutral-100">
+                  {activeBooklet.title}
+                </h1>
 
-              <p className="mt-5 text-[18px] sm:text-[20px] leading-[1.55] text-neutral-500 dark:text-neutral-400 pb-10 border-b border-neutral-200 dark:border-white/10">
-                {activeBooklet.subtitle}
-              </p>
+                <p className="mt-5 text-[18px] sm:text-[20px] leading-[1.55] text-neutral-500 dark:text-neutral-400 pb-10 border-b border-neutral-200 dark:border-white/10">
+                  {activeBooklet.subtitle}
+                </p>
 
-              <div className="mt-12 space-y-14">
-                {activeBooklet.sections.map((sec) => {
-                  const isHighlighted = highlightedSectionId === sec.id;
-                  return (
-                    <section
-                      key={sec.id}
-                      id={`sec-${sec.id}`}
-                      className={`scroll-mt-28 transition-colors duration-300 ${
-                        isHighlighted
-                          ? 'rounded-xl p-5 -mx-5 bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10'
-                          : ''
-                      }`}
+                <div className="mt-12 space-y-14">
+                  {activeBooklet.sections.map((sec) => {
+                    const isHighlighted = highlightedSectionId === sec.id;
+                    return (
+                      <section
+                        key={sec.id}
+                        id={`sec-${sec.id}`}
+                        className={`scroll-mt-28 transition-colors duration-300 ${
+                          isHighlighted
+                            ? 'reading-section-mark'
+                            : ''
+                        }`}
+                      >
+                        <div className="font-mono-tech text-[10.5px] uppercase tracking-widest text-neutral-400 dark:text-neutral-500 mb-2">
+                          SECTION {sec.number}
+                        </div>
+                        <h2 className="text-[24px] sm:text-[28px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 mb-4">
+                          {sec.heading}
+                        </h2>
+
+                        <div className="space-y-4 text-[17px] leading-[1.68] text-neutral-700 dark:text-neutral-300">
+                          {sec.paragraphs.map((p, i) => (
+                            <p key={i}>{p}</p>
+                          ))}
+                        </div>
+
+                        {sec.pullQuote && (
+                          <blockquote className="my-7 pl-5 border-l-2 border-neutral-900 dark:border-white/35 text-[18px] font-medium italic leading-[1.55] text-neutral-900 dark:text-neutral-100">
+                            “{sec.pullQuote}”
+                          </blockquote>
+                        )}
+                      </section>
+                    );
+                  })}
+                </div>
+
+                {/* End Sign-off + Issue Navigation */}
+                <div className="mt-16 pt-8 border-t border-neutral-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <div className="font-handwriting text-[34px] text-neutral-900 dark:text-neutral-100">
+                      {activeBooklet.author}
+                    </div>
+                    <div className="font-mono-tech text-[10px] uppercase text-neutral-400 dark:text-neutral-500">
+                      END OF MONOGRAPH {activeBooklet.number}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openArticle(
+                          (activeBookletIndex - 1 + BOOKLETS.length) % BOOKLETS.length
+                        )
+                      }
+                      className="px-3 py-2 rounded-sm border border-black/12 dark:border-white/10 font-mono-tech text-[10px] uppercase text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition cursor-pointer"
                     >
-                      <div className="font-mono-tech text-[10.5px] uppercase tracking-widest text-neutral-400 dark:text-neutral-500 mb-2">
-                        SECTION {sec.number}
-                      </div>
-                      <h2 className="text-[24px] sm:text-[28px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 mb-4">
-                        {sec.heading}
-                      </h2>
-
-                      <div className="space-y-4 text-[16px] leading-[1.72] text-neutral-700 dark:text-neutral-300">
-                        {sec.paragraphs.map((p, i) => (
-                          <p key={i}>{p}</p>
-                        ))}
-                      </div>
-
-                      {sec.pullQuote && (
-                        <blockquote className="my-7 pl-5 border-l-2 border-neutral-900 dark:border-white/35 text-[18px] font-medium italic leading-[1.55] text-neutral-900 dark:text-neutral-100">
-                          “{sec.pullQuote}”
-                        </blockquote>
-                      )}
-                    </section>
-                  );
-                })}
-              </div>
-
-              {/* End Sign-off + Issue Navigation */}
-              <div className="mt-16 pt-8 border-t border-neutral-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <div className="font-handwriting text-[34px] text-neutral-900 dark:text-neutral-100">
-                    {activeBooklet.author}
-                  </div>
-                  <div className="font-mono-tech text-[10px] uppercase text-neutral-400 dark:text-neutral-500">
-                    END OF MONOGRAPH {activeBooklet.number}
+                      ← {prevBooklet.number}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openArticle((activeBookletIndex + 1) % BOOKLETS.length)
+                      }
+                      className="px-3 py-2 rounded-sm border border-black/12 dark:border-white/10 font-mono-tech text-[10px] uppercase text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition cursor-pointer"
+                    >
+                      {nextBooklet.number} →
+                    </button>
+                    <button
+                      type="button"
+                      onClick={closeArticle}
+                      className="px-4 py-2 rounded-sm bg-neutral-900 dark:bg-[#F3F3F0] text-white dark:text-[#141414] font-mono-tech text-[10.5px] uppercase hover:bg-neutral-700 dark:hover:bg-white transition cursor-pointer"
+                    >
+                      CLOSE ×
+                    </button>
                   </div>
                 </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openArticle(
-                        (activeBookletIndex - 1 + BOOKLETS.length) % BOOKLETS.length
-                      )
-                    }
-                    className="px-3 py-2 rounded-sm border border-black/12 dark:border-white/10 font-mono-tech text-[10px] uppercase text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition cursor-pointer"
-                  >
-                    ← {prevBooklet.number}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openArticle((activeBookletIndex + 1) % BOOKLETS.length)
-                    }
-                    className="px-3 py-2 rounded-sm border border-black/12 dark:border-white/10 font-mono-tech text-[10px] uppercase text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition cursor-pointer"
-                  >
-                    {nextBooklet.number} →
-                  </button>
-                  <button
-                    type="button"
-                    onClick={closeArticle}
-                    className="px-4 py-2 rounded-sm bg-neutral-900 dark:bg-[#F3F3F0] text-white dark:text-[#141414] font-mono-tech text-[10.5px] uppercase hover:bg-neutral-700 dark:hover:bg-white transition cursor-pointer"
-                  >
-                    CLOSE ×
-                  </button>
-                </div>
-              </div>
-            </article>
+              </article>
             </div>
           </div>
         </div>

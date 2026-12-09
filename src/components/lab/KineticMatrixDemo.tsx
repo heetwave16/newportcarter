@@ -4,7 +4,7 @@ export const KineticMatrixDemo: React.FC = () => {
   const [pos, setPos] = useState({ x: -500, y: -500 });
   const [size, setSize] = useState({ w: 702, h: 380 });
   const ref = useRef<HTMLDivElement | null>(null);
-  const chars = 'CARTEROGUNSOLAMOTIONLAB2026STUDIO+++'.split('');
+  const chars = 'HEETMEHTASYSTEMSLAB2026WORKBENCH+++'.split('');
 
   useEffect(() => {
     const el = ref.current;
