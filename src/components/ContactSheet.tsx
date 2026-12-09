@@ -1,3 +1,4 @@
+import { PROFILE } from '../data/profile';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -14,7 +15,7 @@ import {
 import { useResolvedTheme } from '../context/ThemeContext';
 import { soundFX } from '../utils/sound';
 
-const CONTACT_EMAIL = 'heet@heetmehta.dev';
+const CONTACT_EMAIL = PROFILE.email;
 
 const RE_TOPICS = [
   'SWE / Internship',
@@ -399,14 +400,14 @@ export const ContactSheet: React.FC = () => {
               />
 
               <div className="relative z-10">
-                <div className="flex items-center justify-between gap-2 text-[10px] font-semibold tracking-wider border-b border-dashed border-neutral-400/80 dark:border-white/15 pb-2">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold tracking-wider border-b border-dashed border-neutral-400/80 dark:border-white/15 pb-2">
                   <span className="truncate">HEET MEHTA : STATUS SLIP</span>
-                  <span className="text-[9px] text-neutral-500 dark:text-neutral-400 shrink-0">
+                  <span className="text-[11px] text-neutral-500 dark:text-neutral-400 shrink-0">
                     #IST
                   </span>
                 </div>
 
-                <div className="py-2.5 space-y-1.5 text-[9.5px] leading-snug text-neutral-600 dark:text-neutral-400">
+                <div className="py-2.5 space-y-1.5 text-[11px] leading-snug text-neutral-600 dark:text-neutral-400">
                   <div className="flex items-center justify-between gap-2">
                     <span className="shrink-0">STATUS:</span>
                     <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400 text-right">
@@ -417,7 +418,7 @@ export const ContactSheet: React.FC = () => {
                   <div className="flex items-center justify-between gap-2">
                     <span className="shrink-0">BATCH:</span>
                     <span className="text-neutral-900 dark:text-neutral-100 font-medium text-right">
-                      NST TURING + IITM BS
+                      NST–ADYPU · CS AND AI
                     </span>
                   </div>
                   <div className="pt-1 border-t border-dotted border-black/15 dark:border-white/10">
@@ -427,7 +428,7 @@ export const ContactSheet: React.FC = () => {
                         MAIN · 2H AGO
                       </span>
                     </div>
-                    <div className="mt-0.5 text-[9px] text-neutral-800 dark:text-neutral-200 truncate">
+                    <div className="mt-0.5 text-[11px] text-neutral-800 dark:text-neutral-200 truncate">
                       feat(desk): tactile craft + 3d pass
                     </div>
                   </div>
@@ -452,7 +453,7 @@ export const ContactSheet: React.FC = () => {
                       />
                     ))}
                   </svg>
-                  <div className="mt-1 flex items-center justify-between text-[8px] tracking-[0.22em] text-neutral-500 dark:text-neutral-400">
+                  <div className="mt-1 flex items-center justify-between text-[11px] tracking-[0.22em] text-neutral-500 dark:text-neutral-400">
                     <span>HM-2026-IST</span>
                     <span>VERIFIED</span>
                   </div>
@@ -539,7 +540,7 @@ export const ContactSheet: React.FC = () => {
                 <div className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-900 dark:text-[#F3F3F0]">
                   HEET MEHTA — PUNE, IN
                 </div>
-                <div className="font-mono-tech text-[9.5px] uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400">
+                <div className="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400">
                   CORRESPONDENCE SHEET · FORM 01
                 </div>
               </div>
@@ -549,7 +550,7 @@ export const ContactSheet: React.FC = () => {
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="inline-flex items-center gap-2 h-8 px-3 rounded-sm bg-black/[0.045] hover:bg-black/[0.08] border border-black/12 text-neutral-800 dark:bg-[#1E1E22] dark:hover:bg-[#25252B] dark:border-[rgba(255,255,255,0.10)] dark:text-neutral-200 font-mono-tech text-[10.5px] transition-colors cursor-pointer max-w-full"
+                className="inline-flex items-center gap-2 h-8 px-3 rounded-sm bg-black/[0.045] hover:bg-black/[0.08] border border-black/12 text-neutral-800 dark:bg-[#1E1E22] dark:hover:bg-[#25252B] dark:border-[rgba(255,255,255,0.10)] dark:text-neutral-200 font-mono-tech text-[11px] transition-colors cursor-pointer max-w-full"
                 title="Copy email address"
               >
                 <Mail size={12} className="shrink-0 text-neutral-500 dark:text-neutral-400" />
@@ -568,7 +569,7 @@ export const ContactSheet: React.FC = () => {
 
           {deliveryState === 'sent' || deliveryState === 'fallback' ? (
             <div className="relative z-10 py-10 sm:py-12 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm border border-black/20 dark:border-[rgba(255,255,255,0.14)] bg-black/[0.03] dark:bg-[#1E1E22] font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-neutral-800 dark:text-neutral-200">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm border border-black/20 dark:border-[rgba(255,255,255,0.14)] bg-black/[0.03] dark:bg-[#1E1E22] font-mono-tech text-[11px] uppercase tracking-[0.14em] text-neutral-800 dark:text-neutral-200">
                 {deliveryState === 'sent' ? (
                   <>
                     <Check size={12} className="text-emerald-600 dark:text-emerald-400" />
@@ -633,7 +634,7 @@ export const ContactSheet: React.FC = () => {
               )}
 
               <div className="pt-4 border-t border-black/10 dark:border-[rgba(255,255,255,0.10)] flex flex-wrap items-center justify-between gap-4">
-                <span className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+                <span className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
                   {statusStripText}
                 </span>
                 <div className="flex items-center gap-3">
@@ -645,7 +646,7 @@ export const ContactSheet: React.FC = () => {
                         setDeliveryState('idle');
                         setStatusDetail('');
                       }}
-                      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-sm border border-black/15 dark:border-[rgba(255,255,255,0.10)] font-mono-tech text-[10.5px] uppercase text-neutral-700 dark:text-neutral-300 hover:bg-black/[0.04] dark:hover:bg-[#1E1E22] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-sm border border-black/15 dark:border-[rgba(255,255,255,0.10)] font-mono-tech text-[11px] uppercase text-neutral-700 dark:text-neutral-300 hover:bg-black/[0.04] dark:hover:bg-[#1E1E22] transition cursor-pointer"
                     >
                       <span>Back to Edit</span>
                     </button>
@@ -653,7 +654,7 @@ export const ContactSheet: React.FC = () => {
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-sm bg-[#141414] text-[#EAE8E1] dark:bg-[#F3F3F0] dark:text-[#141414] font-mono-tech text-[10.5px] uppercase cursor-pointer"
+                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-sm bg-[#141414] text-[#EAE8E1] dark:bg-[#F3F3F0] dark:text-[#141414] font-mono-tech text-[11px] uppercase cursor-pointer"
                   >
                     <RotateCcw size={11.5} />
                     <span>Write Another</span>
@@ -778,7 +779,7 @@ export const ContactSheet: React.FC = () => {
               {/* Validation or Network Error Banner */}
               {(validationError || deliveryState === 'error') && (
                 <div className="p-3 rounded-sm border border-red-500/35 bg-red-500/[0.06] dark:bg-red-500/[0.10] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <p className="font-mono-tech text-[10.5px] text-red-700 dark:text-red-300">
+                  <p className="font-mono-tech text-[11px] text-red-700 dark:text-red-300">
                     {validationError ||
                       'Could not reach the configured contact endpoint. Your letter is intact — use a fallback below.'}
                   </p>
@@ -787,7 +788,7 @@ export const ContactSheet: React.FC = () => {
                       <a
                         href={buildMailtoHref()}
                         onClick={() => soundFX.tick(700)}
-                        className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-sm bg-[#141414] text-[#EAE8E1] dark:bg-[#F3F3F0] dark:text-[#141414] font-mono-tech text-[10px] uppercase cursor-pointer"
+                        className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-sm bg-[#141414] text-[#EAE8E1] dark:bg-[#F3F3F0] dark:text-[#141414] font-mono-tech text-[11px] uppercase cursor-pointer"
                       >
                         <ExternalLink size={10.5} />
                         <span>Mailto</span>
@@ -795,7 +796,7 @@ export const ContactSheet: React.FC = () => {
                       <button
                         type="button"
                         onClick={handleCopyFormattedLetter}
-                        className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-sm border border-black/15 dark:border-white/15 font-mono-tech text-[10px] uppercase text-neutral-800 dark:text-neutral-200 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-sm border border-black/15 dark:border-white/15 font-mono-tech text-[11px] uppercase text-neutral-800 dark:text-neutral-200 cursor-pointer"
                       >
                         <Copy size={10.5} />
                         <span>{letterCopied ? 'Copied' : 'Copy'}</span>
@@ -821,7 +822,7 @@ export const ContactSheet: React.FC = () => {
                             soundFX.tick(660);
                             setSigMode((m) => (m === 'draw' ? 'type' : 'draw'));
                           }}
-                          className="inline-flex items-center gap-1 font-mono-tech text-[9.5px] uppercase text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 font-mono-tech text-[11px] uppercase text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors cursor-pointer"
                         >
                           {sigMode === 'draw' ? <Type size={10.5} /> : <PenTool size={10.5} />}
                           <span>{sigMode === 'draw' ? 'Type instead' : 'Draw ink'}</span>
@@ -829,7 +830,7 @@ export const ContactSheet: React.FC = () => {
                         <button
                           type="button"
                           onClick={handleClearSignature}
-                          className="inline-flex items-center gap-1 font-mono-tech text-[9.5px] uppercase text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 font-mono-tech text-[11px] uppercase text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors cursor-pointer"
                         >
                           <Eraser size={10.5} />
                           <span>Clear</span>
@@ -900,7 +901,7 @@ export const ContactSheet: React.FC = () => {
                 </div>
 
                 {/* Status Strip */}
-                <div className="pt-2.5 border-t border-black/8 dark:border-[rgba(255,255,255,0.08)] flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[9.5px] uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+                <div className="pt-2.5 border-t border-black/8 dark:border-[rgba(255,255,255,0.08)] flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
                   <span>{statusStripText}</span>
                   <span>
                     {endpointUrl ? 'POST ENDPOINT ACTIVE' : 'MAILTO / CLIPBOARD READY'}

@@ -16,9 +16,7 @@ import { ContactSheet } from './components/ContactSheet';
 import { RecordWrapper } from './components/RecordWrapper';
 import { soundFX } from './utils/sound';
 
-const LabStage = lazy(() =>
-  import('./components/LabStage').then((m) => ({ default: m.LabStage }))
-);
+const MotionWorkbench = lazy(() => import('./components/MotionWorkbench'));
 const StudioStage = lazy(() =>
   import('./components/StudioStage').then((m) => ({ default: m.StudioStage }))
 );
@@ -336,11 +334,6 @@ export function App() {
     pushHistoryPath(pathInRecordMode(buildPathForRoute('home', { workSlug: slug }), recordMode));
   }, [recordMode]);
 
-  const handleLabCodeChange = useCallback((code: string | null) => {
-    setLabCode(code);
-    pushHistoryPath(pathInRecordMode(buildPathForRoute('lab', { labCode: code }), recordMode));
-  }, [recordMode]);
-
   const handleWritingSlugChange = useCallback((slug: string | null) => {
     setWritingSlug(slug);
     pushHistoryPath(pathInRecordMode(buildPathForRoute('writing', { writingSlug: slug }), recordMode));
@@ -380,7 +373,7 @@ export function App() {
           <div className="paper-grain fixed inset-0 pointer-events-none z-[5]" />
 
           {/* Ambient Pointer Ink/Dust Speckle Trail */}
-          <AmbientInkCanvas isDark={resolvedDark} enabled={particlesEnabled} />
+          <AmbientInkCanvas isDark={resolvedDark} enabled={particlesEnabled && activeRoute === 'home'} />
 
           {/* Global Persistent Floating Chrome */}
           <GlobalChrome
@@ -425,10 +418,7 @@ export function App() {
             {activeRoute === 'about' && <AboutDesk onNavigate={handleNavigate} />}
             {activeRoute === 'lab' && (
               <Suspense fallback={null}>
-                <LabStage
-                  initialCode={labCode}
-                  onCodeChange={handleLabCodeChange}
-                />
+                <MotionWorkbench />
               </Suspense>
             )}
             {activeRoute === 'writing' && (

@@ -1,3 +1,4 @@
+import { PROFILE } from '../data/profile';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { ArrowUpRight, FileDown, Mail } from './icons/StudioIcons';
@@ -12,8 +13,8 @@ export interface StudioStageProps {
 }
 
 const DEFAULT_GITHUB_URL = 'https://github.com/heetwave16';
-const DEFAULT_LINKEDIN_URL = 'https://www.linkedin.com';
-const DEFAULT_EMAIL = 'heet@heetmehta.dev';
+const DEFAULT_LINKEDIN_URL = PROFILE.linkedin;
+const DEFAULT_EMAIL = PROFILE.email;
 const DEFAULT_RESUME_URL = '/resume.pdf';
 
 // Molded 3D polycarbonate bezel & recessed matte-white insert card geometry
@@ -282,7 +283,7 @@ function createFrontBadgeTexture(maxAnisotropy: number): THREE.CanvasTexture {
     ctx.fillText('Software & Systems Engineer', margin, 1062);
     ctx.fillRect(margin, 1136, W - margin * 2, 3);
     ctx.font = '400 26px "IBM Plex Mono", monospace';
-    ctx.fillText('CS @ NST-ADYPU  /  IIT MADRAS', margin, 1228);
+    ctx.fillText('B.TECH CS (AI & ML)  /  NST–ADYPU', margin, 1228);
     ctx.fillStyle = '#245a43';
     ctx.fillText('● OPEN TO INTERNSHIPS', margin, 1300);
 
@@ -374,8 +375,8 @@ function createBackBadgeTexture(maxAnisotropy: number): THREE.CanvasTexture {
 
     const metaRows: Array<[string, string, string, string]> = [
       ['HOLDER', 'HEET MEHTA', 'STATUS', 'OPEN TO INTERNSHIPS'],
-      ['COHORT', 'NST TURING · IITM BS', 'BASE', 'PUNE / VASAI, IN'],
-      ['FOCUS', 'SYSTEMS · ML · WEBGL', 'AUTH', 'HM-2026-VERIFIED'],
+      ['COHORT', 'NST–ADYPU · B.TECH CS', 'BASE', 'PUNE / VASAI, IN'],
+      ['FOCUS', 'SYSTEMS · ML · WEBGL', 'PASS', 'HM-2026'],
     ];
 
     metaRows.forEach(([k1, v1, k2, v2], i) => {
@@ -439,7 +440,7 @@ function createBackBadgeTexture(maxAnisotropy: number): THREE.CanvasTexture {
     ctx.textAlign = 'left';
     ctx.fillText('*HM-PASS-2026*', bcPad + 36, bcTop + bcH + 38);
     ctx.textAlign = 'right';
-    ctx.fillText('TURING · IITM-BS · PUNE', W - bcPad - 36, bcTop + bcH + 38);
+    ctx.fillText('NST–ADYPU · PUNE', W - bcPad - 36, bcTop + bcH + 38);
 
     drawInsertCardRecessShadow(ctx, W, H);
   }
@@ -895,7 +896,7 @@ export const StudioStage: React.FC<StudioStageProps> = ({
     }
 
     const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.setClearColor(0x000000, 0);
@@ -1492,9 +1493,9 @@ export const StudioStage: React.FC<StudioStageProps> = ({
       }
 
       const settled =
-        isReduced &&
-        Math.abs(p.px) < 0.001 &&
-        Math.abs(p.py - REST_SLOT_Y) < 0.001 &&
+        !p.dragging &&
+        Math.hypot(p.px, p.py - REST_SLOT_Y, p.pz) < 0.001 &&
+        Math.hypot(p.vx, p.vy, p.vz, p.vRotY) < 0.001 &&
         Math.abs(p.targetFlip - p.rotY) < 0.001;
 
       if (!settled || p.needsRender) {
@@ -1561,7 +1562,7 @@ export const StudioStage: React.FC<StudioStageProps> = ({
     const triggerSummaryDownload = () => {
       const summary = [
         'HEET MEHTA — SOFTWARE & SYSTEMS ENGINEER',
-        'CS @ NST-ADYPU (Turing Batch) | BS Data Science @ IIT Madras',
+        'B.Tech Computer Science (AI & ML) · NST–ADYPU',
         'Status: Open to Internships',
         `Email: ${emailAddress}`,
         `GitHub: ${githubUrl}`,
@@ -1615,7 +1616,7 @@ export const StudioStage: React.FC<StudioStageProps> = ({
   }, []);
 
   const microLinkClass =
-    'inline-flex items-center gap-1 px-1.5 py-1 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] font-mono-tech text-[10px] uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap';
+    'inline-flex items-center gap-1 px-1.5 py-1 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] font-mono-tech text-[11px] uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap';
 
   return (
     <section
@@ -1640,16 +1641,16 @@ export const StudioStage: React.FC<StudioStageProps> = ({
           <div className="relative z-10 w-full max-w-[300px] rounded-[22px] p-2.5 bg-[#161618] border border-white/15 shadow-2xl">
             {isBackSide ? (
               <div className="min-h-[252px] rounded-[14px] p-5 bg-[#F6F5F0] text-[#141414] flex flex-col justify-between shadow-inner">
-                <span className="font-mono-tech text-[10px] uppercase text-neutral-600">HM · Studio Pass</span>
+                <span className="font-mono-tech text-[11px] uppercase text-neutral-600">HM · Studio Pass</span>
                 <p className="text-2xl font-semibold tracking-tight">Engineering with proof.</p>
                 <div>
                   <div className="pass-barcode h-8" aria-hidden="true" />
-                  <span className="font-mono-tech text-[10px] text-neutral-600">HM — PUNE — 01</span>
+                  <span className="font-mono-tech text-[11px] text-neutral-600">HM — PUNE — 01</span>
                 </div>
               </div>
             ) : (
             <div className="min-h-[252px] rounded-[14px] p-5 bg-[#F6F5F0] text-[#141414] space-y-4 shadow-inner">
-              <div className="flex items-center justify-between font-mono-tech text-[10px] uppercase text-neutral-600">
+              <div className="flex items-center justify-between font-mono-tech text-[11px] uppercase text-neutral-600">
                 <span>HM · PASS 01</span>
                 <span className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
@@ -1663,8 +1664,8 @@ export const StudioStage: React.FC<StudioStageProps> = ({
                 <p className="text-[13px] text-neutral-600">Software &amp; Systems Engineer</p>
               </div>
               <div className="space-y-1.5 pt-2 border-t border-black/10 text-[12px] text-neutral-700">
-                <p>CS @ NST-ADYPU (Turing Batch)</p>
-                <p>BS Data Science @ IIT Madras</p>
+                <p>{PROFILE.education}</p>
+                <p>{PROFILE.school}</p>
               </div>
               <p className="pt-2 border-t border-black/10 text-[12px] italic text-neutral-600">
                 &ldquo;Engineering with proof, not adjectives.&rdquo;
@@ -1735,7 +1736,7 @@ export const StudioStage: React.FC<StudioStageProps> = ({
             <span>GitHub</span>
             <ArrowUpRight size={10} className="opacity-65" />
           </a>
-          <span aria-hidden="true" className="text-[var(--ink-muted)] text-[10px]">
+          <span aria-hidden="true" className="text-[var(--ink-muted)] text-[11px]">
             ·
           </span>
           <a
@@ -1748,7 +1749,7 @@ export const StudioStage: React.FC<StudioStageProps> = ({
             <span>LinkedIn</span>
             <ArrowUpRight size={10} className="opacity-65" />
           </a>
-          <span aria-hidden="true" className="text-[var(--ink-muted)] text-[10px]">
+          <span aria-hidden="true" className="text-[var(--ink-muted)] text-[11px]">
             ·
           </span>
           <a
@@ -1759,7 +1760,7 @@ export const StudioStage: React.FC<StudioStageProps> = ({
             <Mail size={10.5} />
             <span>Email</span>
           </a>
-          <span aria-hidden="true" className="text-[var(--ink-muted)] text-[10px]">
+          <span aria-hidden="true" className="text-[var(--ink-muted)] text-[11px]">
             ·
           </span>
           <button

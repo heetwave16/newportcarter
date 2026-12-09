@@ -17,18 +17,9 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: 'Reenie Beanie';
-  src: url('/fonts/reenie-beanie.ttf') format('truetype');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
 :root {
   --font-sans: 'Instrument Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
   --font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-hand: 'Reenie Beanie', 'Caveat', cursive;
 
   /* Light Theme — Heavy Cold-Press Studio Paper */
   --paper-bg: #d5d4d0;
@@ -108,11 +99,14 @@ body,
 
 .font-mono-tech {
   font-family: var(--font-mono);
-  letter-spacing: 0.07em;
+  letter-spacing: 0.035em;
+  font-size: max(11px, 0.72rem);
 }
 
 .font-handwriting {
-  font-family: var(--font-hand);
+  font-family: var(--font-sans);
+  font-style: italic;
+  letter-spacing: -0.04em;
 }
 
 /* Tactile Cold-Press Paper Background + Paired Folded Creases + Mottled Paper Vignette */
@@ -198,21 +192,11 @@ body,
     100% 100%;
 }
 
-/* Subtle Tiled SVG Cold-Press Paper Grain Overlay */
+/* Raster grain avoids blending a live filter over every animated surface. */
 .paper-grain {
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cfilter id='paperGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23paperGrain)' opacity='0.065'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 240px 240px;
-  mix-blend-mode: soft-light;
-  opacity: 0.9;
-}
-
-.dark-theme .paper-grain,
-html.dark .paper-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cfilter id='paperGrainDark'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23paperGrainDark)' opacity='0.075'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
-  opacity: 0.85;
+  background: url('/paper-grain.png') repeat;
+  opacity: 0.65;
 }
 
 /* 3D Transform Utilities */
@@ -454,9 +438,6 @@ html.dark .paper-grain {
   box-shadow: 0 2px 3px #0002, 0 12px 23px -13px #1c161152;
   transition: translate 240ms ease;
 }
-.project-print img {
-  clip-path: url(#hero-card-barrel-clip);
-}
 .project-arc button:hover .project-print { translate: 0 -3px; }
 .project-selector {
   position: absolute;
@@ -514,3 +495,105 @@ html.dark .paper-grain {
 @media (prefers-reduced-motion:reduce) {
   .project-print, .project-stop span { transition: none; }
 }
+
+.arc-print, .arc-tile {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform, opacity;
+}
+.arc-print { left: 0; width: min(31%, 520px); aspect-ratio: 1.72; }
+.arc-tile {
+  right: 0;
+  width: clamp(74px, 10%, 152px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 2px 2px #0002, 0 14px 24px -12px #0006;
+}
+.arc-tile svg { transition: scale 260ms cubic-bezier(.2,.7,.2,1); }
+.arc-tile:hover svg { scale: 1.13; }
+.project-print { border-radius: 7px; box-shadow: 1px 3px 0 #18171330, 0 14px 25px -12px #0007; }
+.cover-composition { position: relative; height: 100%; overflow: hidden; isolation: isolate; }
+.cover-composition::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 1px 1px #fff6, inset 0 -1px 1px #0003;
+}
+.cover-interface {
+  position: absolute;
+  width: 62%;
+  height: 69%;
+  top: 15%;
+  left: 20%;
+  object-fit: cover;
+  object-position: top;
+  border: 3px solid #17191b;
+  border-radius: 5px;
+  box-shadow: 3px 14px 22px #0006;
+  transform: perspective(650px) rotateX(10deg) rotateY(-13deg) rotateZ(-6deg);
+}
+.cover-composition:has(.cover-interface) .project-cover { scale: 1.09; filter: blur(5px); }
+.cover-slate .cover-interface { width: 69%; left: 13%; transform: perspective(650px) rotateY(14deg) rotateZ(5deg); }
+.cover-snugg .cover-interface { width: 33%; height: 88%; left: 36%; top: 7%; object-position: 9% top; border: 4px solid #2f2428; border-radius: 12px; transform: rotate(-11deg); }
+.cover-pygamevault .cover-interface { width: 61%; left: 19%; transform: perspective(650px) rotateX(12deg) rotateZ(6deg); }
+.project-stack .cover-composition { border-radius: 4px; }
+
+.motion-lab { height: 100%; overflow: auto; padding: clamp(105px, 13vh, 150px) 24px 42px; }
+.motion-intro, .motion-board, .motion-related { width: min(100%, 1050px); margin-inline: auto; }
+.motion-intro h1 { font-size: clamp(37px, 5.3vw, 76px); line-height: .98; letter-spacing: -.075em; font-weight: 580; }
+.motion-intro p { margin-block: 14px 25px; max-width: 54ch; font-size: 16px; color: var(--ink-secondary); }
+.motion-board { display: grid; grid-template-columns: 1.55fr 1fr; background: #181e1b; color: #f5f7f4; border: 1px solid #313c35; border-radius: 10px; box-shadow: 0 18px 36px -22px #0009; overflow: hidden; }
+.motion-scope, .motion-controls { padding: clamp(16px, 2.65vw, 34px); }
+.motion-scope { min-width: 0; border-right: 1px solid #ffffff22; }
+.motion-scope canvas { display: block; width: 100%; height: clamp(140px, 25vh, 250px); }
+.motion-legend, .motion-axis, .motion-controls dl, .motion-actions, .motion-presets { display: flex; gap: 14px; }
+.motion-legend, .motion-axis, .motion-controls dt, .motion-controls output { font-family: var(--font-mono); font-size: 11px; }
+.motion-legend { flex-wrap: wrap; }
+.motion-legend span::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; background: #b9f76b; border-radius: 2px; }
+.motion-legend span + span::before { background: #9eb1a5; }
+.motion-axis { justify-content: space-between; color: #b2beb6; margin: -12px 12px 15px; }
+.motion-track { background: #ffffff19; height: 22px; border-radius: 3px; position: relative; margin: 6px 22% 0 0; }
+.motion-carrier { width: 100%; height: 100%; }
+.motion-carrier i { display: block; height: 14px; width: 16px; position: absolute; top: 4px; left: 0; background: #b9f76b; border-radius: 3px; }
+.motion-track-ease i { background: #9eb1a5; }
+.motion-controls { display: grid; gap: 16px; align-content: center; }
+.motion-presets { gap: 5px; flex-wrap: wrap; }
+.motion-controls button { padding: 8px 11px; cursor: pointer; border: 1px solid #ffffff36; border-radius: 4px; font-size: 13px; }
+.motion-controls button[aria-pressed="true"] { border-color: #b9f76b; color: #b9f76b; }
+.motion-controls label { display: block; font-size: 14px; }
+.motion-controls input { display: block; width: 100%; accent-color: #b9f76b; margin-top: 7px; }
+.motion-controls output { float: right; }
+.motion-controls dl { padding-top: 14px; border-top: 1px solid #ffffff22; justify-content: space-between; }
+.motion-controls dt { color: #b2beb6; }
+.motion-controls dd { font-size: 27px; font-weight: 550; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.motion-actions { gap: 6px; }
+.motion-actions button { display: inline-flex; align-items: center; gap: 7px; }
+.motion-actions button:first-child { background: #b9f76b; color: #15200d; border-color: #b9f76b; }
+.motion-related { display: flex; align-items: center; gap: 7px; margin-top: 17px; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 700px) {
+  .motion-board { grid-template-columns: 1fr; }
+  .motion-scope { border-right: 0; border-bottom: 1px solid #ffffff22; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arc-tile svg { transition: none; }
+}
+
+.font-sans { font-family: var(--font-sans); }
+.book-page-rules {
+  position: absolute;
+  right: 16px;
+  top: 34%;
+  width: 38%;
+  height: 48%;
+  opacity: 0.38;
+  background: repeating-linear-gradient(to bottom, var(--border-hairline) 0 1px, transparent 1px 10px);
+}
+.book-cover h2 { letter-spacing: -0.05em; line-height: 1.07; text-wrap: balance; }

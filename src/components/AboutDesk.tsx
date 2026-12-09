@@ -17,6 +17,8 @@ import {
 } from './icons/StudioIcons';
 import { AWARDS_ON_FILE, VINYL_TRACKS, WORK_THE_RECORD } from '../data/siteData';
 import { RouteKey, VinylTrack } from '../types';
+import activity from '../data/githubActivity.json';
+import { PROFILE } from '../data/profile';
 import { soundFX } from '../utils/sound';
 
 export interface AboutDeskProps {
@@ -34,48 +36,30 @@ interface PrLedgerItem {
   repo: string;
   title: string;
   category: Exclude<PrCategory, 'All'>;
-  status: 'MERGED';
+  status: 'MERGED' | 'SUBMITTED';
+  url: string;
   impact: string;
 }
 
 const PR_LEDGER: PrLedgerItem[] = [
   {
-    id: 'pr-1',
-    number: '#104',
-    repo: 'S-AI-Projects/awk',
-    title: 'Fix field-splitting edge cases & regression test coverage',
-    category: 'Tooling & Checks',
-    status: 'MERGED',
-    impact: 'Hardens FS whitespace trimming and empty-record parsing behavior.',
+    id: 'blue10-1', number: '#1', repo: 'parvshah8002-design/Blue10.1',
+    title: 'Three-pane workstation dashboard', category: 'Tooling & Checks',
+    status: 'MERGED', impact: 'Intake, eligibility matrix, inspection drawer and printable slip.',
+    url: 'https://github.com/parvshah8002-design/Blue10.1/pull/1',
   },
   {
-    id: 'pr-2',
-    number: '#109',
-    repo: 'S-AI-Projects/awk',
-    title: 'Add unit tests for regex FS and numeric coercion paths',
-    category: 'Docs & Analysis',
-    status: 'MERGED',
-    impact: 'Prevents regressions across POSIX field-separator boundary cases.',
-  },
-  {
-    id: 'pr-3',
-    number: '#024',
-    repo: 'heetwave16/HackStack',
-    title: 'Ship 4-tab AI Hackathon Launchpad & canonical TS schema',
-    category: 'Tooling & Checks',
-    status: 'MERGED',
-    impact: 'Enables conflict-free parallel shipping across the hackathon team.',
-  },
-  {
-    id: 'pr-4',
-    number: '#018',
-    repo: 'heetwave16/newportcarter',
-    title: 'Consolidate ThemeContext, Git SHA telemetry & CS Lab sandboxes',
-    category: 'Tooling & Checks',
-    status: 'MERGED',
-    impact: 'Removes 8 duplicated MutationObservers and adds AWK/Quant/PID labs.',
+    id: 'awk-84', number: '#84', repo: 'S-AI-Projects/awk',
+    title: 'Explain the contract cases in Pangram', category: 'Docs & Analysis',
+    status: 'SUBMITTED', impact: 'One of ten AWK track pull requests submitted in November 2026.',
+    url: 'https://github.com/S-AI-Projects/awk/pull/84',
   },
 ];
+
+const heatmapGrid = Array.from({ length: 7 }, (_, day) => activity.weeks.map((week, index) => {
+  const count = week[day];
+  return { count, week: index + 1, level: Math.min(count, 4) };
+})).flat();
 
 const SKILLS_MATRIX: Array<{
   domain: string;
@@ -86,24 +70,24 @@ const SKILLS_MATRIX: Array<{
   {
     domain: 'Full-Stack Web & Interface Systems',
     level: 'SHIPPED',
-    stack: ['React 19', 'Next.js', 'TypeScript', 'Tailwind v4', 'Prisma'],
+    stack: ['React 19', 'Next.js', 'TypeScript', 'Tailwind v4', 'Supabase'],
     evidence: 'Built HackStack 4-tab studio & this tactile workbench with real runtime telemetry.',
   },
   {
     domain: 'Systems, Parsers & Python Automation',
     level: 'OPEN SOURCE',
     stack: ['Python', 'AWK', 'openpyxl', 'CLI Pipelines', 'Pygame'],
-    evidence: 'Merged PRs to S-AI-Projects/awk; shipped Slate Vision CLI, Py Game Vault & DCW-ROP.',
+    evidence: 'Submitted ten AWK pull requests and built Slate Vision CLI and Py Game Vault.',
   },
   {
     domain: '3D WebGL, Physics & Quantitative Modeling',
     level: 'APPLIED',
     stack: ['Three.js', '2D Canvas', 'Web Audio', 'Statistics', 'PID Control'],
-    evidence: 'Built WordCanvas3D, Pocket Pal hardware twin, Quant Alpha Scope & PID Bench.',
+    evidence: 'Explore spring dynamics in the Motion Workbench and token embeddings in WordCanvas3D.',
   },
 ];
 
-const CONTACT_EMAIL = 'heet@heetmehta.dev';
+const CONTACT_EMAIL = PROFILE.email;
 const HEATMAP_PERSIST_KEY = 'hm-about-heatmap-green';
 
 const MonochromePortraitFallback: React.FC = () => (
@@ -191,7 +175,7 @@ const MonochromePortraitFallback: React.FC = () => (
 const ScallopedStampFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const maskId = useId();
   return (
-    <div className="relative w-full aspect-[4/3] min-[769px]:aspect-auto min-[769px]:h-full -rotate-[1.1deg] drop-shadow-[0_3px_6px_rgba(0,0,0,0.16)] dark:drop-shadow-[0_4px_10px_rgba(0,0,0,0.58)]">
+    <div className="relative w-full aspect-[4/3] min-[769px]:aspect-[4/5] -rotate-[1.1deg] drop-shadow-[0_3px_6px_rgba(0,0,0,0.16)] dark:drop-shadow-[0_4px_10px_rgba(0,0,0,0.58)]">
       <svg
         className="pointer-events-none absolute inset-0 w-full h-full text-[#F2EDE0] dark:text-[#232329]"
         aria-hidden="true"
@@ -579,7 +563,7 @@ const TurntableOledBar: React.FC<{
 }> = ({ isSpinning, rpm, duration, compact = false }) => (
   <div
     className={`rounded-[8px] bg-[#07080A] border border-white/10 shadow-[inset_0_2px_6px_rgba(0,0,0,0.9)] overflow-hidden font-mono-tech uppercase ${
-      compact ? 'text-[8px]' : 'text-[9px]'
+      compact ? 'text-[11px]' : 'text-[11px]'
     }`}
   >
     <div className="grid grid-cols-[1fr_auto] divide-x divide-white/10">
@@ -654,7 +638,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
       return false;
     }
   });
-  const [hoveredCell, setHoveredCell] = useState<{ commits: number; week: number } | null>(null);
+  const [hoveredCell, setHoveredCell] = useState<{ count: number; week: number } | null>(null);
   const [prFilter, setPrFilter] = useState<PrCategory>('All');
 
   // Editorial row focus-dimming state for ON FILE and THE RECORD tables
@@ -686,26 +670,6 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
     const onChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  // Deterministic 20x7 contribution heatmap cells
-  const heatmapGrid = useMemo(() => {
-    const cols = 20;
-    const rows = 7;
-    const cells: Array<{ level: number; commits: number; week: number }> = [];
-    for (let c = 0; c < cols; c++) {
-      for (let r = 0; r < rows; r++) {
-        const hash = Math.abs(Math.sin((c + 1) * 12.9898 + (r + 1) * 78.233) * 43758.5453);
-        const frac = hash - Math.floor(hash);
-        const level = frac < 0.2 ? 0 : frac < 0.48 ? 1 : frac < 0.75 ? 2 : frac < 0.9 ? 3 : 4;
-        cells.push({
-          level,
-          commits: level === 0 ? 0 : level * 3 + ((c + r) % 4),
-          week: c + 1,
-        });
-      }
-    }
-    return cells;
   }, []);
 
   const filteredPrs = useMemo(() => {
@@ -819,7 +783,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
         className="pointer-events-none fixed top-0 left-0 right-0 h-28 z-30 min-[769px]:hidden bg-gradient-to-b from-[var(--paper-bg)] via-[var(--paper-bg)]/85 to-transparent"
       />
 
-      <nav aria-label="Related work" className="hidden min-[769px]:flex fixed bottom-6 left-1/2 -translate-x-1/2 gap-4 font-mono-tech text-[10px] uppercase text-[var(--ink-secondary)]">
+      <nav aria-label="Related work" className="hidden min-[769px]:flex fixed bottom-6 left-1/2 -translate-x-1/2 gap-4 font-mono-tech text-[11px] uppercase text-[var(--ink-secondary)]">
         <button onClick={() => triggerRouteTransition('writing')} className="cursor-pointer hover:underline">Writing ↗</button>
         <button onClick={() => triggerRouteTransition('lab')} className="cursor-pointer hover:underline">Lab ↗</button>
       </nav>
@@ -854,9 +818,9 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                   {!avatarFailed ? (
                     <img
                       src={avatarSrc}
-                      alt="Studio Portrait"
+                      alt="Heet Mehta"
                       onError={() => setAvatarFailed(true)}
-                      className="w-full h-full object-cover object-[50%_22%] grayscale contrast-115"
+                      className="w-full h-full object-cover object-[50%_25%]"
                     />
                   ) : (
                     <MonochromePortraitFallback />
@@ -871,18 +835,18 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                 <div className="flex items-start justify-between gap-2.5 pb-3 border-b border-black/10 dark:border-white/10">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono-tech text-[9.5px] uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
+                      <span className="font-mono-tech text-[11px] uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
                         POSTCARD · SERIES III
                       </span>
-                      <span className="font-mono-tech text-[9px] uppercase px-1.5 py-0.5 rounded-[3px] bg-black/6 dark:bg-white/8 text-neutral-700 dark:text-neutral-300 border border-black/8 dark:border-white/10">
+                      <span className="font-mono-tech text-[11px] uppercase px-1.5 py-0.5 rounded-[3px] bg-black/6 dark:bg-white/8 text-neutral-700 dark:text-neutral-300 border border-black/8 dark:border-white/10">
                         PUNE ↔ VASAI
                       </span>
                     </div>
                     <h2 className="mt-1.5 text-[21px] sm:text-[24px] font-semibold tracking-tight text-neutral-900 dark:text-[#F5F5F2] leading-tight">
                       Heet Mehta
                     </h2>
-                    <p className="font-mono-tech text-[10px] uppercase text-neutral-500 dark:text-neutral-400 mt-0.5">
-                      Design &amp; Systems Engineer · NST Turing + IITM BS
+                    <p className="font-mono-tech text-[11px] uppercase text-neutral-500 dark:text-neutral-400 mt-0.5">
+                      Computer Science (AI &amp; ML) · NST–ADYPU
                     </p>
                   </div>
 
@@ -928,8 +892,8 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                           setFocused('postcard');
                           setSheet('awards');
                         }}
-                        title="ON FILE — Verified Achievements"
-                        aria-label="ON FILE — Verified Achievements"
+                        title="Project highlights"
+                        aria-label="Project highlights"
                         className={`w-8 h-8 rounded-[5px] flex items-center justify-center transition-all duration-200 cursor-pointer ${
                           isPostcardFocused
                             ? 'border border-black/24 bg-white text-amber-600 shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:border-black/45 hover:-translate-y-0.5 dark:border-white/24 dark:bg-[#232329] dark:text-amber-400 dark:shadow-[0_3px_10px_rgba(0,0,0,0.45)] dark:hover:border-white/45'
@@ -970,7 +934,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                   {/* Clean Icon Links: GitHub, LinkedIn, X/Mail, Resume */}
                   <div className="flex flex-wrap items-center gap-1.5">
                     <a
-                      href="https://github.com"
+                      href={PROFILE.github}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => {
@@ -979,7 +943,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                       }}
                       title="GitHub"
                       aria-label="GitHub"
-                      className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[4px] border border-black/12 dark:border-white/10 bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/8 dark:hover:bg-white/10 text-neutral-800 dark:text-neutral-200 font-mono-tech text-[9.5px] uppercase transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[4px] border border-black/12 dark:border-white/10 bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/8 dark:hover:bg-white/10 text-neutral-800 dark:text-neutral-200 font-mono-tech text-[11px] uppercase transition cursor-pointer"
                     >
                       <svg viewBox="0 0 24 24" className="w-3 h-3 fill-current" aria-hidden="true">
                         <path d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12c0 4.65 3.01 8.58 7.19 9.97.52.1.71-.23.71-.5 0-.25-.01-1.08-.01-1.95-2.92.64-3.54-1.24-3.54-1.24-.48-1.21-1.17-1.53-1.17-1.53-.96-.65.07-.64.07-.64 1.06.08 1.62 1.09 1.62 1.09.94 1.61 2.47 1.15 3.07.88.1-.68.37-1.15.67-1.41-2.33-.27-4.79-1.17-4.79-5.19 0-1.15.41-2.09 1.09-2.82-.11-.27-.47-1.34.1-2.79 0 0 .89-.28 2.91 1.08A10.1 10.1 0 0 1 12 6.84c.9 0 1.81.12 2.66.36 2.02-1.36 2.91-1.08 2.91-1.08.57 1.45.21 2.52.1 2.79.68.73 1.09 1.67 1.09 2.82 0 4.03-2.46 4.92-4.8 5.18.38.33.72.97.72 1.96 0 1.41-.01 2.55-.01 2.9 0 .28.19.61.72.5A10.52 10.52 0 0 0 22.5 12c0-5.8-4.7-10.5-10.5-10.5Z" />
@@ -988,7 +952,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                     </a>
 
                     <a
-                      href="https://linkedin.com"
+                      href={PROFILE.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => {
@@ -997,7 +961,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                       }}
                       title="LinkedIn"
                       aria-label="LinkedIn"
-                      className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[4px] border border-black/12 dark:border-white/10 bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/8 dark:hover:bg-white/10 text-neutral-800 dark:text-neutral-200 font-mono-tech text-[9.5px] uppercase transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[4px] border border-black/12 dark:border-white/10 bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/8 dark:hover:bg-white/10 text-neutral-800 dark:text-neutral-200 font-mono-tech text-[11px] uppercase transition cursor-pointer"
                     >
                       <svg viewBox="0 0 24 24" className="w-3 h-3 fill-current" aria-hidden="true">
                         <path d="M4.98 3.5a2.15 2.15 0 1 1 0 4.3 2.15 2.15 0 0 1 0-4.3ZM3.1 9.5h3.76V21H3.1V9.5Zm6.12 0h3.6v1.57h.05c.5-.95 1.73-1.95 3.56-1.95 3.81 0 4.51 2.5 4.51 5.76V21h-3.76v-5.41c0-1.29-.02-2.95-1.8-2.95-1.8 0-2.08 1.4-2.08 2.86V21H9.22V9.5Z" />
@@ -1010,7 +974,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                       onClick={handleCopyMail}
                       title={`Copy ${CONTACT_EMAIL}`}
                       aria-label="Copy Email"
-                      className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[4px] border border-black/12 dark:border-white/10 bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/8 dark:hover:bg-white/10 text-neutral-800 dark:text-neutral-200 font-mono-tech text-[9.5px] uppercase transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[4px] border border-black/12 dark:border-white/10 bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/8 dark:hover:bg-white/10 text-neutral-800 dark:text-neutral-200 font-mono-tech text-[11px] uppercase transition cursor-pointer"
                     >
                       {copiedMail ? (
                         <Check size={12} className="text-emerald-600 dark:text-emerald-400" />
@@ -1025,7 +989,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                       onClick={handleDownloadResume}
                       title="Download Resume"
                       aria-label="Download Resume"
-                      className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[4px] border border-black/12 dark:border-white/10 bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/8 dark:hover:bg-white/10 text-neutral-800 dark:text-neutral-200 font-mono-tech text-[9.5px] uppercase transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[4px] border border-black/12 dark:border-white/10 bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/8 dark:hover:bg-white/10 text-neutral-800 dark:text-neutral-200 font-mono-tech text-[11px] uppercase transition cursor-pointer"
                     >
                       <Download size={12} />
                       <span>Resume</span>
@@ -1058,7 +1022,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                         setFocused('postcard');
                         setSheet('awards');
                       }}
-                      className={`font-mono-tech text-[9.5px] uppercase px-2 py-1 rounded-[4px] transition cursor-pointer ${
+                      className={`font-mono-tech text-[11px] uppercase px-2 py-1 rounded-[4px] transition cursor-pointer ${
                         isPostcardFocused
                           ? 'text-neutral-700 dark:text-neutral-200 bg-black/[0.05] dark:bg-white/[0.07] hover:bg-black/10 dark:hover:bg-white/12'
                           : 'text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300'
@@ -1066,7 +1030,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                     >
                       ON FILE
                     </button>
-                    <span className="text-neutral-300 dark:text-neutral-700 text-[10px]">·</span>
+                    <span className="text-neutral-300 dark:text-neutral-700 text-[11px]">·</span>
                     <button
                       type="button"
                       onClick={(e) => {
@@ -1075,7 +1039,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                         setFocused('postcard');
                         setSheet('work');
                       }}
-                      className={`font-mono-tech text-[9.5px] uppercase px-2 py-1 rounded-[4px] transition cursor-pointer ${
+                      className={`font-mono-tech text-[11px] uppercase px-2 py-1 rounded-[4px] transition cursor-pointer ${
                         isPostcardFocused
                           ? 'text-neutral-700 dark:text-neutral-200 bg-black/[0.05] dark:bg-white/[0.07] hover:bg-black/10 dark:hover:bg-white/12'
                           : 'text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300'
@@ -1110,8 +1074,8 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                   heatmapGreen ? 'bg-emerald-400' : 'bg-neutral-300'
                 }`}
               />
-              <span className="font-mono-tech text-[9.5px] uppercase tracking-wider text-neutral-300">
-                TELEMETRY · COMMITS
+              <span className="font-mono-tech text-[11px] uppercase tracking-wider text-neutral-300">
+                GitHub activity
               </span>
             </div>
 
@@ -1124,7 +1088,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                 setHeatmapGreen((g) => !g);
               }}
               title="Toggle monochrome / GitHub green heatmap"
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] font-mono-tech text-[9px] uppercase transition cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] font-mono-tech text-[11px] uppercase transition cursor-pointer ${
                 heatmapGreen
                   ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                   : 'bg-white/8 text-neutral-300 border border-white/10 hover:bg-white/14'
@@ -1154,11 +1118,11 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
           </div>
 
           {/* Bottom stats readout + PR Ledger cue */}
-          <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between font-mono-tech text-[9.5px] text-neutral-400">
+          <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between font-mono-tech text-[11px] text-neutral-400">
             <span className="truncate">
               {hoveredCell
-                ? `${hoveredCell.commits} COMMITS · WK ${hoveredCell.week}`
-                : '1,482 COMMITS · 5 PRS'}
+                ? `${hoveredCell.count} contributions · week ${hoveredCell.week}`
+                : `${activity.total} contributions`}
             </span>
             <span className="text-neutral-200 shrink-0">INSPECT →</span>
           </div>
@@ -1176,14 +1140,14 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
           className="desk-hardware desk-player relative w-full min-[769px]:fixed min-[769px]:bottom-6 lg:bottom-8 min-[769px]:right-6 lg:right-10 min-[769px]:w-[258px] lg:w-[276px] p-4 rounded-[18px] bg-[#161619] dark:bg-[#1B1B20] text-[#F4F4F0] border border-white/12 dark:border-white/14 border-b-[3px] border-b-black/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_22px_54px_rgba(0,0,0,0.46)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_26px_64px_rgba(0,0,0,0.75)] min-[769px]:rotate-[4deg] min-[769px]:hover:rotate-[1deg] min-[769px]:hover:scale-[1.02] transition-all duration-300 z-[25] cursor-pointer"
         >
           <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-2 font-mono-tech text-[9.5px] uppercase text-neutral-300">
+            <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase text-neutral-300">
               <Disc3
                 size={12.5}
                 className={shouldSpin ? 'text-amber-400 animate-spin' : 'text-neutral-500'}
               />
-              <span>NOW SPINNING</span>
+              <span>TURNTABLE DEMO</span>
             </div>
-            <span className="font-mono-tech text-[9px] text-neutral-400">
+            <span className="font-mono-tech text-[11px] text-neutral-400">
               {rpm === 33 ? '33⅓' : '45'} RPM
             </span>
           </div>
@@ -1206,11 +1170,11 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                 <div className="text-[12px] font-medium text-[#F5F5F2] truncate">
                   {currentTrack.title}
                 </div>
-                <div className="font-mono-tech text-[9px] text-neutral-400 truncate">
+                <div className="font-mono-tech text-[11px] text-neutral-400 truncate">
                   {currentTrack.artist}
                 </div>
               </div>
-              <span className="font-mono-tech text-[9px] text-neutral-400 shrink-0">
+              <span className="font-mono-tech text-[11px] text-neutral-400 shrink-0">
                 {currentTrack.album}
               </span>
             </div>
@@ -1251,7 +1215,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
           >
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/10">
               <div>
-                <div className="flex items-center gap-2 font-mono-tech text-[10px] uppercase tracking-[0.16em] text-neutral-400">
+                <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.16em] text-neutral-400">
                   <span
                     className={`w-2 h-2 rounded-full animate-pulse ${
                       heatmapGreen ? 'bg-emerald-400' : 'bg-neutral-300'
@@ -1270,7 +1234,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                   soundFX.tick(780);
                   setHeatmapGreen((g) => !g);
                 }}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[5px] font-mono-tech text-[9.5px] uppercase transition cursor-pointer shrink-0 ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[5px] font-mono-tech text-[11px] uppercase transition cursor-pointer shrink-0 ${
                   heatmapGreen
                     ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                     : 'bg-white/10 text-neutral-300 border border-white/10 hover:bg-white/15'
@@ -1284,12 +1248,12 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
             {/* Contribution Heatmap Section */}
             <div className="mt-5 p-4 rounded-[14px] bg-[#121215] border border-white/10">
               <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="font-mono-tech text-[10px] uppercase text-neutral-400">
+                <span className="font-mono-tech text-[11px] uppercase text-neutral-400">
                   {hoveredCell
-                    ? `${hoveredCell.commits} COMMITS · WEEK ${hoveredCell.week}`
-                    : '1,482 CONTRIBUTIONS · LAST 20 WEEKS'}
+                    ? `${hoveredCell.count} contributions · week ${hoveredCell.week}`
+                    : `${activity.total} contributions through ${activity.through}`}
                 </span>
-                <span className="font-mono-tech text-[9px] uppercase text-neutral-500">
+                <span className="font-mono-tech text-[11px] uppercase text-neutral-500">
                   HOVER CELL TO INSPECT
                 </span>
               </div>
@@ -1311,15 +1275,15 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
 
               <div className="mt-4 grid grid-cols-3 gap-2.5 pt-3 border-t border-white/10">
                 <div className="p-2.5 rounded-[10px] bg-white/[0.04] border border-white/8">
-                  <div className="font-mono-tech text-[9px] text-neutral-400">STREAK</div>
+                  <div className="font-mono-tech text-[11px] text-neutral-400">STREAK</div>
                   <div className="text-[14px] font-semibold mt-0.5">48 Days</div>
                 </div>
                 <div className="p-2.5 rounded-[10px] bg-white/[0.04] border border-white/8">
-                  <div className="font-mono-tech text-[9px] text-neutral-400">STACK</div>
+                  <div className="font-mono-tech text-[11px] text-neutral-400">STACK</div>
                   <div className="text-[14px] font-semibold mt-0.5">TS / GLSL</div>
                 </div>
                 <div className="p-2.5 rounded-[10px] bg-white/[0.04] border border-white/8">
-                  <div className="font-mono-tech text-[9px] text-neutral-400">UPTIME</div>
+                  <div className="font-mono-tech text-[11px] text-neutral-400">UPTIME</div>
                   <div className="text-[14px] font-semibold mt-0.5">99.94%</div>
                 </div>
               </div>
@@ -1328,7 +1292,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
             {/* Filterable Open Source PR Ledger */}
             <div className="mt-6">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
-                <div className="flex items-center gap-2 font-mono-tech text-[10px] uppercase tracking-wider text-neutral-300">
+                <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-neutral-300">
                   <GitPullRequest size={13} className="text-emerald-400" />
                   <span>OPEN SOURCE PR LEDGER</span>
                 </div>
@@ -1345,7 +1309,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                             soundFX.tick(680);
                             setPrFilter(cat);
                           }}
-                          className={`px-2.5 py-1 rounded-[4px] font-mono-tech text-[9.5px] uppercase transition cursor-pointer ${
+                          className={`px-2.5 py-1 rounded-[4px] font-mono-tech text-[11px] uppercase transition cursor-pointer ${
                             active
                               ? 'bg-[#F3F3F0] text-[#141414] font-semibold'
                               : 'bg-[#1E1E22] text-neutral-300 border border-white/10 hover:bg-white/10'
@@ -1367,23 +1331,23 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono-tech text-[10px] text-emerald-400">
+                        <span className="font-mono-tech text-[11px] text-emerald-400">
                           {pr.number}
                         </span>
-                        <span className="font-mono-tech text-[10px] text-neutral-400">
+                        <span className="font-mono-tech text-[11px] text-neutral-400">
                           {pr.repo}
                         </span>
-                        <span className="font-mono-tech text-[8.5px] px-1.5 py-0.5 rounded-[3px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        <span className="font-mono-tech text-[11px] px-1.5 py-0.5 rounded-[3px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                           {pr.status}
                         </span>
                       </div>
                       <div className="mt-1 text-[13.5px] font-medium text-[#F5F5F2]">
-                        {pr.title}
+                        <a href={pr.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{pr.title}</a>
                       </div>
                       <div className="mt-0.5 text-[12px] text-neutral-400">{pr.impact}</div>
                     </div>
 
-                    <span className="self-start sm:self-center shrink-0 font-mono-tech text-[9px] uppercase px-2 py-1 rounded-[4px] bg-white/[0.06] border border-white/10 text-neutral-300">
+                    <span className="self-start sm:self-center shrink-0 font-mono-tech text-[11px] uppercase px-2 py-1 rounded-[4px] bg-white/[0.06] border border-white/10 text-neutral-300">
                       {pr.category}
                     </span>
                   </div>
@@ -1409,12 +1373,12 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2 font-mono-tech text-[10px] uppercase text-neutral-300">
+              <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase text-neutral-300">
                 <Disc3
                   size={14}
                   className={shouldSpin ? 'text-amber-400 animate-spin' : 'text-neutral-500'}
                 />
-                <span>NOW SPINNING · {rpm === 33 ? '33⅓' : '45'} RPM</span>
+                <span>TURNTABLE DEMO · {rpm === 33 ? '33⅓' : '45'} RPM</span>
               </div>
 
               <button
@@ -1423,7 +1387,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                   soundFX.tick(700);
                   setRpm((r) => (r === 33 ? 45 : 33));
                 }}
-                className="px-2.5 py-1 rounded-[4px] bg-[#1E1E22] border border-white/12 font-mono-tech text-[9.5px] text-neutral-200 hover:bg-white/12 cursor-pointer transition"
+                className="px-2.5 py-1 rounded-[4px] bg-[#1E1E22] border border-white/12 font-mono-tech text-[11px] text-neutral-200 hover:bg-white/12 cursor-pointer transition"
               >
                 {rpm === 33 ? '33⅓' : '45'} RPM
               </button>
@@ -1446,7 +1410,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                 <div className="text-[14px] font-medium text-[#F5F5F2] truncate">
                   {currentTrack.title}
                 </div>
-                <div className="font-mono-tech text-[10px] text-neutral-400 truncate">
+                <div className="font-mono-tech text-[11px] text-neutral-400 truncate">
                   {currentTrack.artist} · {currentTrack.album}
                 </div>
               </div>
@@ -1559,13 +1523,13 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                   </h2>
                   <div className="space-y-4 text-[15px] leading-[1.7] text-neutral-700 dark:text-neutral-300">
                     <p>
-                      Hey — I&apos;m Heet Mehta, a design &amp; systems engineer splitting time between Pune and Vasai (NST Turing + IITM BS), building tactile software and fast developer tooling.
+                      I&apos;m Heet Mehta, a B.Tech Computer Science student at Newton School of Technology and ADYPU in Pune. I build browser tools, interactive interfaces, and software that makes technical ideas easier to explore.
                     </p>
                     <p>
-                      I grew up taking apart handheld consoles, tape decks, and paper zines. Somewhere along the way, web software got extraordinarily capable yet strangely weightless. My work sits right at the seam between industrial design intuition and low-level browser rendering — GLSL shaders, spring physics, WebGL hardware twins, and interfaces that reward curiosity.
+                      I led engineering on Team Blue10.1 for HackStack, a tool that turns a short hackathon brief into a starter codebase and pitch. I also built Slate Vision CLI, a browser terminal with a visual filesystem, and submitted ten pull requests to the AWK exercise track.
                     </p>
                     <p>
-                      Whether I&apos;m shipping open-source tooling checks, polishing an interactive stage in the Lab, or collaborating on an internship team, the goal never changes: leave behind something unmistakably human.
+                      The project archive links to my repositories and demos. The record below brings together my education, project work, and contributions.
                     </p>
                   </div>
 
@@ -1574,7 +1538,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                       <div className="font-handwriting text-[34px] text-neutral-900 dark:text-[#F5F5F2] leading-none">
                         Heet Mehta
                       </div>
-                      <div className="font-mono-tech text-[10px] uppercase text-neutral-400 dark:text-neutral-500 mt-1">
+                      <div className="font-mono-tech text-[11px] uppercase text-neutral-400 dark:text-neutral-500 mt-1">
                         FILED IN PUNE · 2026
                       </div>
                     </div>
@@ -1585,7 +1549,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                           soundFX.tick(640);
                           setSheet('work');
                         }}
-                        className="px-3.5 py-1.5 rounded-[4px] bg-neutral-200/80 hover:bg-neutral-300/80 text-neutral-700 dark:bg-[#1E1E22] dark:hover:bg-white/12 dark:text-neutral-200 dark:border dark:border-white/10 font-mono-tech text-[10px] uppercase cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-[4px] bg-neutral-200/80 hover:bg-neutral-300/80 text-neutral-700 dark:bg-[#1E1E22] dark:hover:bg-white/12 dark:text-neutral-200 dark:border dark:border-white/10 font-mono-tech text-[11px] uppercase cursor-pointer"
                       >
                         THE RECORD →
                       </button>
@@ -1598,7 +1562,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
               {sheet === 'awards' && (
                 <div>
                   <div className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400 mb-2">
-                    ON FILE · VERIFIED ACHIEVEMENTS
+                    Project highlights
                   </div>
                   <h2 className="text-[28px] sm:text-[38px] font-semibold tracking-tight text-neutral-900 dark:text-[#F5F5F2] mb-6 pr-10">
                     Selected honors &amp; index.
@@ -1641,7 +1605,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                             {item.tags.map((t) => (
                               <span
                                 key={t}
-                                className={`font-mono-tech text-[9.5px] uppercase px-2.5 py-0.5 rounded-[4px] border transition-colors duration-200 ${
+                                className={`font-mono-tech text-[11px] uppercase px-2.5 py-0.5 rounded-[4px] border transition-colors duration-200 ${
                                   isRowHovered
                                     ? 'bg-[#141414] text-[#FAF9F5] border-[#141414] dark:bg-[#F3F3F0] dark:text-[#141414] dark:border-[#F3F3F0]'
                                     : 'bg-neutral-200/80 text-neutral-600 border-transparent dark:bg-[#1E1E22] dark:border-white/10 dark:text-neutral-300'
@@ -1679,7 +1643,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                           <span className="text-[14.5px] font-semibold text-neutral-900 dark:text-[#F5F5F2]">
                             {skill.domain}
                           </span>
-                          <span className="font-mono-tech text-[9px] uppercase px-2 py-0.5 rounded-[3px] bg-emerald-600/12 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 border border-emerald-600/20 dark:border-emerald-500/30">
+                          <span className="font-mono-tech text-[11px] uppercase px-2 py-0.5 rounded-[3px] bg-emerald-600/12 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 border border-emerald-600/20 dark:border-emerald-500/30">
                             {skill.level}
                           </span>
                         </div>
@@ -1690,7 +1654,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                           {skill.stack.map((tech) => (
                             <span
                               key={tech}
-                              className="font-mono-tech text-[9px] uppercase px-2 py-0.5 rounded-[3px] bg-black/[0.05] text-neutral-700 dark:bg-white/[0.06] dark:text-neutral-300"
+                              className="font-mono-tech text-[11px] uppercase px-2 py-0.5 rounded-[3px] bg-black/[0.05] text-neutral-700 dark:bg-white/[0.06] dark:text-neutral-300"
                             >
                               {tech}
                             </span>
@@ -1701,7 +1665,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                   </div>
 
                   {/* Experience Timeline */}
-                  <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400 mb-3 flex items-center gap-1.5">
+                  <div className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400 mb-3 flex items-center gap-1.5">
                     <ExternalLink size={11} />
                     <span>EXPERIENCE LEDGER</span>
                   </div>
@@ -1730,7 +1694,7 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                                 {wk.role}
                               </span>
                             </div>
-                            <span className="font-mono-tech text-[10.5px] uppercase text-neutral-500 dark:text-neutral-400">
+                            <span className="font-mono-tech text-[11px] uppercase text-neutral-500 dark:text-neutral-400">
                               {wk.period}
                             </span>
                           </div>
@@ -1740,14 +1704,14 @@ export const AboutDesk: React.FC<AboutDeskProps> = ({ avatarSrc = '/avatar.jpg',
                           </p>
 
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="font-mono-tech text-[10px] uppercase text-neutral-400 dark:text-neutral-500">
+                            <span className="font-mono-tech text-[11px] uppercase text-neutral-400 dark:text-neutral-500">
                               {wk.location}
                             </span>
                             <div className="flex flex-wrap items-center gap-1.5">
                               {wk.tags.map((tag) => (
                                 <span
                                   key={tag}
-                                  className={`font-mono-tech text-[9.5px] uppercase px-2.5 py-0.5 rounded-[4px] border transition-colors duration-200 ${
+                                  className={`font-mono-tech text-[11px] uppercase px-2.5 py-0.5 rounded-[4px] border transition-colors duration-200 ${
                                     isRowHovered
                                       ? 'bg-[#141414] text-[#FAF9F5] border-[#141414] dark:bg-[#F3F3F0] dark:text-[#141414] dark:border-[#F3F3F0]'
                                       : 'bg-neutral-200/80 text-neutral-600 border-transparent dark:bg-[#1E1E22] dark:border-white/10 dark:text-neutral-300'

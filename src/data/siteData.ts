@@ -14,37 +14,25 @@ export const PROJECTS: ProjectItem[] = [
     indexLabel: 'N°01 / 07',
     title: 'HackStack',
     year: '2026',
-    studioTag: 'CONSTRUCT 2.0 · 2026',
-    tags: ['NEXT.JS', 'AI ROUTER', 'PRISMA'],
-    isNew: true,
+    studioTag: 'CONSTRUCT HACKATHON · 2026',
+    tags: ['NEXT.JS', 'AI ROUTER', 'SUPABASE'],
     accent: '#E8613C',
     secondaryAccent: '#F5B895',
     logoType: 'hackstack',
     cardDark: true,
-    summary:
-      'AI Hackathon Launchpad turning a 2–3 sentence idea into a 4-tab studio: schema-driven Live App Preview, validated Next.js/Prisma/Vitest code with 1-click ZIP export, 10-slide pitch deck, and 60s demo script.',
-    role: 'Frontend & Shared Contract Architect',
-    client: 'CoNSTruct 2.0 Hackathon',
-    metrics: '4-Tab Live Studio · Multi-Model Router',
-    repoUrl: 'https://github.com/heetwave16',
-    liveUrl: 'https://github.com/heetwave16',
-    stack: ['Next.js', 'TypeScript', 'Prisma', 'Vitest', 'Tailwind CSS'],
-    architecture:
-      'Single canonical TypeScript contract drives the prompt-to-schema generator, live preview renderer, validated ZIP bundler, and slide deck serializer in parallel.',
+    summary: 'HackStack turns a short idea into a starter full-stack codebase, a live preview, a 10-slide pitch deck and a 60-second demo script.',
+    role: 'Engineering lead · Team Blue10.1',
+    client: 'CoNSTruct Hackathon',
+    metrics: 'Codebase, preview, pitch deck and demo script',
+    repoUrl: 'https://github.com/heetwave16/HackStack',
+    liveUrl: 'https://hack-stack-sooty.vercel.app',
+    stack: ['Next.js', 'TypeScript', 'Zod', 'Supabase', 'Vitest'],
+    architecture: 'A provider-neutral AI gateway repairs structured output before strict Zod validation. The studio separates code generation, preview and pitch materials into four tabs.',
     decisions: [
       {
-        title: 'Schema-driven Live Preview over raw iframe rendering',
-        tradeoff:
-          'Rendering arbitrary generated markup inside a raw iframe caused brittle runtime crashes and slow cold starts during live judging.',
-        outcome:
-          'Defined a strict typed UI schema rendered by deterministic React primitives—cutting preview failures to zero while still exporting full Next.js + Prisma source via 1-click ZIP.',
-      },
-      {
-        title: 'Per-owner folder boundaries + shared contract',
-        tradeoff:
-          'Three teammates shipping simultaneously under a 36-hour hackathon clock risked constant Git merge conflicts.',
-        outcome:
-          'Locked the shared TypeScript contract as the sole cross-boundary interface and isolated UI tabs from backend routing, enabling conflict-free parallel shipping.',
+        title: 'Schema validation',
+        tradeoff: 'Model responses can contain malformed JSON.',
+        outcome: 'Normalize the response before validation and pass a typed result to the studio.',
       },
     ],
     previewStyle: 'grid-ui',
@@ -55,36 +43,25 @@ export const PROJECTS: ProjectItem[] = [
     indexLabel: 'N°02 / 07',
     title: 'Slate Vision CLI',
     year: '2026',
-    studioTag: 'CLI SYSTEMS · 2026',
+    studioTag: 'BROWSER SYSTEMS · 2026',
     tags: ['PYTHON', 'VISION', 'CLI'],
-    isNew: true,
     accent: '#3B82F6',
     secondaryAccent: '#93C5FD',
     logoType: 'slate',
     cardDark: true,
-    summary:
-      'Terminal-first multimodal visual inspection & structured extraction tool for developers who want fast screenshot-to-JSON triage directly from the command line.',
-    role: 'Creator & Systems Engineer',
-    client: 'Open Source Tooling',
-    metrics: 'Streaming JSONL · Composable Pipeline',
-    repoUrl: 'https://github.com/heetwave16',
-    stack: ['Python', 'Typer', 'Rich', 'AsyncIO', 'Structured JSON'],
-    architecture:
-      'Composable command-line pipeline accepting file paths or globs, emitting clean structured JSON lines while keeping human progress indicators separated.',
+    summary: 'Slate is a browser-native POSIX terminal paired with a force-directed visualization of its virtual filesystem.',
+    role: 'Project author',
+    client: 'Independent project',
+    metrics: '50+ built-in commands · 39 terminal checks',
+    repoUrl: 'https://github.com/heetwave16/slate_vision-cli',
+    liveUrl: 'https://slatevision-cli.vercel.app',
+    stack: ['React', 'TypeScript', 'Vite', 'xterm.js'],
+    architecture: 'The virtual shell supports pipes, chained operators and redirection. The filesystem graph gives users a visual map of what commands change.',
     decisions: [
       {
-        title: 'Strict data-stream vs progress-log separation',
-        tradeoff:
-          'Decorative terminal spinners corrupted downstream JSON parsing when chaining commands together.',
-        outcome:
-          'Separated all progress chrome onto the diagnostic stream so the primary output stays 100% machine-parseable JSONL.',
-      },
-      {
-        title: 'Deterministic local pre-scaling before API dispatch',
-        tradeoff:
-          'Raw 4K Retina captures inflated token latency and payload sizes by 5x.',
-        outcome:
-          'Added lossless aspect-preserving downsampling and edge-contrast normalization locally before upload, cutting latency.',
+        title: 'Terminal behavior',
+        tradeoff: 'A visual demo still needs predictable command behavior.',
+        outcome: 'The verification script covers navigation, redirects, exit codes and virtual package workflows.',
       },
     ],
     previewStyle: 'terminal',
@@ -94,38 +71,22 @@ export const PROJECTS: ProjectItem[] = [
     slug: 'snugg',
     indexLabel: 'N°03 / 07',
     title: 'Snugg',
-    year: '2025',
-    studioTag: 'PRODUCT UI · 2025',
+    year: '2026',
+    studioTag: 'MOBILE WEB · 2026',
     tags: ['REACT', 'INTERACTION', 'MOTION'],
     accent: '#D97736',
     secondaryAccent: '#F3D999',
     logoType: 'snugg',
     cardDark: false,
-    summary:
-      'Tactile, low-friction web workspace crafted around warm paper palettes, instant keyboard navigation, and zero-lag local state persistence.',
-    role: 'Design & Frontend Engineer',
-    client: 'Independent Build',
-    metrics: 'Sub-16ms interactions · Offline-first',
-    repoUrl: 'https://github.com/heetwave16',
-    stack: ['React', 'TypeScript', 'Tailwind CSS', 'IndexedDB', 'Web Audio'],
-    architecture:
-      'Optimistic local-first state store backed by IndexedDB with custom spring-physics UI primitives and keyboard-first command dispatch.',
-    decisions: [
-      {
-        title: 'Optimistic local-first mutations before network sync',
-        tradeoff:
-          'Waiting on remote round-trips made everyday note and card interactions feel sluggish.',
-        outcome:
-          'Committed all edits immediately to local storage with background reconciliation, achieving instant feel on slow connections.',
-      },
-      {
-        title: 'Strict paper-vs-hardware radius tokens',
-        tradeoff:
-          'Uniform rounded cards made the interface look like another generic SaaS template.',
-        outcome:
-          'Split CSS tokens into crisp 3px paper chrome and generously curved hardware controls for unmistakable tactile hierarchy.',
-      },
-    ],
+    summary: 'A mobile-first web app. My work covered mobile layout primitives, Android navigation ergonomics and Supabase persistence.',
+    role: 'Mobile UI and persistence contributor',
+    client: 'Snugg',
+    metrics: 'Mobile navigation and typed persistence',
+    repoUrl: 'https://github.com/heetwave16/Snugg',
+    liveUrl: 'https://snugg-xi.vercel.app',
+    stack: ['TanStack Start', 'React Query', 'Supabase', 'Radix UI', 'Zod'],
+    architecture: 'TanStack Start and React Query power the application, with Radix UI for accessible primitives and Zod for typed data boundaries.',
+    decisions: [],
     previewStyle: 'editorial',
   },
   {
@@ -133,38 +94,22 @@ export const PROJECTS: ProjectItem[] = [
     slug: 'wordcanvas-3d',
     indexLabel: 'N°04 / 07',
     title: 'WordCanvas3D',
-    year: '2025',
-    studioTag: 'WEBGL · 2025',
+    year: '2026',
+    studioTag: 'REPOSITORY FORK · 2026',
     tags: ['THREE.JS', 'WEBGL', 'TYPOGRAPHY'],
     accent: '#6366F1',
     secondaryAccent: '#A5B4FC',
     logoType: 'wordcanvas',
     cardDark: true,
-    summary:
-      'Interactive 3D spatial typography canvas built in Three.js with spring-damped camera orbits, procedural mesh extrusion, and real-time lighting presets.',
-    role: 'Creative Graphics Engineer',
-    client: 'Graphics R&D',
-    metrics: '60fps Instanced Geometry · Custom Orbit Rig',
-    repoUrl: 'https://github.com/heetwave16',
-    stack: ['Three.js', 'TypeScript', 'WebGL', 'GLSL', 'Vite'],
-    architecture:
-      'Single-pass WebGL scene graph using instanced glyph geometries, damped spherical camera interpolation, and zero-allocation animation loops.',
-    decisions: [
-      {
-        title: 'Instanced meshes + geometry disposal discipline',
-        tradeoff:
-          'Regenerating extruded text geometries on every keystroke leaked GPU buffers and dropped frame rates.',
-        outcome:
-          'Pooled reusable geometry buffers and explicitly disposed stale meshes on unmount, holding a flat 60fps during live typing.',
-      },
-      {
-        title: 'Canvas texture baking for crisp micro-typography',
-        tradeoff:
-          'High-poly 3D font extrusion bloated bundle sizes and aliased at small scales.',
-        outcome:
-          'Rendered high-DPI 2D canvas textures with mipmap anisotropy onto curved 3D planes for razor-sharp edges at a fraction of the vertex cost.',
-      },
-    ],
+    summary: 'Explore how text is tokenized and projected into an embedding space in two or three dimensions. The repository is a fork.',
+    role: 'Fork and hosted demo',
+    client: 'Open-source project',
+    metrics: '2D and 3D token embeddings',
+    repoUrl: 'https://github.com/heetwave16/WordCanvas3D',
+    liveUrl: 'https://wordcanvas3d.vercel.app',
+    stack: ['Next.js', 'Three.js', 'Python'],
+    architecture: 'Python preprocessing prepares the data for visual exploration in a Next.js interface and Three.js scene.',
+    decisions: [],
     previewStyle: 'orbital',
   },
   {
@@ -172,38 +117,22 @@ export const PROJECTS: ProjectItem[] = [
     slug: 'filee',
     indexLabel: 'N°05 / 07',
     title: 'Filee',
-    year: '2025',
-    studioTag: 'UTILITY · 2025',
+    year: '2026',
+    studioTag: 'REPOSITORY FORK · 2026',
     tags: ['TYPESCRIPT', 'FILESYSTEM', 'UX'],
     accent: '#10B981',
     secondaryAccent: '#6EE7B7',
     logoType: 'filee',
     cardDark: false,
-    summary:
-      'Fast, keyboard-driven file triage and inspection utility designed to organize messy folders with deterministic rules and instant previews.',
-    role: 'Full-Stack Builder',
-    client: 'Developer Productivity',
-    metrics: 'Zero-mouse triage · Rule-based routing',
-    repoUrl: 'https://github.com/heetwave16',
-    stack: ['TypeScript', 'Node.js', 'React', 'Vite', 'Pattern Matching'],
-    architecture:
-      'Rule-engine pipeline pairing dry-run previews with atomic move operations and reversible undo manifests.',
-    decisions: [
-      {
-        title: 'Mandatory dry-run diff before any folder reorganization',
-        tradeoff:
-          'Silent auto-sorting risks misplacing active project assets and breaking relative paths.',
-        outcome:
-          'Built a tabular dry-run preview with reversible move manifests so every batch rename or sort can be rolled back in one keystroke.',
-      },
-      {
-        title: 'Extension + header signature classification',
-        tradeoff:
-          'Relying solely on filename extensions misclassified extensionless scripts and exported archives.',
-        outcome:
-          'Added lightweight header inspection for common document and archive formats alongside glob rules.',
-      },
-    ],
+    summary: 'Filee is an open-source file converter with drag-and-drop input and support for documents, images, media and archives. The repository is a fork.',
+    role: 'Repository fork',
+    client: 'Open-source project',
+    metrics: 'Offline file conversion',
+    repoUrl: 'https://github.com/heetwave16/Filee',
+    liveUrl: 'https://filee.sh',
+    stack: ['File conversion', 'Offline workflows'],
+    architecture: 'The converter runs offline so documents can be processed locally.',
+    decisions: [],
     previewStyle: 'grid-ui',
   },
   {
@@ -211,77 +140,43 @@ export const PROJECTS: ProjectItem[] = [
     slug: 'py-game-vault',
     indexLabel: 'N°06 / 07',
     title: 'Py Game Vault',
-    year: '2025',
-    studioTag: 'PYTHON ARCADE · 2025',
+    year: '2026',
+    studioTag: 'PYTHON ARCADE · 2026',
     tags: ['PYTHON', 'PYGAME', 'PHYSICS'],
     accent: '#F59E0B',
     secondaryAccent: '#FDE68A',
     logoType: 'pygamevault',
     cardDark: true,
-    summary:
-      'Modular Python arcade vault housing classic game loops (Snake, Brick Breaker, Particle Physics) built atop a shared fixed-timestep update engine.',
-    role: 'Systems & Game Loop Author',
-    client: 'CS Fundamentals Project',
-    metrics: 'Fixed-timestep 60Hz loop · Modular Cartridges',
-    repoUrl: 'https://github.com/heetwave16',
-    stack: ['Python', 'Pygame', 'Fixed-Timestep Loop', 'AABB Collision'],
-    architecture:
-      'Shared cartridge interface decouples game physics from frame rendering, allowing new mini-games to plug into one launcher.',
-    decisions: [
-      {
-        title: 'Fixed-timestep accumulator over variable dt',
-        tradeoff:
-          'Variable frame deltas caused inconsistent snake speeds and tunneling glitches across different laptop refresh rates.',
-        outcome:
-          'Implemented a deterministic 60Hz physics accumulator so collision detection and movement behave identically on 60Hz and 120Hz displays.',
-      },
-      {
-        title: 'Cartridge abstraction for shared launcher',
-        tradeoff:
-          'Duplicating event loops, pause menus, and high-score storage across games created maintenance bloat.',
-        outcome:
-          'Extracted a single host shell managing input bindings, sound mute, and JSON score persistence for every game cartridge.',
-      },
-    ],
+    summary: 'A personal collection of Python arcade games built to explore event loops, collision detection and state management.',
+    role: 'Project author',
+    client: 'Independent project',
+    metrics: 'Snake, Tetris and arcade mechanics',
+    repoUrl: 'https://github.com/heetwave16/py_game_vault',
+    stack: ['Python', 'Pygame'],
+    architecture: 'Snake and Tetris provided a way to work through grid-based movement, piece rotation and collision rules from scratch.',
+    decisions: [],
     previewStyle: 'hardware',
   },
   {
     id: 7,
-    slug: 'dcw-rop',
+    slug: 'blue10-workstation',
     indexLabel: 'N°07 / 07',
-    title: 'DCW-ROP Ledger',
-    year: '2025',
-    studioTag: 'DATA AUTOMATION · 2025',
-    tags: ['PYTHON', 'OPENPYXL', 'AUTOMATION'],
+    title: 'Blue10.1 Workstation',
+    year: '2026',
+    studioTag: 'MERGED CONTRIBUTION · 2026',
+    tags: ['NEXT.JS', 'OPEN SOURCE', 'TESTING'],
     accent: '#0F766E',
     secondaryAccent: '#5EEAD4',
     logoType: 'dcwrop',
     cardDark: false,
-    summary:
-      'Automated operational bookkeeping and inventory reconciliation pipeline generating audit-ready, formula-linked multi-sheet Excel workbooks via Python and openpyxl.',
-    role: 'Automation Engineer',
-    client: 'Operations & Inventory Pipeline',
-    metrics: 'Zero manual formula errors · Dynamic Excel models',
-    repoUrl: 'https://github.com/heetwave16',
-    stack: ['Python', 'openpyxl', 'Pandas', 'Data Validation', 'Excel Formulas'],
-    architecture:
-      'Idempotent Python ETL pipeline ingesting raw daily transaction logs, validating SKU/date schemas, and emitting styled workbooks with live SUMIFS and INDEX-MATCH rollups.',
-    decisions: [
-      {
-        title: 'Live Excel formulas instead of hardcoded Python totals',
-        tradeoff:
-          'Writing static precomputed values broke downstream sheets whenever operators adjusted a quantity manually in Excel.',
-        outcome:
-          'Emitted dynamic cell-referenced SUM and SUMIFS formulas via openpyxl, preserving live spreadsheet auditability.',
-      },
-      {
-        title: 'Strict schema validation before workbook emission',
-        tradeoff:
-          'Malformed dates or duplicate invoice IDs silently poisoned monthly summaries.',
-        outcome:
-          'Added a pre-flight validation pass that flags anomalies in a dedicated exceptions sheet before generating the master ledger.',
-      },
-    ],
+    summary: 'A three-pane workstation dashboard with intake, a live eligibility matrix, an inspector drawer and a printable slip.',
+    role: 'Dashboard contributor',
+    client: 'Blue10.1',
+    metrics: 'Merged pull request #1',
+    repoUrl: 'https://github.com/parvshah8002-design/Blue10.1/pull/1',
+    stack: ['Next.js', 'TypeScript', 'Unit tests'],
+    architecture: 'The Next.js interface separates the intake form, eligibility results and scheme details. Unit tests cover the workstation engine.',
+    decisions: [],
     previewStyle: 'mesh',
   },
 ];
@@ -539,92 +434,43 @@ export const LAB_EXPERIMENTS: LabExperiment[] = [
 
 export const AWARDS_ON_FILE: AwardRecord[] = [
   {
-    id: 'aw-01',
-    year: '2026',
-    organization: 'CoNSTruct 2.0 · NST-ADYPU',
-    recognition: 'Built & Shipped HackStack',
-    project: 'AI Hackathon Launchpad · 4-Tab Studio',
-    tags: ['HACKATHON', 'NEXT.JS', 'AI'],
-    url: 'https://github.com/heetwave16',
+    id: 'hackstack', year: '2026', organization: 'CoNSTruct Hackathon',
+    recognition: 'Led engineering for Team Blue10.1',
+    project: 'HackStack · codebase, preview, pitch deck and demo script',
+    tags: ['HACKATHON', 'TYPESCRIPT'], url: 'https://github.com/heetwave16/HackStack',
   },
   {
-    id: 'aw-02',
-    year: '2026',
-    organization: 'Open Source · S-AI-Projects/awk',
-    recognition: 'Merged Pull Requests — Field Parsing & Edge Cases',
-    project: 'POSIX / Extended AWK Implementation',
-    tags: ['OPEN SOURCE', 'SYSTEMS', 'PR'],
-    url: 'https://github.com/S-AI-Projects/awk',
+    id: 'blue10', year: '2026', organization: 'Blue10.1',
+    recognition: 'Merged a three-pane workstation dashboard',
+    project: 'Intake form, eligibility matrix, inspector and print view',
+    tags: ['MERGED PULL REQUEST'], url: 'https://github.com/parvshah8002-design/Blue10.1/pull/1',
   },
   {
-    id: 'aw-03',
-    year: '2025',
-    organization: 'IIT Madras BS Degree',
-    recognition: 'Data Science & Applications Track',
-    project: 'Statistics, Computational Thinking & Python',
-    tags: ['DATA SCIENCE', 'COURSEWORK'],
-  },
-  {
-    id: 'aw-04',
-    year: '2025',
-    organization: 'Newton School of Technology (NST-ADYPU)',
-    recognition: 'B.Tech CS & AI Undergraduate',
-    project: 'Algorithms, Web Systems & Applied Engineering',
-    tags: ['PUNE', 'CS & AI'],
-  },
-  {
-    id: 'aw-05',
-    year: '2025',
-    organization: 'GitHub · heetwave16',
-    recognition: 'Shipped 7+ Public Systems & UI Projects',
-    project: 'HackStack, Slate Vision CLI, WordCanvas3D, Py Game Vault, DCW-ROP',
-    tags: ['PORTFOLIO', 'SHIPPED'],
-    url: 'https://github.com/heetwave16',
+    id: 'awk', year: '2026', organization: 'S-AI-Projects/awk',
+    recognition: 'Submitted ten AWK track contributions',
+    project: 'Review, verification and complexity analysis for exercises R06-T051–T060',
+    tags: ['OPEN SOURCE', 'AWK'], url: 'https://github.com/S-AI-Projects/awk/pulls?q=is%3Apr+author%3Aheetwave16',
   },
 ];
 
 export const WORK_THE_RECORD: WorkRecord[] = [
   {
-    id: 'wk-01',
-    period: '2025 — PRESENT',
-    company: 'Newton School of Technology (NST-ADYPU)',
-    role: 'B.Tech CS & AI · Builder & Systems Student',
-    location: 'Pune, India',
-    summary:
-      'Building full-stack web apps, WebGL interfaces, and developer CLIs while collaborating in rapid hackathon teams (CoNSTruct 2.0 · HackStack) and contributing to open-source tooling.',
-    tags: ['CS & AI', 'FULL-STACK', 'WEBGL'],
-    url: 'https://github.com/heetwave16',
+    id: 'nst', period: 'AUG 2026 — EXPECTED MAY 2030', company: 'Newton School of Technology · ADYPU',
+    role: 'B.Tech Computer Science (AI & ML)', location: 'Pune, India',
+    summary: 'Coursework in systems and AI engineering, programming foundations, data structures and full-stack web systems.',
+    tags: ['EDUCATION', 'CS & AI'],
   },
   {
-    id: 'wk-02',
-    period: '2025 — PRESENT',
-    company: 'IIT Madras BS in Data Science',
-    role: 'Dual-Track Data Science Student',
-    location: 'Remote / India',
-    summary:
-      'Studying mathematical foundations, probability, statistics, and quantitative modeling alongside systems programming and Python data pipelines.',
-    tags: ['DATA SCIENCE', 'QUANT', 'PYTHON'],
+    id: 'hackstack', period: 'OCT 2026', company: 'Team Blue10.1 · CoNSTruct Hackathon',
+    role: 'Engineering lead', location: 'Pune, India',
+    summary: 'Built HackStack with Next.js, TypeScript, Zod and Supabase. The studio turns a short brief into a starter codebase, preview, pitch deck and demo script.',
+    tags: ['HACKSTACK', 'NEXT.JS'], url: 'https://github.com/heetwave16/HackStack',
   },
   {
-    id: 'wk-03',
-    period: '2025 — 2026',
-    company: 'Open Source — S-AI-Projects/awk',
-    role: 'Open-Source Contributor',
-    location: 'GitHub',
-    summary:
-      'Authored and merged pull requests targeting AWK field-splitting behavior, test coverage, and parser edge cases with clean, minimal diffs.',
-    tags: ['AWK', 'PARSERS', 'TESTING'],
-    url: 'https://github.com/S-AI-Projects/awk',
-  },
-  {
-    id: 'wk-04',
-    period: '2024 — PRESENT',
-    company: 'Independent Automation & Tooling (DCW-ROP)',
-    role: 'Python & Workflow Automation Builder',
-    location: 'Vasai-Virar / Pune',
-    summary:
-      'Designed automated Excel ledger generation pipelines (openpyxl), daily inventory reconciliation scripts, and local-first productivity tools used in real operations.',
-    tags: ['PYTHON', 'OPENPYXL', 'ETL'],
+    id: 'awk', period: 'NOV 2026', company: 'S-AI-Projects/awk',
+    role: 'Open-source contributor', location: 'GitHub',
+    summary: 'Submitted ten pull requests in the AWK track covering exercise verification, reproducibility and complexity analysis.',
+    tags: ['AWK', 'TESTING'], url: 'https://github.com/S-AI-Projects/awk/pulls?q=is%3Apr+author%3Aheetwave16',
   },
 ];
 
@@ -664,7 +510,7 @@ export const ARTICLE_ISSUES: ArticleIssue[] = [
     number: '01',
     title: 'Designing a Tactile Engineer Portfolio',
     subtitle:
-      'Why an engineering portfolio should feel like an inspected workbench — real telemetry, real physics, and zero fake social proof.',
+      'Why an engineering portfolio should feel like an inspected workbench — real telemetry, real physics, and interactive paper objects.',
     date: 'NOVEMBER 2026',
     readTime: '5 MIN READ',
     author: 'Heet Mehta',
@@ -686,7 +532,7 @@ export const ARTICLE_ISSUES: ArticleIssue[] = [
         heading: 'Killing fake presence for real telemetry',
         paragraphs: [
           'One of the fastest ways to lose credibility with technical reviewers is fake social proof—hardcoded "94 people online" counters or simulated join toasts. Interviewers open DevTools in ten seconds and immediately spot a Math.random() interval.',
-          'Instead, the top-left strip reports verifiable runtime telemetry: my live Pune IST clock, real requestAnimationFrame FPS, Largest Contentful Paint from PerformanceObserver, and the exact build-time Git commit SHA injected by Vite.',
+          'The About desk links to GitHub and dates its contribution snapshot. The motion experiment plots the spring it runs, with adjustable stiffness and damping.',
         ],
       },
       {
@@ -726,7 +572,7 @@ export const ARTICLE_ISSUES: ArticleIssue[] = [
         number: '02',
         heading: 'Deterministic previews over fragile dynamic code',
         paragraphs: [
-          'Letting an LLM emit raw React code directly into an iframe looks magical until a missing import crashes the stage in front of judges. We split the problem: the live preview renders a validated declarative schema using deterministic components, while the 1-click ZIP export emits the full Next.js + Prisma + Vitest codebase.',
+          'Letting an LLM emit raw React code directly into an iframe looks magical until a missing import crashes the stage in front of judges. We split the problem: the live preview renders a validated declarative schema using deterministic components, while the 1-click ZIP export emits the full Next.js + Supabase + Vitest codebase.',
           'The result was zero broken demos and a deployable repository judges could inspect immediately.',
         ],
       },
@@ -738,7 +584,7 @@ export const ARTICLE_ISSUES: ArticleIssue[] = [
     title: 'Contributing to Open-Source AWK',
     subtitle:
       'Lessons from reading parser code, reproducing subtle field-splitting edge cases, and writing small PRs maintainers actually enjoy reviewing.',
-    date: 'SEPTEMBER 2026',
+    date: 'NOVEMBER 2026',
     readTime: '4 MIN READ',
     author: 'Heet Mehta',
     sections: [
@@ -748,7 +594,7 @@ export const ARTICLE_ISSUES: ArticleIssue[] = [
         heading: 'Why classic Unix tools teach real systems thinking',
         paragraphs: [
           'AWK is deceptively small: pattern, action, field separator, record separator. Yet implementing it faithfully exposes dozens of subtle boundary conditions—whitespace trimming when FS=" ", regex separators, empty records, and numeric coercion.',
-          'Contributing to S-AI-Projects/awk forced me to read existing parser tests thoroughly before touching a single line of implementation code.',
+          'The November contributions covered the AWK exercise track, including Pangram, crypto square and scaling the Leap reference solution.',
         ],
       },
       {
@@ -756,8 +602,8 @@ export const ARTICLE_ISSUES: ArticleIssue[] = [
         number: '02',
         heading: 'Small, test-backed diffs win',
         paragraphs: [
-          'Every pull request followed one rule: start with a failing regression test that isolates the exact edge case, fix the behavior with the smallest possible diff, and keep unrelated formatting untouched.',
-          'You can even explore the mental model directly in Lab 02 (AWK Field Bench), where hovering $1–$5 tokens highlights live column extraction across sample tabular logs.',
+          'A review of exercise behavior needs a reproducible input and a clear expected result. The ten pull requests covered review, verification and analysis.',
+          'The submissions are available through the GitHub contribution links in About.',
         ],
         pullQuote:
           'Maintainers trust contributors who shrink complexity and prove every edge case with a regression test.',

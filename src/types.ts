@@ -37,7 +37,7 @@ export interface ProjectItem {
   liveUrl?: string;
   stack: string[];
   architecture: string;
-  decisions: [ProjectDecision, ProjectDecision];
+  decisions: ProjectDecision[];
   previewStyle: 'mesh' | 'grid-ui' | 'terminal' | 'orbital' | 'editorial' | 'hardware';
 }
 

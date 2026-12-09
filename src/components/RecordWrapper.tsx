@@ -49,7 +49,7 @@ export const RecordWrapper: React.FC<RecordWrapperProps> = ({
     >
       {/* Top Studio Resolution Readout (hidden when HIDE UI is active) */}
       {active && !hideUi && (
-        <div className="fixed top-3.5 left-1/2 -translate-x-1/2 z-[95] max-w-[calc(100vw-1.5rem)] flex items-center gap-2 sm:gap-2.5 px-3 sm:px-3.5 py-1 rounded-full bg-[#18181B]/90 border border-white/10 font-mono-tech text-[9.5px] sm:text-[10px] uppercase text-neutral-400 whitespace-nowrap">
+        <div className="fixed top-3.5 left-1/2 -translate-x-1/2 z-[95] max-w-[calc(100vw-1.5rem)] flex items-center gap-2 sm:gap-2.5 px-3 sm:px-3.5 py-1 rounded-full bg-[#18181B]/90 border border-white/10 font-mono-tech text-[11px] sm:text-[11px] uppercase text-neutral-400 whitespace-nowrap">
           <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0" />
           <span className="truncate">
             RECORD STUDIO · 1440 × 900 <span className="hidden sm:inline">(16:10)</span>
@@ -86,7 +86,7 @@ export const RecordWrapper: React.FC<RecordWrapperProps> = ({
               setFit((f) => !f);
             }}
             aria-pressed={fit}
-            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full font-mono-tech text-[10px] sm:text-[10.5px] uppercase transition cursor-pointer whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full font-mono-tech text-[11px] sm:text-[11px] uppercase transition cursor-pointer whitespace-nowrap ${
               fit
                 ? 'bg-[#E4E4E7] text-[#141414] font-semibold [:is(.dark,.dark-theme)_&]:bg-[#27272A] [:is(.dark,.dark-theme)_&]:text-[#F4F4F5] [:is(.dark,.dark-theme)_&]:border [:is(.dark,.dark-theme)_&]:border-white/15'
                 : 'text-neutral-400 hover:text-white'
@@ -103,7 +103,7 @@ export const RecordWrapper: React.FC<RecordWrapperProps> = ({
               setBare((b) => !b);
             }}
             aria-pressed={bare}
-            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full font-mono-tech text-[10px] sm:text-[10.5px] uppercase transition cursor-pointer whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full font-mono-tech text-[11px] sm:text-[11px] uppercase transition cursor-pointer whitespace-nowrap ${
               bare
                 ? 'bg-[#E4E4E7] text-[#141414] font-semibold [:is(.dark,.dark-theme)_&]:bg-[#27272A] [:is(.dark,.dark-theme)_&]:text-[#F4F4F5] [:is(.dark,.dark-theme)_&]:border [:is(.dark,.dark-theme)_&]:border-white/15'
                 : 'text-neutral-400 hover:text-white'
@@ -119,7 +119,7 @@ export const RecordWrapper: React.FC<RecordWrapperProps> = ({
               soundFX.tick(680);
               setHideUi(true);
             }}
-            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full font-mono-tech text-[10px] sm:text-[10.5px] uppercase text-neutral-300 hover:text-white hover:bg-white/10 transition cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full font-mono-tech text-[11px] sm:text-[11px] uppercase text-neutral-300 hover:text-white hover:bg-white/10 transition cursor-pointer whitespace-nowrap"
           >
             <EyeOff size={12} />
             <span>HIDE UI</span>
@@ -133,7 +133,7 @@ export const RecordWrapper: React.FC<RecordWrapperProps> = ({
               soundFX.tick(520);
               onExit();
             }}
-            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full font-mono-tech text-[10px] sm:text-[10.5px] uppercase text-rose-400 hover:bg-rose-500/15 transition cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full font-mono-tech text-[11px] sm:text-[11px] uppercase text-rose-400 hover:bg-rose-500/15 transition cursor-pointer whitespace-nowrap"
             title="Exit Record Mode"
           >
             <X size={12} />
@@ -145,7 +145,7 @@ export const RecordWrapper: React.FC<RecordWrapperProps> = ({
         <button
           type="button"
           onClick={() => setHideUi(false)}
-          className="fixed bottom-3 right-3 z-[95] opacity-25 hover:opacity-100 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#18181B]/90 border border-white/10 font-mono-tech text-[9.5px] uppercase text-white transition cursor-pointer"
+          className="fixed bottom-3 right-3 z-[95] opacity-25 hover:opacity-100 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#18181B]/90 border border-white/10 font-mono-tech text-[11px] uppercase text-white transition cursor-pointer"
         >
           <Eye size={11} />
           <span>SHOW UI</span>

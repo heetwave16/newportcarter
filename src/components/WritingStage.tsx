@@ -236,7 +236,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
               key={b.slug}
               type="button"
               onClick={() => selectBooklet(idx)}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-sm border font-mono-tech text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-sm border font-mono-tech text-[11px] uppercase tracking-wider transition-colors cursor-pointer ${
                 active
                   ? 'bg-[#141414] dark:bg-[#F3F3F0] text-white dark:text-[#141414] border-transparent'
                   : 'bg-[var(--surface-elevated)] dark:bg-[#18181B] text-[var(--ink-secondary)] border-[var(--border-hairline)] dark:border-white/10 hover:text-[var(--ink-primary)]'
@@ -301,31 +301,11 @@ export const WritingStage: React.FC<WritingStageProps> = ({
             }}
           >
             {/* Top-right fanned header */}
-            <div className="p-6 text-right font-mono-tech text-[9px] text-neutral-400 dark:text-neutral-500">
+            <div className="p-6 text-right font-mono-tech text-[11px] text-neutral-400 dark:text-neutral-500">
               READ ISSUE {activeBooklet.number} →
             </div>
 
-            {/* Real printed editorial mini-text positioned behind the right-edge die-cut thumb notch */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-[132px] text-right select-none"
-            >
-              <div className="font-mono-tech text-[6.5px] uppercase tracking-[0.14em] text-neutral-500/80 dark:text-neutral-400/75">
-                §{activeBooklet.sections[0]?.number ?? '01'} · P.01
-              </div>
-              <div className="mt-0.5 font-sans text-[7px] font-medium leading-[1.3] text-neutral-700/85 dark:text-neutral-300/80 line-clamp-2">
-                {activeBooklet.sections[0]?.heading}
-              </div>
-              <p className="mt-1 font-sans text-[6px] leading-[1.35] text-neutral-500/80 dark:text-neutral-400/75 line-clamp-4">
-                {activeBooklet.sections[0]?.paragraphs[0]}
-              </p>
-            </div>
-
-            {/* Subtle ruled editorial footer lines visible on fan */}
-            <div className="pointer-events-none absolute bottom-6 right-6 left-10 flex items-center justify-between font-mono-tech text-[7px] uppercase tracking-widest text-neutral-400/70 dark:text-neutral-500/70">
-              <span>{activeBooklet.author}</span>
-              <span>{activeBooklet.sections.length} SEC</span>
-            </div>
+            <div aria-hidden="true" className="book-page-rules" />
           </div>
 
           {/* Front Zine Cover (wrapped so drop-shadow follows the die-cut thumb notch silhouette) */}
@@ -349,7 +329,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
               <div className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/10 dark:from-black/45 to-transparent rounded-l-[6px]" />
 
               {/* Top metadata */}
-              <div className="pl-2 flex items-center justify-between font-mono-tech text-[10px] uppercase text-neutral-500 dark:text-neutral-400">
+              <div className="pl-2 flex items-center justify-between font-mono-tech text-[11px] uppercase text-neutral-500 dark:text-neutral-400">
                 <span>{activeBooklet.category}</span>
                 <span>{activeBooklet.readTime}</span>
               </div>
@@ -369,10 +349,10 @@ export const WritingStage: React.FC<WritingStageProps> = ({
 
               {/* Bottom Cover Footer */}
               <div className="pl-2 pt-4 border-t border-neutral-200 dark:border-white/10 flex items-center justify-between">
-                <span className="font-mono-tech text-[10px] uppercase text-neutral-500 dark:text-neutral-400">
+                <span className="font-mono-tech text-[11px] uppercase text-neutral-500 dark:text-neutral-400">
                   {activeBooklet.date}
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase text-neutral-900 dark:text-neutral-100 font-medium">
+                <span className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] uppercase text-neutral-900 dark:text-neutral-100 font-medium">
                   <BookOpen size={12} />
                   OPEN SHEET
                 </span>
@@ -430,7 +410,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
           })}
         </div>
 
-        <div className="mt-3 flex items-center gap-4 font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[var(--ink-secondary)] text-center">
+        <div className="mt-3 flex items-center gap-4 font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--ink-secondary)] text-center">
           <button
             type="button"
             onClick={() => selectBooklet(activeBookletIndex - 1)}
@@ -492,7 +472,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
           <div className="grid w-full max-w-[1040px] items-start gap-3 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-6">
             <aside className="rounded-sm border border-black/10 bg-[#FAF9F5] p-4 shadow-sm dark:border-white/10 dark:bg-[#18181B] lg:sticky lg:top-24">
               <div className="max-w-[240px]">
-                <div className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-neutral-400 dark:text-neutral-500 mb-3 pb-2 border-b border-black/[0.08] dark:border-white/[0.08]">
+                <div className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-neutral-400 dark:text-neutral-500 mb-3 pb-2 border-b border-black/[0.08] dark:border-white/[0.08]">
                   CONTENTS · {activeBooklet.number}
                 </div>
                 <nav className="space-y-1 border-l border-black/[0.08] dark:border-white/[0.08] pl-3">
@@ -504,7 +484,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
                         type="button"
                         onClick={() => scrollToSection(sec.id)}
                         aria-current={active ? 'location' : undefined}
-                        className={`group w-full flex items-center gap-2.5 py-1 bg-transparent text-left font-mono-tech text-[10px] uppercase tracking-[0.12em] transition-colors duration-200 cursor-pointer ${
+                        className={`group w-full flex items-center gap-2.5 py-1 bg-transparent text-left font-mono-tech text-[11px] uppercase tracking-[0.12em] transition-colors duration-200 cursor-pointer ${
                           active
                             ? 'text-neutral-950 dark:text-[#F3F3F0] font-medium'
                             : 'text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300'
@@ -524,7 +504,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
                   })}
                 </nav>
 
-                <div className="mt-5 pt-3 border-t border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between font-mono-tech text-[9.5px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                <div className="mt-5 pt-3 border-t border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between font-mono-tech text-[11px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
                   <span>{activeBooklet.author}</span>
                   <span>{activeBooklet.readTime}</span>
                 </div>
@@ -565,7 +545,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
                             : ''
                         }`}
                       >
-                        <div className="font-mono-tech text-[10.5px] uppercase tracking-widest text-neutral-400 dark:text-neutral-500 mb-2">
+                        <div className="font-mono-tech text-[11px] uppercase tracking-widest text-neutral-400 dark:text-neutral-500 mb-2">
                           SECTION {sec.number}
                         </div>
                         <h2 className="text-[24px] sm:text-[28px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 mb-4">
@@ -594,7 +574,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
                     <div className="font-handwriting text-[34px] text-neutral-900 dark:text-neutral-100">
                       {activeBooklet.author}
                     </div>
-                    <div className="font-mono-tech text-[10px] uppercase text-neutral-400 dark:text-neutral-500">
+                    <div className="font-mono-tech text-[11px] uppercase text-neutral-400 dark:text-neutral-500">
                       END OF MONOGRAPH {activeBooklet.number}
                     </div>
                   </div>
@@ -607,7 +587,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
                           (activeBookletIndex - 1 + BOOKLETS.length) % BOOKLETS.length
                         )
                       }
-                      className="px-3 py-2 rounded-sm border border-black/12 dark:border-white/10 font-mono-tech text-[10px] uppercase text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition cursor-pointer"
+                      className="px-3 py-2 rounded-sm border border-black/12 dark:border-white/10 font-mono-tech text-[11px] uppercase text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition cursor-pointer"
                     >
                       ← {prevBooklet.number}
                     </button>
@@ -616,14 +596,14 @@ export const WritingStage: React.FC<WritingStageProps> = ({
                       onClick={() =>
                         openArticle((activeBookletIndex + 1) % BOOKLETS.length)
                       }
-                      className="px-3 py-2 rounded-sm border border-black/12 dark:border-white/10 font-mono-tech text-[10px] uppercase text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition cursor-pointer"
+                      className="px-3 py-2 rounded-sm border border-black/12 dark:border-white/10 font-mono-tech text-[11px] uppercase text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition cursor-pointer"
                     >
                       {nextBooklet.number} →
                     </button>
                     <button
                       type="button"
                       onClick={closeArticle}
-                      className="px-4 py-2 rounded-sm bg-neutral-900 dark:bg-[#F3F3F0] text-white dark:text-[#141414] font-mono-tech text-[10.5px] uppercase hover:bg-neutral-700 dark:hover:bg-white transition cursor-pointer"
+                      className="px-4 py-2 rounded-sm bg-neutral-900 dark:bg-[#F3F3F0] text-white dark:text-[#141414] font-mono-tech text-[11px] uppercase hover:bg-neutral-700 dark:hover:bg-white transition cursor-pointer"
                     >
                       CLOSE ×
                     </button>

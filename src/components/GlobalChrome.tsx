@@ -1,3 +1,4 @@
+import { PROFILE } from '../data/profile';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PROJECTS } from '../data/siteData';
 import { RouteKey, SystemToastEvent, ThemeMode } from '../types';
@@ -47,27 +48,9 @@ const NAV_ITEMS: Array<{ key: RouteKey; label: string }> = [
   { key: 'contact', label: 'Contact' },
 ];
 
-const CONTACT_EMAIL = 'heet@heetmehta.dev';
+const CONTACT_EMAIL = PROFILE.email;
 const GITHUB_URL = 'https://github.com/heetwave16';
 
-function formatPuneIST(): string {
-  try {
-    return new Date().toLocaleTimeString('en-GB', {
-      timeZone: 'Asia/Kolkata',
-      hour12: false,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    });
-  } catch {
-    return new Date().toLocaleTimeString('en-GB', {
-      hour12: false,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    });
-  }
-}
 
 /* Custom Hairline SVG Icons (replacing generic rounded Lucide icons) */
 const SoundIcon: React.FC<{ enabled: boolean }> = ({ enabled }) => (
@@ -123,85 +106,10 @@ export const GlobalChrome: React.FC<GlobalChromeProps> = ({
   latestToast,
   onEmitToast,
 }) => {
-  const [istTime, setIstTime] = useState<string>(() => formatPuneIST());
-  const [fps, setFps] = useState<number>(60);
-  const [lcpMs, setLcpMs] = useState<number | null>(null);
-
-  const gitBranch = typeof __GIT_BRANCH__ !== 'undefined' ? __GIT_BRANCH__ : 'main';
-  const gitSha = typeof __GIT_SHA__ !== 'undefined' ? __GIT_SHA__ : 'dev';
-
-  useEffect(() => {
-    setIstTime(formatPuneIST());
-    const id = window.setInterval(() => {
-      setIstTime(formatPuneIST());
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    let frames = 0;
-    let last = performance.now();
-    let raf = 0;
-
-    const loop = (now: number) => {
-      frames += 1;
-      const elapsed = now - last;
-      if (elapsed >= 1000) {
-        setFps(Math.max(1, Math.round((frames * 1000) / elapsed)));
-        frames = 0;
-        last = now;
-      }
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  useEffect(() => {
-    if (typeof performance !== 'undefined' && performance.getEntriesByType) {
-      const existing = performance.getEntriesByType('largest-contentful-paint');
-      const lastExisting = existing[existing.length - 1];
-      if (lastExisting && typeof lastExisting.startTime === 'number') {
-        setLcpMs(Math.round(lastExisting.startTime));
-      }
-    }
-
-    if (typeof PerformanceObserver === 'undefined') return;
-    let observer: PerformanceObserver | null = null;
-    try {
-      observer = new PerformanceObserver((list) => {
-        const entries = list.getEntries();
-        const latest = entries[entries.length - 1];
-        if (latest && typeof latest.startTime === 'number') {
-          setLcpMs(Math.round(latest.startTime));
-        }
-      });
-      observer.observe({ type: 'largest-contentful-paint', buffered: true });
-    } catch {
-      // Fallback to --ms
-    }
-    return () => observer?.disconnect();
-  }, []);
-
   return (
     <>
       {/* 1 & 2. TOP-LEFT: Real Engineering Telemetry Strip + Editorial Route Stamp */}
       <div className="site-brand fixed top-4 left-5 sm:left-7 z-[55] flex flex-col items-start gap-2 pointer-events-none">
-        {/* Verifiable Runtime Telemetry */}
-        <div className="hidden lg:flex items-center gap-2 font-mono-tech text-[9.5px] uppercase text-[var(--ink-secondary)] tracking-wider select-none tabular-nums">
-          <span>PUNE IST {istTime}</span>
-          <span className="opacity-35">·</span>
-          <span>FPS {fps}</span>
-          <span className="opacity-35">·</span>
-          <span>LCP {lcpMs !== null ? `${lcpMs}ms` : '--ms'}</span>
-          <span className="opacity-35">·</span>
-          <span>
-            GIT {gitBranch}@{gitSha}
-          </span>
-          <span className="opacity-35">·</span>
-          <span>AUDIO {soundEnabled ? 'ON' : 'OFF'}</span>
-        </div>
-
         {/* Editorial Route Stamp: [H][M] boxed stamp on Home; circular (H) Section on inner routes */}
         <button
           type="button"
@@ -221,7 +129,7 @@ export const GlobalChrome: React.FC<GlobalChromeProps> = ({
             </span>
           ) : (
             <span className="inline-flex items-center gap-2 px-2.5 h-full">
-              <span className="w-[18px] h-[18px] rounded-full border border-[var(--ink-primary)]/40 flex items-center justify-center font-mono-tech text-[9.5px] font-semibold text-[var(--ink-primary)]">
+              <span className="w-[18px] h-[18px] rounded-full border border-[var(--ink-primary)]/40 flex items-center justify-center font-mono-tech text-[11px] font-semibold text-[var(--ink-primary)]">
                 H
               </span>
               <span className="text-[12.5px] font-semibold tracking-tight text-[var(--ink-primary)] pr-0.5">
@@ -276,7 +184,7 @@ export const GlobalChrome: React.FC<GlobalChromeProps> = ({
             soundFX.detentClick(1040);
             onSetCmdOpen(!cmdOpen);
           }}
-          className="inline-flex items-center justify-center h-[34px] px-2.5 rounded-[4px] bg-[var(--surface-elevated)] dark:bg-[#1b1b1a] border border-[var(--border-hairline)] dark:border-white/10 shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.45)] font-mono-tech text-[10.5px] font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] dark:hover:bg-[#232321] active:scale-95 transition-all cursor-pointer"
+          className="inline-flex items-center justify-center h-[34px] px-2.5 rounded-[4px] bg-[var(--surface-elevated)] dark:bg-[#1b1b1a] border border-[var(--border-hairline)] dark:border-white/10 shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.45)] font-mono-tech text-[11px] font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] dark:hover:bg-[#232321] active:scale-95 transition-all cursor-pointer"
           title="Open Command Palette (⌘K)"
         >
           ⌘K
@@ -341,11 +249,11 @@ export const GlobalChrome: React.FC<GlobalChromeProps> = ({
           className="system-toast fixed bottom-5 left-5 sm:left-7 z-[55] pointer-events-none flex items-center gap-2.5 px-3 py-1.5 rounded-[4px] bg-[var(--surface-elevated)] dark:bg-[#1b1b1a] border border-[var(--border-hairline)] dark:border-white/10 shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.5)]"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-          <span className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--ink-primary)]">
+          <span className="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--ink-primary)]">
             {latestToast.message}
           </span>
           {latestToast.detail && (
-            <span className="font-mono-tech text-[9.5px] uppercase text-[var(--ink-muted)]">
+            <span className="font-mono-tech text-[11px] uppercase text-[var(--ink-muted)]">
               · {latestToast.detail}
             </span>
           )}
@@ -739,7 +647,7 @@ const CommandPaletteModal: React.FC<CmdPaletteProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-4 py-3 border-b border-[var(--border-hairline)] dark:border-white/10 flex items-center gap-3">
-          <span className="font-mono-tech text-[10.5px] px-1.5 py-0.5 rounded-[2px] bg-black/[0.05] dark:bg-[#232321] border border-black/10 dark:border-white/10 text-[var(--ink-secondary)]">
+          <span className="font-mono-tech text-[11px] px-1.5 py-0.5 rounded-[2px] bg-black/[0.05] dark:bg-[#232321] border border-black/10 dark:border-white/10 text-[var(--ink-secondary)]">
             ⌘K
           </span>
           <input
@@ -763,7 +671,7 @@ const CommandPaletteModal: React.FC<CmdPaletteProps> = ({
               if (items.length === 0) return null;
               return (
                 <div key={grp}>
-                  <div className="px-2.5 py-1 font-mono-tech text-[9.5px] uppercase tracking-widest text-[var(--ink-muted)]">
+                  <div className="px-2.5 py-1 font-mono-tech text-[11px] uppercase tracking-widest text-[var(--ink-muted)]">
                     {grp}
                   </div>
                   <div className="space-y-0.5">
@@ -791,7 +699,7 @@ const CommandPaletteModal: React.FC<CmdPaletteProps> = ({
                           <span className="font-medium truncate">{item.label}</span>
                           {item.badge && (
                             <span
-                              className={`shrink-0 font-mono-tech text-[9.5px] uppercase px-1.5 py-0.5 rounded-[2px] ${
+                              className={`shrink-0 font-mono-tech text-[11px] uppercase px-1.5 py-0.5 rounded-[2px] ${
                                 isSel
                                   ? 'bg-white/15 text-current'
                                   : 'bg-black/[0.05] dark:bg-[#232321] text-[var(--ink-secondary)]'
@@ -810,7 +718,7 @@ const CommandPaletteModal: React.FC<CmdPaletteProps> = ({
           )}
         </div>
 
-        <div className="px-4 py-2 border-t border-[var(--border-hairline)] dark:border-white/10 bg-black/[0.015] dark:bg-[#232321]/60 flex items-center justify-between font-mono-tech text-[9.5px] uppercase text-[var(--ink-secondary)]">
+        <div className="px-4 py-2 border-t border-[var(--border-hairline)] dark:border-white/10 bg-black/[0.015] dark:bg-[#232321]/60 flex items-center justify-between font-mono-tech text-[11px] uppercase text-[var(--ink-secondary)]">
           <span>↑↓ Navigate · ↵ Select · esc Close</span>
           <span>HM WORKBENCH</span>
         </div>

@@ -59,7 +59,7 @@ export const AmbientInkCanvas: React.FC<AmbientCanvasProps> = ({
     let width = 0;
     let height = 0;
     const handleResize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       canvas.width = Math.round(width * dpr);
@@ -345,6 +345,13 @@ export const ReactiveTitle: React.FC<ReactiveTitleProps> = ({ text, className = 
       const glyphs = glyphRefs.current;
       const ptr = pointerRef.current;
       let anyActive = false;
+      const centers = ptr.inside ? glyphs.map((glyph, index) => {
+        const rect = glyph?.getBoundingClientRect();
+        return rect ? {
+          x: rect.left + rect.width * 0.5 - springs[index].x,
+          y: rect.top + rect.height * 0.5 - springs[index].y,
+        } : null;
+      }) : [];
 
       for (let i = 0; i < springs.length; i++) {
         const s = springs[i];
@@ -355,12 +362,10 @@ export const ReactiveTitle: React.FC<ReactiveTitleProps> = ({ text, className = 
         let targetY = 0;
         let targetR = 0;
 
-        if (ptr.inside) {
-          const rect = el.getBoundingClientRect();
-          const gx = rect.left + rect.width * 0.5 - s.x;
-          const gy = rect.top + rect.height * 0.5 - s.y;
-          const dx = gx - ptr.x;
-          const dy = gy - ptr.y;
+        const center = centers[i];
+        if (center) {
+          const dx = center.x - ptr.x;
+          const dy = center.y - ptr.y;
           const dist = Math.hypot(dx, dy);
 
           if (dist < INFLUENCE_RADIUS) {
@@ -403,7 +408,7 @@ export const ReactiveTitle: React.FC<ReactiveTitleProps> = ({ text, className = 
         }
       }
 
-      if (anyActive || ptr.inside) {
+      if (anyActive) {
         rafRef.current = requestAnimationFrame(applyTransformsAndStep);
       } else {
         rafRef.current = 0;

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from './icons/StudioIcons';
 import { PROJECTS } from '../data/siteData';
 import { ProjectItem } from '../types';
@@ -153,9 +153,6 @@ const ProjectLogoMark: React.FC<{
   }
 };
 
-const BARREL_CLIP_ID = 'hero-card-barrel-clip';
-const BARREL_CLIP_PATH_NORM =
-  'M 0.062,0.022 Q 0.5,-0.016 0.938,0.022 C 0.974,0.024 1,0.058 1,0.108 L 1,0.892 C 1,0.942 0.974,0.976 0.938,0.978 Q 0.5,1.016 0.062,0.978 C 0.026,0.976 0,0.942 0,0.892 L 0,0.108 C 0,0.058 0.026,0.024 0.062,0.022 Z';
 const PROJECT_SCREENSHOTS: Record<string, string> = {
   hackstack: '/projects/hackstack.webp',
   'slate-vision-cli': '/projects/slate-vision-cli.webp',
@@ -164,15 +161,15 @@ const PROJECT_SCREENSHOTS: Record<string, string> = {
 };
 
 function ProjectCover({ project }: { project: ProjectItem }) {
+  const screenshot = PROJECT_SCREENSHOTS[project.slug];
   return (
-    <img
-      className="project-cover"
-      src={`/projects/covers/${project.logoType}.jpg`}
-      alt=""
-      width="900"
-      height="520"
-      draggable={false}
-    />
+    <div className={`cover-composition cover-${project.logoType}`}>
+      <img className="project-cover" src={`/projects/covers/${project.logoType}.jpg`}
+        alt="" width="900" height="520" draggable={false} />
+      {screenshot && (
+        <img className="cover-interface" src={screenshot} alt="" width="840" height="480" draggable={false} />
+      )}
+    </div>
   );
 }
 
@@ -194,8 +191,9 @@ export const HomeStage: React.FC<HomeStageProps> = ({
   const targetPosRef = useRef(initialIndex >= 0 ? initialIndex : 0);
   const currentPosRef = useRef(initialIndex >= 0 ? initialIndex : 0);
   const velocityRef = useRef(0);
-  const [renderPos, setRenderPos] = useState(initialIndex >= 0 ? initialIndex : 0);
-  const [renderVel, setRenderVel] = useState(0);
+  const arcButtons = useRef<Array<HTMLButtonElement | null>>([]);
+  const tileButtons = useRef<Array<HTMLButtonElement | null>>([]);
+  const wakeCarousel = useRef(() => {});
   const [activeIndex, setActiveIndex] = useState(initialIndex >= 0 ? initialIndex : 0);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(initialMatched);
   const lastSoundIndexRef = useRef(initialIndex >= 0 ? initialIndex : 0);
@@ -234,56 +232,94 @@ export const HomeStage: React.FC<HomeStageProps> = ({
         targetPosRef.current = idx;
         currentPosRef.current = idx;
         lastSoundIndexRef.current = idx;
-        setRenderPos(idx);
+        wakeCarousel.current();
         setActiveIndex(idx);
       }
     }
   }, [initialProjectSlug]);
 
-  useEffect(() => {
-    let raf = 0;
+  useLayoutEffect(() => {
+    if (isMobile) return;
+    const { width, height } = viewport;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let lastFrame = performance.now();
+    let frame = 0;
+    let lastFrame = 0;
+
+    const draw = () => {
+      for (let index = 0; index < total; index++) {
+        const relative = wrapDelta(index - currentPosRef.current, total);
+        const distance = Math.abs(relative);
+        const visible = distance <= 1.65;
+        const angle = relative * Math.PI * 0.24;
+        const bend = 1 - Math.cos(angle);
+        const scale = Math.max(0.78, 1 - distance * 0.14);
+        const opacity = String(Math.max(0, 1 - Math.max(0, distance - 0.85) * 1.25));
+        const card = arcButtons.current[index];
+        const tile = tileButtons.current[index];
+        for (const button of [card, tile]) {
+          if (!button) continue;
+          button.style.visibility = visible ? 'visible' : 'hidden';
+          button.style.opacity = opacity;
+          button.style.zIndex = String(Math.round(20 - distance * 4));
+        }
+        if (!visible) continue;
+        const flex = Math.max(-1, Math.min(1, velocityRef.current * 10));
+        if (card) {
+          const x = width * (0.047 - bend * 0.28);
+          const y = Math.sin(angle) * height * 0.64;
+          card.style.transform = `perspective(1050px) translate3d(${x}px,${y}px,0) rotate(${relative * 29 - 5}deg) rotateY(${5 + distance * 7}deg) rotateX(${-relative * 8 + flex * 9}deg) scale(${scale})`;
+        }
+        if (tile) {
+          const x = width * (-0.25 + bend * 0.83);
+          const y = -Math.sin(angle) * height * 0.58;
+          tile.style.transform = `translate3d(${x}px,${y}px,0) rotate(${relative * 34 + 7}deg) scale(${scale})`;
+        }
+      }
+    };
+
     const animate = (now: number) => {
-      const elapsed = Math.min(64, now - lastFrame);
+      frame = 0;
+      const elapsed = lastFrame ? Math.min(42, now - lastFrame) : 16.7;
       lastFrame = now;
-      if (dragStartY.current === null && now - lastWheelAt.current > 120) {
-        const travel = targetPosRef.current - (wheelOrigin.current ?? targetPosRef.current);
-        if (wheelOrigin.current !== null && Math.abs(travel) >= 0.18 && Math.abs(travel) < 0.5) {
+      if (dragStartY.current === null && wheelOrigin.current !== null && now - lastWheelAt.current > 100) {
+        const travel = targetPosRef.current - wheelOrigin.current;
+        if (Math.abs(travel) >= 0.16 && Math.abs(travel) < 0.5) {
           targetPosRef.current = wheelOrigin.current + Math.sign(travel);
         }
         targetPosRef.current = Math.round(targetPosRef.current);
         wheelOrigin.current = null;
       }
-      const diff = targetPosRef.current - currentPosRef.current;
-      if (diff !== 0) {
-        const glide = 1 - Math.exp(-elapsed / (dragStartY.current === null ? 115 : 48));
-        const step = reducedMotion.matches || Math.abs(diff) < 0.001 ? diff : diff * glide;
-        currentPosRef.current += step;
-        setRenderPos(currentPosRef.current);
+      const difference = targetPosRef.current - currentPosRef.current;
+      const finished = reducedMotion.matches || Math.abs(difference) < 0.001;
+      currentPosRef.current = finished
+        ? targetPosRef.current
+        : currentPosRef.current + difference * (1 - Math.exp(-elapsed / (dragStartY.current === null ? 81 : 38)));
+      velocityRef.current = finished ? 0 : difference;
+      draw();
 
-        const normIdx = ((Math.round(currentPosRef.current) % total) + total) % total;
-        if (normIdx !== lastSoundIndexRef.current) {
-          lastSoundIndexRef.current = normIdx;
-          setActiveIndex(normIdx);
-          soundFX.tick(580, 0.016, 0.015);
-        }
+      const index = ((Math.round(currentPosRef.current) % total) + total) % total;
+      if (index !== lastSoundIndexRef.current) {
+        lastSoundIndexRef.current = index;
+        setActiveIndex(index);
+        soundFX.tick(580, 0.016, 0.015);
       }
-      const targetVelocity = reducedMotion.matches ? 0 : diff * 0.1;
-      if (targetVelocity !== 0 || velocityRef.current !== 0) {
-        const blend = 1 - Math.exp(-elapsed / 72);
-        velocityRef.current += (targetVelocity - velocityRef.current) * blend;
-        if (Math.abs(velocityRef.current) < 0.0003) velocityRef.current = 0;
-        setRenderVel(velocityRef.current);
-      }
-      raf = requestAnimationFrame(animate);
+      if (!finished || wheelOrigin.current !== null) frame = requestAnimationFrame(animate);
+      else lastFrame = 0;
     };
-    raf = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(raf);
-  }, [total]);
+    draw();
+    wakeCarousel.current = () => {
+      if (!frame) frame = requestAnimationFrame(animate);
+    };
+    return () => {
+      cancelAnimationFrame(frame);
+      wakeCarousel.current = () => {};
+    };
+  }, [total, viewport, isMobile]);
 
   const stepBy = useCallback((delta: number) => {
+    wheelOrigin.current = null;
     targetPosRef.current = Math.round(targetPosRef.current + delta);
+    wakeCarousel.current();
   }, []);
 
   useEffect(() => {
@@ -297,6 +333,7 @@ export const HomeStage: React.FC<HomeStageProps> = ({
       if (wheelOrigin.current === null) wheelOrigin.current = Math.round(targetPosRef.current);
       lastWheelAt.current = performance.now();
       targetPosRef.current += Math.max(-1.2, Math.min(1.2, delta));
+      wakeCarousel.current();
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -332,14 +369,17 @@ export const HomeStage: React.FC<HomeStageProps> = ({
     activeProject.indexLabel ||
     `N°${String(activeIndex + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
 
-  const angleStepRad = Math.PI * 0.24;
-  const leftRadiusY = viewport.height * 0.64;
-  const leftRadiusX = viewport.width * 0.27;
-  const leftBaseX = viewport.width * 0.047;
-  const rightRadiusY = viewport.height * 0.56;
-  const rightRadiusX = viewport.width * 0.84;
-  const rightBaseX = viewport.width * 0.26;
-  const velNorm = Math.max(-1, Math.min(1, renderVel * 9.5));
+  const chooseProject = (index: number, event: React.MouseEvent<HTMLButtonElement>) => {
+    if (event.detail > 0 && didDragRef.current) return;
+    if (index === activeIndex) {
+      openCaseStudy(PROJECTS[index]);
+      return;
+    }
+    const position = currentPosRef.current;
+    wheelOrigin.current = null;
+    targetPosRef.current = Math.round(position + wrapDelta(index - position, total));
+    wakeCarousel.current();
+  };
 
   return (
     <section
@@ -358,12 +398,17 @@ export const HomeStage: React.FC<HomeStageProps> = ({
           didDragRef.current = true;
           e.currentTarget.setPointerCapture(e.pointerId);
         }
-        if (didDragRef.current) targetPosRef.current = dragStartTarget.current + dy / 145;
+        if (didDragRef.current) {
+          wheelOrigin.current = null;
+          targetPosRef.current = dragStartTarget.current + dy / 145;
+          wakeCarousel.current();
+        }
       }}
       onPointerUp={() => {
         if (dragStartY.current === null) return;
         dragStartY.current = null;
         targetPosRef.current = Math.round(targetPosRef.current);
+        wakeCarousel.current();
       }}
       onPointerLeave={() => {
         if (!didDragRef.current) dragStartY.current = null;
@@ -373,137 +418,32 @@ export const HomeStage: React.FC<HomeStageProps> = ({
       }}
       onPointerCancel={() => {
         dragStartY.current = null;
+        targetPosRef.current = Math.round(targetPosRef.current);
+        wakeCarousel.current();
       }}
     >
-      <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
-        <defs>
-          <clipPath id={BARREL_CLIP_ID} clipPathUnits="objectBoundingBox">
-            <path d={BARREL_CLIP_PATH_NORM} />
-          </clipPath>
-        </defs>
-      </svg>
-
-      {/* DESKTOP (> 768px): LEFT ARC — 1 primary barrel-curved hero card + 2 peeking edge cards */}
-      <div
-        className="project-arc absolute left-0 top-1/2 -translate-y-1/2 w-[380px] lg:w-[440px] h-full pointer-events-none"
-        style={{ perspective: '1100px' }}
-      >
-        {PROJECTS.map((proj, idx) => {
-          const rel = wrapDelta(idx - renderPos, total);
-          if (Math.abs(rel) > 1.55) return null;
-
-          const angle = rel * angleStepRad;
-          const y = Math.sin(angle) * leftRadiusY;
-          const x = leftBaseX - (1 - Math.cos(angle)) * leftRadiusX;
-          const rot = rel * 25 - 2;
-          const scale = Math.max(0.76, 1 - Math.abs(rel) * 0.14);
-          const opacity = Math.max(0, Math.min(1, 1 - Math.max(0, Math.abs(rel) - 0.85) * 1.25));
-          const isCenter = Math.abs(rel) < 0.45;
-          const tiltX = rel * -6.5 + velNorm * 6.8;
-          const tiltY = 4 + Math.abs(rel) * 2;
-          const skewY = velNorm * 2.4;
-          const zOffset = isCenter ? 16 : -Math.abs(rel) * 20;
-          const cardDarkSurface = Boolean(proj.cardDark) || isDarkTheme;
-
-          return (
-            <button
-              key={proj.id}
-              type="button"
-              aria-label={isCenter ? `Open ${proj.title}` : `Bring ${proj.title} into view`}
-              onClick={(event) => {
-                if (event.detail > 0 && didDragRef.current) return;
-                if (isCenter) {
-                  openCaseStudy(proj);
-                } else {
-                  soundFX.tick(640);
-                  targetPosRef.current = Math.round(currentPosRef.current + rel);
-                }
-              }}
-              className="pointer-events-auto absolute top-1/2 left-0 w-[28vw] max-w-[520px] aspect-[1.76] -translate-y-1/2 cursor-pointer will-change-transform"
-              style={{
-                width: Math.min(520, viewport.width * 0.31),
-                transform: `perspective(1100px) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${zOffset.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) skewY(${skewY.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
-                opacity,
-                zIndex: Math.round(20 - Math.abs(rel) * 4),
-              }}
-            >
-              <div
-                className="project-print relative w-full h-full"
-                style={{
-                  filter: cardDarkSurface
-                    ? `drop-shadow(0 ${isCenter ? 16 : 10}px ${isCenter ? 24 : 16}px rgba(0, 0, 0, ${isDarkTheme ? 0.62 : 0.26})) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.22))`
-                    : `drop-shadow(0 ${isCenter ? 14 : 9}px ${isCenter ? 22 : 14}px rgba(18, 17, 14, 0.14)) drop-shadow(0 2px 4px rgba(18, 17, 14, 0.08))`,
-                }}
-              >
-                <ProjectCover project={proj} />
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* DESKTOP (> 768px): RIGHT ARC — Matte White Coasters (Light) / Crisp Matte Charcoal Coasters (Dark) */}
-      <div className="project-arc absolute right-0 top-1/2 -translate-y-1/2 w-[220px] lg:w-[280px] h-full pointer-events-none">
-        {PROJECTS.map((proj, idx) => {
-          const rel = wrapDelta(idx - renderPos, total);
-          if (Math.abs(rel) > 1.55) return null;
-
-          const angle = rel * angleStepRad;
-          const y = -Math.sin(angle) * rightRadiusY;
-          const x = -rightBaseX + (1 - Math.cos(angle)) * rightRadiusX;
-          const rot = rel * 31 + 4;
-          const scale = Math.max(0.78, 1 - Math.abs(rel) * 0.14);
-          const opacity = Math.max(0, Math.min(1, 1 - Math.max(0, Math.abs(rel) - 0.85) * 1.25));
-          const isCenter = Math.abs(rel) < 0.45;
-
-          const tileBackground = isDarkTheme
-            ? 'linear-gradient(145deg, #272725 0%, #1d1d1b 100%)'
-            : 'linear-gradient(145deg, #FFFFFF 0%, #F4F3EE 100%)';
-
-          const tileBoxShadow = isDarkTheme
-            ? `0 2px 5px rgba(0,0,0,0.55), 4px 12px 26px rgba(0,0,0,${isCenter ? 0.65 : 0.45})`
-            : `0 1px 3px rgba(18,17,14,0.12), 4px 12px 24px rgba(18,17,14,${isCenter ? 0.13 : 0.08})`;
-
-          return (
-            <button
-              key={proj.id}
-              type="button"
-              onClick={(event) => {
-                if (event.detail > 0 && didDragRef.current) return;
-                if (isCenter) {
-                  openCaseStudy(proj);
-                } else {
-                  soundFX.tick(680);
-                  targetPosRef.current = Math.round(currentPosRef.current + rel);
-                }
-              }}
-              title={proj.title}
-              aria-label={`Select ${proj.title}`}
-              className="pointer-events-auto absolute top-1/2 right-0 size-[clamp(60px,9vw,145px)] -translate-y-1/2 rounded-[4px] flex items-center justify-center cursor-pointer will-change-transform"
-              style={{
-                width: Math.max(60, Math.min(145, viewport.width * 0.1)),
-                height: Math.max(60, Math.min(145, viewport.width * 0.1)),
-                background: tileBackground,
-                color: isDarkTheme ? '#e8e6e1' : '#161614',
-                border: isDarkTheme
-                  ? `1px solid rgba(232, 230, 225, ${isCenter ? 0.24 : 0.13})`
-                  : `1px solid rgba(20, 20, 18, ${isCenter ? 0.16 : 0.09})`,
-                boxShadow: tileBoxShadow,
-                transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
-                opacity,
-                zIndex: Math.round(20 - Math.abs(rel) * 4),
-              }}
-            >
-              <ProjectLogoMark
-                type={proj.logoType}
-                accent={proj.accent}
-                secondaryAccent={proj.secondaryAccent}
-                onDarkSurface={isDarkTheme}
-              />
-            </button>
-          );
-        })}
-      </div>
+      {!isMobile && (
+        <>
+          <div className="project-arc pointer-events-none absolute inset-y-0 left-0 w-full">
+            {PROJECTS.map((project, index) => (
+              <button key={project.id} type="button" ref={(node) => { arcButtons.current[index] = node; }}
+                aria-label={activeIndex === index ? `Open ${project.title}` : `Bring ${project.title} into view`}
+                onClick={(event) => chooseProject(index, event)} className="arc-print">
+                <div className="project-print"><ProjectCover project={project} /></div>
+              </button>
+            ))}
+          </div>
+          <div className="project-arc pointer-events-none absolute inset-y-0 right-0 w-full">
+            {PROJECTS.map((project, index) => (
+              <button key={project.id} type="button" ref={(node) => { tileButtons.current[index] = node; }}
+                aria-label={`Select ${project.title}`} onClick={(event) => chooseProject(index, event)} className="arc-tile">
+                <ProjectLogoMark type={project.logoType} accent={project.accent}
+                  secondaryAccent={project.secondaryAccent} onDarkSurface={isDarkTheme} />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
 
       {/* DESKTOP (> 768px): ULTRA-MINIMAL 4-ELEMENT CENTER HERO */}
       <div
@@ -516,9 +456,9 @@ export const HomeStage: React.FC<HomeStageProps> = ({
           </div>
           <ReactiveTitle
             text={activeProject.title}
-            className="text-[clamp(29px,3.25vw,54px)] font-semibold tracking-[-0.045em] leading-[1.04] text-[var(--ink-primary)] whitespace-nowrap"
+            className="text-[clamp(29px,3.25vw,54px)] font-semibold tracking-[-0.045em] leading-[1.04] text-[var(--ink-primary)] max-w-[31vw] text-balance"
           />
-          <div className="project-tag mt-3 rounded-full border border-[var(--border-hairline)] px-2.5 py-1 font-mono-tech text-[10px] uppercase tracking-[0.1em] text-[var(--ink-secondary)]">
+          <div className="project-tag mt-3 rounded-full border border-[var(--border-hairline)] px-2.5 py-1 font-mono-tech text-[11px] uppercase tracking-[0.1em] text-[var(--ink-secondary)]">
             {activeProject.studioTag}
           </div>
         </div>
@@ -553,7 +493,11 @@ export const HomeStage: React.FC<HomeStageProps> = ({
           {PROJECTS.map((project, index) => (
             <button key={project.id} type="button" className="project-stop"
               aria-label={`Show ${project.title}`} aria-current={index === activeIndex ? 'true' : undefined}
-              onClick={() => { targetPosRef.current = currentPosRef.current + wrapDelta(index - currentPosRef.current, total); }}
+              onClick={() => {
+                wheelOrigin.current = null;
+                targetPosRef.current = currentPosRef.current + wrapDelta(index - currentPosRef.current, total);
+                wakeCarousel.current();
+              }}
             ><span /></button>
           ))}
           <button type="button" aria-label="Next project" onClick={() => stepBy(1)}><ArrowRight /></button>
@@ -563,7 +507,7 @@ export const HomeStage: React.FC<HomeStageProps> = ({
       {/* MOBILE (<= 768px): Touch-friendly project stack */}
       <div className="project-stack relative w-full h-full overflow-y-auto overflow-x-hidden no-scrollbar">
         <div className="relative z-0 max-w-[540px] mx-auto px-4 pt-[114px] pb-12 flex flex-col gap-5">
-          <div className="flex items-center justify-between px-1 font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--ink-secondary)]">
+          <div className="flex items-center justify-between px-1 font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[var(--ink-secondary)]">
             <span>SELECTED BUILDS</span>
             <span>{String(total).padStart(2, '0')} ARCHIVE</span>
           </div>
@@ -587,14 +531,14 @@ export const HomeStage: React.FC<HomeStageProps> = ({
 
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
+                  <div className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
                     {proj.indexLabel} · {proj.studioTag}
                   </div>
                   <h2 className="mt-1 text-[20px] font-semibold tracking-tight text-[var(--ink-primary)] leading-tight">
                     {proj.title}
                   </h2>
                 </div>
-                <span className="inline-flex items-center gap-1 font-mono-tech text-[10px] uppercase text-[var(--ink-primary)] shrink-0 mt-1">
+                <span className="inline-flex items-center gap-1 font-mono-tech text-[11px] uppercase text-[var(--ink-primary)] shrink-0 mt-1">
                   Dossier <ArrowUpRight size={12} />
                 </span>
               </div>
@@ -627,7 +571,7 @@ export const HomeStage: React.FC<HomeStageProps> = ({
           >
             {/* Dossier Header */}
             <div className="flex items-center justify-between mb-5 pb-3 border-b border-[var(--border-hairline)]">
-              <div className="flex items-center gap-2 font-mono-tech text-[10.5px] uppercase text-[var(--ink-secondary)]">
+              <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase text-[var(--ink-secondary)]">
                 <span>{selectedProject.indexLabel}</span>
                 <span>·</span>
                 <span>ENGINEERING DOSSIER</span>
@@ -652,7 +596,7 @@ export const HomeStage: React.FC<HomeStageProps> = ({
                 <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-tight text-[var(--ink-primary)] leading-tight">
                   {selectedProject.title}
                 </h2>
-                <div className="font-mono-tech text-[10px] uppercase text-[var(--ink-secondary)] mt-1">
+                <div className="font-mono-tech text-[11px] uppercase text-[var(--ink-secondary)] mt-1">
                   {selectedProject.role} · {selectedProject.client}
                 </div>
               </div>
@@ -662,7 +606,7 @@ export const HomeStage: React.FC<HomeStageProps> = ({
                     href={selectedProject.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] font-mono-tech text-[10px] uppercase bg-[#141414] text-[#f9f8f4] dark:bg-[#e8e6e1] dark:text-[#141414] hover:opacity-90 transition"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] font-mono-tech text-[11px] uppercase bg-[#141414] text-[#f9f8f4] dark:bg-[#e8e6e1] dark:text-[#141414] hover:opacity-90 transition"
                   >
                     <span>Live Preview</span>
                     <ArrowUpRight size={12} />
@@ -673,7 +617,7 @@ export const HomeStage: React.FC<HomeStageProps> = ({
                     href={selectedProject.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] font-mono-tech text-[10px] uppercase border border-[var(--border-hairline)] text-[var(--ink-primary)] hover:bg-black/5 dark:hover:bg-white/5 transition"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] font-mono-tech text-[11px] uppercase border border-[var(--border-hairline)] text-[var(--ink-primary)] hover:bg-black/5 dark:hover:bg-white/5 transition"
                   >
                     <span>GitHub Repo</span>
                     <ArrowUpRight size={12} />
@@ -688,7 +632,7 @@ export const HomeStage: React.FC<HomeStageProps> = ({
 
             {/* System Architecture & Stack Spec */}
             <div className="p-4 rounded-[3px] border border-[var(--border-hairline)] bg-black/[0.025] dark:bg-[#232321] mb-5">
-              <div className="font-mono-tech text-[9.5px] uppercase tracking-wider text-[var(--ink-muted)] mb-1.5">
+              <div className="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--ink-muted)] mb-1.5">
                 SYSTEM ARCHITECTURE &amp; STACK SPEC
               </div>
               <p className="text-[13px] leading-relaxed text-[var(--ink-primary)] mb-3">
@@ -698,7 +642,7 @@ export const HomeStage: React.FC<HomeStageProps> = ({
                 {selectedProject.stack.map((tech) => (
                   <span
                     key={tech}
-                    className="font-mono-tech text-[9.5px] uppercase px-2 py-0.5 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)]"
+                    className="font-mono-tech text-[11px] uppercase px-2 py-0.5 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)]"
                   >
                     {tech}
                   </span>
@@ -706,33 +650,35 @@ export const HomeStage: React.FC<HomeStageProps> = ({
               </div>
             </div>
 
-            {/* Two Decisions That Mattered */}
-            <div className="mb-6">
-              <div className="font-mono-tech text-[9.5px] uppercase tracking-wider text-[var(--ink-muted)] mb-2.5">
-                TWO DECISIONS THAT MATTERED
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {selectedProject.decisions.map((d, idx) => (
-                  <div
-                    key={d.title}
-                    className="p-3.5 rounded-[3px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]"
-                  >
-                    <div className="font-mono-tech text-[9px] uppercase text-[var(--ink-muted)] mb-1">
-                      DECISION 0{idx + 1}
+            {selectedProject.decisions.length > 0 && (
+              <div className="mb-6">
+                <div className="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--ink-muted)] mb-2.5">
+                  Engineering decisions
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {selectedProject.decisions.map((d, idx) => (
+                    <div
+                      key={d.title}
+                      className="p-3.5 rounded-[3px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]"
+                    >
+                      <div className="font-mono-tech text-[11px] uppercase text-[var(--ink-muted)] mb-1">
+                        DECISION 0{idx + 1}
+                      </div>
+                      <div className="text-[13.5px] font-semibold text-[var(--ink-primary)] leading-snug mb-2">
+                        {d.title}
+                      </div>
+                      <p className="text-[12px] leading-relaxed text-[var(--ink-secondary)] mb-1.5">
+                        <strong className="text-[var(--ink-primary)]">Trade-off:</strong> {d.tradeoff}
+                      </p>
+                      <p className="text-[12px] leading-relaxed text-[var(--ink-secondary)]">
+                        <strong className="text-[var(--ink-primary)]">Outcome:</strong> {d.outcome}
+                      </p>
                     </div>
-                    <div className="text-[13.5px] font-semibold text-[var(--ink-primary)] leading-snug mb-2">
-                      {d.title}
-                    </div>
-                    <p className="text-[12px] leading-relaxed text-[var(--ink-secondary)] mb-1.5">
-                      <strong className="text-[var(--ink-primary)]">Trade-off:</strong> {d.tradeoff}
-                    </p>
-                    <p className="text-[12px] leading-relaxed text-[var(--ink-secondary)]">
-                      <strong className="text-[var(--ink-primary)]">Outcome:</strong> {d.outcome}
-                    </p>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+
+            )}
 
             {/* Dossier Prev / Next Footer */}
             <div className="pt-4 border-t border-[var(--border-hairline)] flex items-center justify-between">
@@ -744,11 +690,11 @@ export const HomeStage: React.FC<HomeStageProps> = ({
                   targetPosRef.current = prevIdx;
                   currentPosRef.current = prevIdx;
                   lastSoundIndexRef.current = prevIdx;
-                  setRenderPos(prevIdx);
+                  wakeCarousel.current();
                   setActiveIndex(prevIdx);
                   openCaseStudy(prevProj);
                 }}
-                className="inline-flex items-center gap-1.5 font-mono-tech text-[10.5px] uppercase text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+                className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] uppercase text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
               >
                 <ArrowLeft size={13} /> Prev Build
               </button>
@@ -760,11 +706,11 @@ export const HomeStage: React.FC<HomeStageProps> = ({
                   targetPosRef.current = nextIdx;
                   currentPosRef.current = nextIdx;
                   lastSoundIndexRef.current = nextIdx;
-                  setRenderPos(nextIdx);
+                  wakeCarousel.current();
                   setActiveIndex(nextIdx);
                   openCaseStudy(nextProj);
                 }}
-                className="inline-flex items-center gap-1.5 font-mono-tech text-[10.5px] uppercase text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+                className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] uppercase text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
               >
                 Next Build <ArrowRight size={13} />
               </button>
